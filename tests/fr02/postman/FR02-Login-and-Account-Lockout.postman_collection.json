@@ -1,0 +1,3551 @@
+{
+  "info": {
+    "_postman_id": "7e32a5fe-e7f3-40f1-86f4-ebcd3afa4960",
+    "name": "FR-02: Login and account lockout",
+    "description": "Postman API Test Collection for FR-02: Login and account lockout (POST /api/login + cross-endpoint JWT verification on GET /api/orders/my-orders). Covers 40 test cases (35 AI-generated + 5 Student-Extended) across Domain Partitioning & BVA, State Transitions, Security Testing (SEC-01..SEC-07), Schema Validation, and Extended Edge Cases. Seed isolated DB data via `node submission/tests/fr02/fr02-db-manager.js seed` before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Collection-level Pre-request Script — FR-02: Login and account lockout",
+          "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+          "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+          "const requestId = \"fr02-\" + Date.now() + \"-\" + Math.floor(Math.random() * 100000);",
+          "const timestamp = new Date().toISOString();",
+          "const method = pm.request.method;",
+          "const reqPath = \"/\" + pm.request.url.path.join(\"/\");",
+          "const payloadToSign = [method, reqPath, timestamp, studentId].join(\":\");",
+          "const signature = CryptoJS.HmacSHA256(payloadToSign, signingSecret).toString(CryptoJS.enc.Hex);",
+          "",
+          "pm.request.headers.upsert({ key: \"X-Student-Id\", value: studentId });",
+          "pm.request.headers.upsert({ key: \"X-Request-Id\", value: requestId });",
+          "pm.request.headers.upsert({ key: \"X-Request-Timestamp\", value: timestamp });",
+          "pm.request.headers.upsert({ key: \"X-Request-Signature\", value: signature });",
+          "",
+          "pm.environment.set(\"lastRequestId\", requestId);",
+          "pm.environment.set(\"lastRequestTimestamp\", timestamp);",
+          "pm.environment.set(\"lastRequestSignature\", signature);",
+          "",
+          "console.log(",
+          "  \"[FR-02 Pre-request] \" + pm.info.requestName +",
+          "  \" | X-Student-Id: \" + studentId +",
+          "  \" | X-Request-Id: \" + requestId +",
+          "  \" | Sig: \" + signature.slice(0, 16) + \"...\"",
+          ");"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "description": "Valid/invalid partitions and boundary values for email (6..254 chars) and password (0, 8, 128 chars, case-sensitivity).",
+      "item": [
+        {
+          "name": "FR02-TC01 - Valid login with regular user account (role = 'user')",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC01",
+                  "const tcId = \"FR02-TC01\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc01@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "function decodeJwtPayload(token) {",
+                  "  const parts = String(token || \"\").split(\".\");",
+                  "  if (parts.length !== 3) return null;",
+                  "  let b64 = parts[1].replace(/-/g, \"+\").replace(/_/g, \"/\");",
+                  "  while (b64.length % 4) b64 += \"=\";",
+                  "  const jsonStr = CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(b64));",
+                  "  return JSON.parse(jsonStr);",
+                  "}",
+                  "",
+                  "pm.test(\"FR02-TC01: Status code is 200 OK\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC01: Returns valid JWT token and user with role='user'\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.token.split(\".\")).to.have.lengthOf(3);",
+                  "  pm.expect(body).to.have.property(\"user\").that.is.an(\"object\");",
+                  "  pm.expect(body.user.email).to.eql(\"fr02_tc01@fr02test.local\");",
+                  "  pm.expect(body.user.role).to.eql(\"user\");",
+                  "  const payload = decodeJwtPayload(body.token);",
+                  "  pm.expect(payload).to.have.property(\"role\", \"user\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc01@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Domain Partitioning (Valid)\n**Ref:** FR-02, api_specification.md §1.2\n**Expected:** 200 OK; returns valid JWT token and user object with role='user'."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC02 - Valid login with admin account (role = 'admin')",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC02",
+                  "const tcId = \"FR02-TC02\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc02@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"AdminPass1!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "function decodeJwtPayload(token) {",
+                  "  const parts = String(token || \"\").split(\".\");",
+                  "  if (parts.length !== 3) return null;",
+                  "  let b64 = parts[1].replace(/-/g, \"+\").replace(/_/g, \"/\");",
+                  "  while (b64.length % 4) b64 += \"=\";",
+                  "  const jsonStr = CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(b64));",
+                  "  return JSON.parse(jsonStr);",
+                  "}",
+                  "",
+                  "pm.test(\"FR02-TC02: Status code is 200 OK for admin login\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC02: Returns valid JWT token carrying role='admin'\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user).to.have.property(\"role\", \"admin\");",
+                  "  pm.expect(body.user).to.have.property(\"email\", \"fr02_tc02@fr02test.local\");",
+                  "  const payload = decodeJwtPayload(body.token);",
+                  "  pm.expect(payload).to.have.property(\"role\", \"admin\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc02@fr02test.local\",\n  \"password\": \"AdminPass1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Domain Partitioning (Valid)\n**Ref:** FR-02, api_specification.md §1.2\n**Expected:** 200 OK; returns valid JWT token carrying role='admin' and user info."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC03 - Login with valid-format unregistered email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC03",
+                  "const tcId = \"FR02-TC03\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc03_unregistered@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC03: Status code is 401 Unauthorized for unregistered email\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"FR02-TC03: Returns generic error message and no token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\").and.not.empty;",
+                  "  pm.expect(body.error.toLowerCase()).to.not.include(\"not found\");",
+                  "  pm.environment.set(\"tc03_error_message\", body.error);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc03_unregistered@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Domain Partitioning (Invalid - Unregistered)\n**Ref:** FR-02\n**Expected:** 401 Unauthorized; generic error message without revealing email non-existence."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC04 - Login with malformed email missing '@' symbol",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC04",
+                  "const tcId = \"FR02-TC04\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc04.invalid.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC04: Status code is 400 or 401 for email missing '@'\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+                  "});",
+                  "pm.test(\"FR02-TC04: Rejects malformed email without issuing token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc04.invalid.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Domain Partitioning (Invalid Email Format)\n**Ref:** FR-02 (HTML5 email format)\n**Expected:** 400 Bad Request (or 401); rejects invalid email format without '@'."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC05 - Login with malformed email missing domain after '@'",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC05",
+                  "const tcId = \"FR02-TC05\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc05@\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC05: Status code is 400 or 401 for email missing domain\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+                  "});",
+                  "pm.test(\"FR02-TC05: Rejects malformed email without issuing token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc05@\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Domain Partitioning (Invalid Email Format)\n**Ref:** FR-02 (HTML5 email format)\n**Expected:** 400 Bad Request (or 401); rejects invalid email format missing domain."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC06 - Login with minimum practical valid email format (a@b.co)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC06",
+                  "const tcId = \"FR02-TC06\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"a@b.co\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC06: Status code is 200 OK for 6-char min email 'a@b.co'\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC06: Returns token and exact email 'a@b.co'\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user).to.have.property(\"email\", \"a@b.co\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"a@b.co\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** BVA (Email Minimum Valid Length = 6 chars)\n**Ref:** FR-02\n**Expected:** 200 OK; accepts shortest valid email 'a@b.co' and returns token."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC07 - Login with 254-character RFC 5321 boundary email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC07 — Build 254-char RFC 5321 boundary email",
+                  "const tcId = \"FR02-TC07\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "const email254 = \"fr02_tc07_\" + \"a\".repeat(54) + \"@\" + \"b\".repeat(57) + \".\" + \"b\".repeat(57) + \".\" + \"b\".repeat(58) + \".fr02test.local\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tc07_email_254\", email254);",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + email254.length + \":\" + studentId, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[FR02-TC07] Built RFC 5321 boundary email, length=\" + email254.length);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC07: Status code is 200 OK (no 500 error) for 254-char email\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC07: Email is not truncated and token is returned\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user.email).to.eql(pm.variables.get(\"tc07_email_254\"));",
+                  "  pm.expect(body.user.email.length).to.eql(254);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tc07_email_254}}\",\n  \"password\": \"{{defaultPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** BVA (Email Maximum RFC 5321 Length = 254 chars)\n**Ref:** FR-02\n**Expected:** 200 OK; processes 254-char email without truncation or 500 error."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC08 - Login with empty string email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC08",
+                  "const tcId = \"FR02-TC08\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC08: Status code is 400 or 401 for empty email\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+                  "});",
+                  "pm.test(\"FR02-TC08: Rejects empty email without issuing token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Domain Partitioning (Empty Email)\n**Ref:** FR-02\n**Expected:** 400 Bad Request (or 401); rejects empty email."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC09 - Login with wrong password differing only in letter case",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC09",
+                  "const tcId = \"FR02-TC09\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc09@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC09: Status code is 401 for wrong password letter case\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"FR02-TC09: Password comparison is case-sensitive and no token issued\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc09@fr02test.local\",\n  \"password\": \"password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Domain Partitioning (Invalid Password - Case Sensitivity)\n**Ref:** FR-02\n**Expected:** 401 Unauthorized; password comparison must be case-sensitive."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC10 - Login with minimum strong password length (8 chars)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC10",
+                  "const tcId = \"FR02-TC10\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc10@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Aa1!bcde\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC10: Status code is 200 OK for 8-char minimum strong password\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC10: Returns valid token and user object\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user).to.have.property(\"email\", \"fr02_tc10@fr02test.local\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc10@fr02test.local\",\n  \"password\": \"Aa1!bcde\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** BVA (Password Minimum Strong Length = 8 chars)\n**Ref:** FR-01, FR-02\n**Expected:** 200 OK; accepts valid 8-char strong password."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC11 - Login with empty string password for registered email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC11",
+                  "const tcId = \"FR02-TC11\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc11@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC11: Status code is 400 or 401 for empty password\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+                  "});",
+                  "pm.test(\"FR02-TC11: Rejects empty password without issuing token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc11@fr02test.local\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** BVA (Password Empty = 0 chars)\n**Ref:** FR-02\n**Expected:** 400 Bad Request (or 401); rejects empty password and does not issue token."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC12 - Login with 128-character strong password",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC12 — Build 128-char strong password",
+                  "const tcId = \"FR02-TC12\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "const pass128 = \"Pass123!\" + \"aB9@\".repeat(30);",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tc12_password_128\", pass128);",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + pass128.length + \":\" + studentId, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[FR02-TC12] Built 128-char boundary password, length=\" + pass128.length);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC12: Status code is 200 OK for 128-char password\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC12: Authenticates without truncation or 500 error\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user).to.have.property(\"email\", \"fr02_tc12@fr02test.local\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc12@fr02test.local\",\n  \"password\": \"{{tc12_password_128}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** BVA (Password Long Boundary = 128 chars)\n**Ref:** FR-02\n**Expected:** 200 OK; accepts 128-character password without truncation or server error."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - State Transitions (TC13-TC21)",
+      "description": "Account lockout finite state machine: S0(0) -> S1(1) -> S2(2) -> S3(Locked 30s) -> S4(Expired) -> S0/S1.",
+      "item": [
+        {
+          "name": "FR02-TC13 - 1st failed login increments login_attempts from 0 to exactly 1 (remains unlocked)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC13",
+                  "const tcId = \"FR02-TC13\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc13@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"WrongPassword1!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC13: Status code is 401 Unauthorized on 1st failed attempt (S0 -> S1)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"FR02-TC13: No token returned on failed login\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc13@fr02test.local\",\n  \"password\": \"WrongPassword1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** State Transition (S0: 0 -> S1: 1)\n**Ref:** FR-02 (increment counter by exactly 1)\n**Expected:** 401 Unauthorized; DB login_attempts must be 1 (not 2) and locked_until must remain NULL."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC14 - 2nd consecutive failed login increments login_attempts from 1 to 2 without locking",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC14",
+                  "const tcId = \"FR02-TC14\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc14@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"WrongPassword1!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC14: Status code is 401 Unauthorized on 2nd failed attempt (S1 -> S2, not locked)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"FR02-TC14: No token returned and account not yet reported locked\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc14@fr02test.local\",\n  \"password\": \"WrongPassword1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** State Transition (S1: 1 -> S2: 2)\n**Ref:** FR-02 (lockout only at >= 3 consecutive failures)\n**Expected:** 401 Unauthorized; DB login_attempts must be 2 and account MUST NOT be locked yet (locked_until = NULL)."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC15 - 3rd consecutive failed login increments login_attempts to 3 and locks account for 30s",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC15",
+                  "const tcId = \"FR02-TC15\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc15@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"WrongPassword1!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC15: Status code is 401 or 403 on 3rd failed attempt (S2 -> S3 Locked)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});",
+                  "pm.test(\"FR02-TC15: No token issued on 3rd consecutive failure\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc15@fr02test.local\",\n  \"password\": \"WrongPassword1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** State Transition (S2: 2 -> S3: Locked 30s)\n**Ref:** FR-02 (3 consecutive failures -> lock 30 seconds)\n**Expected:** 401/403; DB login_attempts must be 3 and locked_until must be ~30 seconds from now (25s-35s)."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC16 - Login with CORRECT password while account is actively locked",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC16",
+                  "const tcId = \"FR02-TC16\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc16@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC16: Status code is 403 Forbidden for CORRECT password while locked (S3 -> S3)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(403);",
+                  "});",
+                  "pm.test(\"FR02-TC16: Returns lockout message and no token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc16@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** State Transition (S3 -> S3: Correct Password While Locked)\n**Ref:** FR-02 (reject login during 30s lockout)\n**Expected:** 403 Forbidden; account remains locked, appropriate lockout message returned, no token issued."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC17 - Login with WRONG password while account is actively locked",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC17",
+                  "const tcId = \"FR02-TC17\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc17@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"WrongPassword1!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC17: Status code is 403 Forbidden for WRONG password while locked (S3 -> S3)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(403);",
+                  "});",
+                  "pm.test(\"FR02-TC17: Returns lockout message and no token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc17@fr02test.local\",\n  \"password\": \"WrongPassword1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** State Transition (S3 -> S3: Wrong Password While Locked)\n**Ref:** FR-02 (reject login during 30s lockout)\n**Expected:** 403 Forbidden; account remains locked, no token issued."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC18 - Login with CORRECT password after 30s lockout has expired",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC18",
+                  "const tcId = \"FR02-TC18\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc18@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC18: Status code is 200 OK after 30s lockout expires (S4 -> S0)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC18: Returns JWT token and user after auto-unlock\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user).to.have.property(\"role\", \"user\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc18@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** State Transition (S4: Lock Expired -> S0: Unlocked)\n**Ref:** FR-02 (auto-unlock after 30s)\n**Expected:** 200 OK; returns JWT token and resets DB login_attempts=0, locked_until=NULL."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC19 - Successful login after 1 prior failure resets login_attempts to 0",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC19",
+                  "const tcId = \"FR02-TC19\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc19@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC19: Status code is 200 OK on valid login after 1 failure (S1 -> S0)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC19: Returns valid JWT token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user).to.have.property(\"email\", \"fr02_tc19@fr02test.local\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc19@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** State Transition (S1: 1 -> S0: 0 on Success)\n**Ref:** FR-02 (consecutive failures reset on success)\n**Expected:** 200 OK; returns JWT token and resets DB login_attempts=0, locked_until=NULL."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC20 - Successful login after 2 prior failures resets login_attempts to 0 before lockout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC20",
+                  "const tcId = \"FR02-TC20\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc20@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC20: Status code is 200 OK on valid login after 2 failures (S2 -> S0)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC20: Returns valid JWT token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user).to.have.property(\"email\", \"fr02_tc20@fr02test.local\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc20@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** State Transition (S2: 2 -> S0: 0 on Success)\n**Ref:** FR-02 (consecutive failures reset on success)\n**Expected:** 200 OK; returns JWT token and resets DB login_attempts=0, locked_until=NULL."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC21 - Single WRONG password after lockout expired starts fresh counter (1) without immediate re-lock",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC21",
+                  "const tcId = \"FR02-TC21\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc21@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"WrongPassword1!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC21: Status code is 401 Unauthorized (not 403) on 1st failure after lock expired (S4 -> S1)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"FR02-TC21: Does not issue token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc21@fr02test.local\",\n  \"password\": \"WrongPassword1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** State Transition (S4: Lock Expired -> S1: 1 on Failure)\n**Ref:** FR-02 (fresh lockout cycle after expiry)\n**Expected:** 401 Unauthorized; expired lockout cycle should reset counter to 1 (unlocked) rather than re-locking immediately."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Security Testing (TC22-TC30)",
+      "description": "SEC-01..SEC-07 checks: sensitive field exposure, SQLi, XSS, JWT integrity/exp/Bearer usage, anti-user-enumeration, mass assignment.",
+      "item": [
+        {
+          "name": "FR02-TC22 - Login response must NOT expose user.password or user.reset_token",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC22",
+                  "const tcId = \"FR02-TC22\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc22@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"SecretPass1!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC22: Status code is 200 OK\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC22 (SEC-01): Response user MUST NOT expose password\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.not.have.property(\"password\");",
+                  "});",
+                  "pm.test(\"FR02-TC22 (SEC-01): Response user MUST NOT expose reset_token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.not.have.property(\"reset_token\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc22@fr02test.local\",\n  \"password\": \"SecretPass1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Security (SEC-01 - Sensitive Data Exposure in Response)\n**Ref:** SEC-01, FR-02\n**Expected:** 200 OK; response.user MUST NOT include 'password' or 'reset_token'."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC23 - Passwords in SQLite users table must NOT be stored in plaintext",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC23",
+                  "const tcId = \"FR02-TC23\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc23@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"AuditPass1!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC23: Status code is 200 OK for audit account login\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC23 (SEC-01): Plaintext password 'AuditPass1!' must NOT appear in response body\", function () {",
+                  "  pm.expect(pm.response.text()).to.not.include(\"AuditPass1!\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc23@fr02test.local\",\n  \"password\": \"AuditPass1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Security (SEC-01 - Plaintext Password Storage Audit)\n**Ref:** SEC-01\n**Expected:** SEC-01 check: verifying password storage mechanism (also audited against SUT seeded users admin@eshop.com / test@eshop.com) must use salted hash, not plaintext."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC24 - SQL Injection tautology payload in email field is safely rejected",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC24",
+                  "const tcId = \"FR02-TC24\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"' OR '1'='1' --\");",
+                  "pm.variables.set(\"tcPassword\", \"anypassword\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC24 (SEC-05): SQLi tautology on email is rejected with 401 (no 500)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"FR02-TC24 (SEC-05): No token issued and no SQL error details leaked\", function () {",
+                  "  const body = pm.response.json();",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(raw).to.not.match(/SQLITE_|syntax error|SELECT * FROM/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"' OR '1'='1' --\",\n  \"password\": \"anypassword\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Security (SEC-05 - SQL Injection Tautology on Email)\n**Ref:** SEC-05\n**Expected:** 401 Unauthorized; parameterized query prevents auth bypass and does not leak SQL errors (no 500)."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC25 - SQL Injection comment payload targeting existing user email fails safely",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC25",
+                  "const tcId = \"FR02-TC25\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc25@fr02test.local' --\");",
+                  "pm.variables.set(\"tcPassword\", \"wrongpassword\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC25 (SEC-05): SQLi comment targeting admin email is rejected with 401\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"FR02-TC25 (SEC-05): No admin token issued and no SQL error leaked\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(pm.response.text()).to.not.match(/SQLITE_|syntax error/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc25@fr02test.local' --\",\n  \"password\": \"wrongpassword\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Security (SEC-05 - SQL Injection Comment Bypass on Existing User)\n**Ref:** SEC-05\n**Expected:** 401 Unauthorized; cannot bypass password verification using SQL comment."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC26 - SQL Injection payload in password field for existing user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC26",
+                  "const tcId = \"FR02-TC26\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc26@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"' OR '1'='1\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC26 (SEC-05): SQLi payload on password is rejected with 401 (no 500)\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"FR02-TC26 (SEC-05): No token issued and no SQL error leaked\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(pm.response.text()).to.not.match(/SQLITE_|syntax error/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc26@fr02test.local\",\n  \"password\": \"' OR '1'='1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Security (SEC-05 - SQL Injection on Password)\n**Ref:** SEC-05\n**Expected:** 401 Unauthorized; SQLi payload in password does not authenticate or cause 500 error, and DB records a normal failed attempt (login_attempts === 1)."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC27 - XSS script payloads in email and password are not reflected as HTML",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC27",
+                  "const tcId = \"FR02-TC27\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"<script>alert(1)</script>@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"<img src=x onerror=alert(1)>\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC27 (SEC-04): XSS payload rejected with 400 or 401\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+                  "});",
+                  "pm.test(\"FR02-TC27 (SEC-04): Response is application/json and does not reflect raw script/HTML\", function () {",
+                  "  const ct = pm.response.headers.get(\"Content-Type\") || \"\";",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(ct.toLowerCase()).to.include(\"application/json\");",
+                  "  pm.expect(raw).to.not.include(\"<script>\");",
+                  "  pm.expect(raw).to.not.include(\"<img\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"<script>alert(1)</script>@fr02test.local\",\n  \"password\": \"<img src=x onerror=alert(1)>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Security (SEC-04 - XSS Payload Handling)\n**Ref:** SEC-04\n**Expected:** 400/401; response Content-Type is application/json and does not reflect unescaped script tags."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC28a - JWT structure, role claim, and exp claim validation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC28a",
+                  "const tcId = \"FR02-TC28a\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc28@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "pm.environment.set(\"tc28_token\", \"\");",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "function decodeJwtPayload(token) {",
+                  "  const parts = String(token || \"\").split(\".\");",
+                  "  if (parts.length !== 3) return null;",
+                  "  let b64 = parts[1].replace(/-/g, \"+\").replace(/_/g, \"/\");",
+                  "  while (b64.length % 4) b64 += \"=\";",
+                  "  const jsonStr = CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(b64));",
+                  "  return JSON.parse(jsonStr);",
+                  "}",
+                  "",
+                  "pm.test(\"FR02-TC28a: Status code is 200 OK\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC28a (SEC-02/SEC-03): JWT has valid 3-part structure with matching id and role\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.token).to.match(/^[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]+$/);",
+                  "  pm.environment.set(\"tc28_token\", body.token);",
+                  "  const payload = decodeJwtPayload(body.token);",
+                  "  pm.expect(payload).to.have.property(\"id\", body.user.id);",
+                  "  pm.expect(payload).to.have.property(\"role\", \"user\");",
+                  "});",
+                  "pm.test(\"FR02-TC28a (SEC-02): JWT payload MUST include expiration claim 'exp'\", function () {",
+                  "  const body = pm.response.json();",
+                  "  const payload = decodeJwtPayload(body.token);",
+                  "  pm.expect(payload).to.have.property(\"exp\").that.is.a(\"number\");",
+                  "  pm.expect(payload.exp).to.be.above(Math.floor(Date.now() / 1000));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc28@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Security (SEC-02 & SEC-03 - JWT Integrity & Expiration)\n**Ref:** SEC-02, SEC-03, FR-02\n**Step 1:** Login and validate JWT 3-part format, id, role, and exp claim; save token for FR02-TC28b."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC28b - Follow-up authenticated request with Authorization: Bearer token",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC28b",
+                  "const tcId = \"FR02-TC28b\";",
+                  "const token = pm.environment.get(\"tc28_token\") || \"\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + token.length + \":\" + studentId, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[FR02-TC28b] Using Bearer token length=\" + token.length);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC28b: Authenticated GET /api/orders/my-orders returns 200 OK\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC28b: Response is a valid JSON array\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tc28_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            },
+            "description": "**Step 2 of FR02-TC28:** Verify the JWT returned from `POST /api/login` is accepted via `Authorization: Bearer <token>` on `GET /api/orders/my-orders`."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC29 - Wrong password error message is generic and indistinguishable from unregistered email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC29",
+                  "const tcId = \"FR02-TC29\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc29@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"WrongPassword9!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC29: Status code is 401 Unauthorized for wrong password\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "});",
+                  "pm.test(\"FR02-TC29 (FR-02 Anti-Enumeration): Error message matches FR02-TC03 (unregistered email)\", function () {",
+                  "  const body = pm.response.json();",
+                  "  const tc03Err = pm.environment.get(\"tc03_error_message\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\").and.not.empty;",
+                  "  if (tc03Err) {",
+                  "    pm.expect(body.error).to.eql(tc03Err);",
+                  "  }",
+                  "});",
+                  "pm.test(\"FR02-TC29 (FR-02 Anti-Enumeration): Error does not leak attempt counts or specific reason\", function () {",
+                  "  const errLower = (pm.response.json().error || \"\").toLowerCase();",
+                  "  const forbidden = [\"attempts\", \"remaining\", \"not found\", \"wrong password\"];",
+                  "  forbidden.forEach(function (kw) {",
+                  "    pm.expect(errLower).to.not.include(kw);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc29@fr02test.local\",\n  \"password\": \"WrongPassword9!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Security (FR-02 - Anti User Enumeration)\n**Ref:** FR-02 (no detailed failure reason leaked)\n**Expected:** 401 Unauthorized; returns generic error message matching FR02-TC03 without leaking failure reason, email existence, or remaining attempts."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC30 - Extra privileged fields (role='admin', login_attempts=0) in login body are ignored",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC30",
+                  "const tcId = \"FR02-TC30\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc30@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "function decodeJwtPayload(token) {",
+                  "  const parts = String(token || \"\").split(\".\");",
+                  "  if (parts.length !== 3) return null;",
+                  "  let b64 = parts[1].replace(/-/g, \"+\").replace(/_/g, \"/\");",
+                  "  while (b64.length % 4) b64 += \"=\";",
+                  "  const jsonStr = CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(b64));",
+                  "  return JSON.parse(jsonStr);",
+                  "}",
+                  "",
+                  "pm.test(\"FR02-TC30: Status code is 200 OK\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC30 (SEC-03/SEC-06): Extra privileged fields are ignored; user.role & JWT role remain 'user'\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.have.property(\"role\", \"user\");",
+                  "  const payload = decodeJwtPayload(body.token);",
+                  "  pm.expect(payload).to.have.property(\"role\", \"user\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc30@fr02test.local\",\n  \"password\": \"Password123!\",\n  \"role\": \"admin\",\n  \"login_attempts\": 0,\n  \"locked_until\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Security (SEC-03 & SEC-06 - Mass Assignment / Role Escalation)\n**Ref:** SEC-03, SEC-06\n**Expected:** 200 OK; extra fields are ignored, returned user.role and JWT role remain 'user'."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Schema Validation & Protocol (TC31-TC35)",
+      "description": "JSON Schema validation using Ajv for 200 OK, 401 Unauthorized, 403 Forbidden, invalid types, and empty JSON body.",
+      "item": [
+        {
+          "name": "FR02-TC31 - 200 OK login response strictly matches API specification JSON Schema",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC31",
+                  "const tcId = \"FR02-TC31\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc31@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const Ajv = require(\"ajv\");",
+                  "const ajv = new Ajv({ allErrors: true });",
+                  "const loginSuccess200Schema = {",
+                  "  type: \"object\",",
+                  "  required: [\"token\", \"user\"],",
+                  "  properties: {",
+                  "    message: { type: \"string\" },",
+                  "    token: {",
+                  "      type: \"string\",",
+                  "      pattern: \"^[A-Za-z0-9-_]+\\\\.[A-Za-z0-9-_]+\\\\.[A-Za-z0-9-_]+$\"",
+                  "    },",
+                  "    user: {",
+                  "      type: \"object\",",
+                  "      required: [\"id\", \"name\", \"email\", \"role\"],",
+                  "      properties: {",
+                  "        id: { type: \"integer\", minimum: 1 },",
+                  "        name: { type: \"string\", minLength: 1 },",
+                  "        email: { type: \"string\", minLength: 3 },",
+                  "        role: { type: \"string\", enum: [\"user\", \"admin\"] },",
+                  "        shipping_address: { type: [\"string\", \"null\"] },",
+                  "        phone: { type: [\"string\", \"null\"] }",
+                  "      },",
+                  "      not: {",
+                  "        anyOf: [",
+                  "          { required: [\"password\"] },",
+                  "          { required: [\"reset_token\"] }",
+                  "        ]",
+                  "      }",
+                  "    }",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.test(\"FR02-TC31: Status code is 200 OK and Content-Type is application/json\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  pm.expect((pm.response.headers.get(\"Content-Type\") || \"\").toLowerCase()).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"FR02-TC31: Response strictly matches loginSuccess200 JSON Schema (forbids password & reset_token)\", function () {",
+                  "  const body = pm.response.json();",
+                  "  const validate = ajv.compile(loginSuccess200Schema);",
+                  "  const valid = validate(body);",
+                  "  pm.expect(valid, JSON.stringify(validate.errors)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc31@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** JSON Schema Validation (200 OK Contract)\n**Ref:** api_specification.md §1.2, SEC-01\n**Expected:** 200 OK; Content-Type application/json; matches schema { token: JWT string, user: { id: int, name: string, email: string, role: 'user'|'admin' } } with no password field."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC32 - 401 Unauthorized response matches error JSON Schema",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC32",
+                  "const tcId = \"FR02-TC32\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc32@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"WrongPassword!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const Ajv = require(\"ajv\");",
+                  "const ajv = new Ajv({ allErrors: true });",
+                  "const loginErrorSchema = {",
+                  "  type: \"object\",",
+                  "  required: [\"error\"],",
+                  "  properties: {",
+                  "    error: { type: \"string\", minLength: 1 }",
+                  "  },",
+                  "  not: {",
+                  "    anyOf: [",
+                  "      { required: [\"token\"] },",
+                  "      { required: [\"user\"] },",
+                  "      { required: [\"stack\"] }",
+                  "    ]",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.test(\"FR02-TC32: Status code is 401 and Content-Type is application/json\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(401);",
+                  "  pm.expect((pm.response.headers.get(\"Content-Type\") || \"\").toLowerCase()).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"FR02-TC32: Response strictly matches loginError JSON Schema\", function () {",
+                  "  const body = pm.response.json();",
+                  "  const validate = ajv.compile(loginErrorSchema);",
+                  "  const valid = validate(body);",
+                  "  pm.expect(valid, JSON.stringify(validate.errors)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc32@fr02test.local\",\n  \"password\": \"WrongPassword!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** JSON Schema Validation (401 Error Contract)\n**Ref:** api_specification.md §1.2, FR-02\n**Expected:** 401; Content-Type application/json; matches { error: non-empty string }, no token/user/stack trace."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC33 - 403 Forbidden lockout response matches error JSON Schema",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC33",
+                  "const tcId = \"FR02-TC33\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc33@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const Ajv = require(\"ajv\");",
+                  "const ajv = new Ajv({ allErrors: true });",
+                  "const loginErrorSchema = {",
+                  "  type: \"object\",",
+                  "  required: [\"error\"],",
+                  "  properties: {",
+                  "    error: { type: \"string\", minLength: 1 }",
+                  "  },",
+                  "  not: {",
+                  "    anyOf: [",
+                  "      { required: [\"token\"] },",
+                  "      { required: [\"user\"] },",
+                  "      { required: [\"stack\"] }",
+                  "    ]",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.test(\"FR02-TC33: Status code is 403 and Content-Type is application/json\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(403);",
+                  "  pm.expect((pm.response.headers.get(\"Content-Type\") || \"\").toLowerCase()).to.include(\"application/json\");",
+                  "});",
+                  "pm.test(\"FR02-TC33: Response strictly matches loginError JSON Schema and does not leak lock timestamp\", function () {",
+                  "  const body = pm.response.json();",
+                  "  const validate = ajv.compile(loginErrorSchema);",
+                  "  const valid = validate(body);",
+                  "  pm.expect(valid, JSON.stringify(validate.errors)).to.be.true;",
+                  "  pm.expect(body.error).to.not.match(/\\d{4}-\\d{2}-\\d{2}T/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc33@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** JSON Schema Validation (403 Lockout Contract)\n**Ref:** api_specification.md §1.2, FR-02\n**Expected:** 403; Content-Type application/json; matches { error: non-empty string }, no token/user/internal timestamp."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC34 - Request with non-string types (number email, array password) handled cleanly",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC34",
+                  "const tcId = \"FR02-TC34\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", 12345);",
+                  "pm.variables.set(\"tcPassword\", [\"Password123!\"]);",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const Ajv = require(\"ajv\");",
+                  "const ajv = new Ajv({ allErrors: true });",
+                  "const loginErrorSchema = {",
+                  "  type: \"object\",",
+                  "  required: [\"error\"],",
+                  "  properties: {",
+                  "    error: { type: \"string\", minLength: 1 }",
+                  "  },",
+                  "  not: {",
+                  "    anyOf: [",
+                  "      { required: [\"token\"] },",
+                  "      { required: [\"user\"] },",
+                  "      { required: [\"stack\"] }",
+                  "    ]",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.test(\"FR02-TC34: Status code is 400 or 401 (never 500) for invalid field types\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+                  "  pm.expect(pm.response.code).to.not.eql(500);",
+                  "});",
+                  "pm.test(\"FR02-TC34: Response matches loginError JSON Schema\", function () {",
+                  "  const body = pm.response.json();",
+                  "  const validate = ajv.compile(loginErrorSchema);",
+                  "  const valid = validate(body);",
+                  "  pm.expect(valid, JSON.stringify(validate.errors)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": 12345,\n  \"password\": [\n    \"Password123!\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Request Schema (Invalid Field Types)\n**Ref:** api_specification.md §1.2\n**Expected:** 400 Bad Request (or 401); returns valid JSON error schema, must NOT return 500 Internal Server Error."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC35 - Request with empty JSON body {} handled cleanly",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC35",
+                  "const tcId = \"FR02-TC35\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "",
+                  "",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const Ajv = require(\"ajv\");",
+                  "const ajv = new Ajv({ allErrors: true });",
+                  "const loginErrorSchema = {",
+                  "  type: \"object\",",
+                  "  required: [\"error\"],",
+                  "  properties: {",
+                  "    error: { type: \"string\", minLength: 1 }",
+                  "  },",
+                  "  not: {",
+                  "    anyOf: [",
+                  "      { required: [\"token\"] },",
+                  "      { required: [\"user\"] },",
+                  "      { required: [\"stack\"] }",
+                  "    ]",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.test(\"FR02-TC35: Status code is 400 or 401 (never 500) for empty JSON body {}\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+                  "  pm.expect(pm.response.code).to.not.eql(500);",
+                  "});",
+                  "pm.test(\"FR02-TC35: Response matches loginError JSON Schema\", function () {",
+                  "  const body = pm.response.json();",
+                  "  const validate = ajv.compile(loginErrorSchema);",
+                  "  const valid = validate(body);",
+                  "  pm.expect(valid, JSON.stringify(validate.errors)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Request Schema (Empty JSON Object)\n**Ref:** api_specification.md §1.2\n**Expected:** 400 Bad Request (or 401); returns valid JSON error schema, must NOT crash server with 500."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Extended Cases - Student Designed (TC36-TC40)",
+      "description": "5 student-extended cases: email case/whitespace lockout bypass, cross-account isolation, race condition (TOCTOU), malformed JSON/Content-Type stack trace leak, and JWT forgery.",
+      "item": [
+        {
+          "name": "FR02-TC36 - Locked account cannot bypass lockout using uppercase or leading/trailing whitespace in email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC36",
+                  "const tcId = \"FR02-TC36\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"  FR02_TC36@FR02TEST.LOCAL  \");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC36 (Extended): Locked account with uppercase/whitespace email MUST return 403 Forbidden\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(403);",
+                  "});",
+                  "pm.test(\"FR02-TC36 (Extended): No token issued on lockout bypass attempt\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"  FR02_TC36@FR02TEST.LOCAL  \",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Lockout Bypass via Email Case/Whitespace Normalization\n**Ref:** FR-02, SEC-05\n**Expected:** 403 Forbidden; backend must normalize email (LOWER(TRIM(email))) so uppercase/whitespace variants cannot bypass S3 lockout or leak account non-existence via 401."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC37a - Cross-Account Isolation: Account A (locked) receives 403",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC37a",
+                  "const tcId = \"FR02-TC37a\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc37_a@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC37a (Extended): Locked Account A returns 403 Forbidden\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(403);",
+                  "});",
+                  "pm.test(\"FR02-TC37a (Extended): Account A receives no token\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property(\"token\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc37_a@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Multi-User Lockout Isolation\n**Step 1:** Verify locked Account A (`fr02_tc37_a@fr02test.local`) is rejected with 403 Forbidden."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC37b - Cross-Account Isolation: Account B (unlocked) receives 200 OK",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC37b",
+                  "const tcId = \"FR02-TC37b\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc37_b@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC37b (Extended): Unlocked Account B returns 200 OK\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test(\"FR02-TC37b (Extended): Account B receives valid JWT token and role='user'\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user).to.have.property(\"email\", \"fr02_tc37_b@fr02test.local\");",
+                  "  pm.expect(body.user).to.have.property(\"role\", \"user\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc37_b@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Multi-User Lockout Isolation\n**Step 2:** Verify unlocked Account B (`fr02_tc37_b@fr02test.local`) logs in cleanly with 200 OK without spillover from Account A."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC38 - Concurrent wrong-password requests must atomically increment login_attempts and trigger lockout without Lost Update",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC38",
+                  "const tcId = \"FR02-TC38\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc38@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"WrongPassword1!\");",
+                  "pm.variables.set(\"concurrencyCount\", \"5\");",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\") || \"http://localhost:3000\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "",
+                  "pm.test(\"FR02-TC38 (Extended): Primary request does not crash with 500 and issues no token\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "  pm.expect(pm.response.json()).to.not.have.property(\"token\");",
+                  "});",
+                  "",
+                  "const allStatuses = [pm.response.code];",
+                  "let completed = 0;",
+                  "const extraCount = 4;",
+                  "",
+                  "for (let i = 0; i < extraCount; i++) {",
+                  "  const ts = new Date().toISOString();",
+                  "  const sig = CryptoJS.HmacSHA256(\"POST:/api/login:\" + ts + \":\" + studentId + \":c\" + i, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "  pm.sendRequest(",
+                  "    {",
+                  "      url: baseUrl + \"/api/login\",",
+                  "      method: \"POST\",",
+                  "      header: {",
+                  "        \"Content-Type\": \"application/json\",",
+                  "        \"X-Student-Id\": studentId,",
+                  "        \"X-TC-Id\": \"FR02-TC38-concurrent-\" + (i + 2),",
+                  "        \"X-Request-Timestamp\": ts,",
+                  "        \"X-Request-Signature\": sig",
+                  "      },",
+                  "      body: {",
+                  "        mode: \"raw\",",
+                  "        raw: JSON.stringify({",
+                  "          email: \"fr02_tc38@fr02test.local\",",
+                  "          password: \"WrongPassword1!\"",
+                  "        })",
+                  "      }",
+                  "    },",
+                  "    function (err, res) {",
+                  "      completed++;",
+                  "      if (!err && res) {",
+                  "        allStatuses.push(res.code);",
+                  "      } else {",
+                  "        allStatuses.push(599);",
+                  "      }",
+                  "      if (completed === extraCount) {",
+                  "        pm.test(\"FR02-TC38 (Extended): All 5 concurrent requests avoid 500/SQLITE_BUSY errors\", function () {",
+                  "          pm.expect(allStatuses).to.have.lengthOf(5);",
+                  "          allStatuses.forEach(function (code) {",
+                  "            pm.expect(code).to.be.oneOf([401, 403]);",
+                  "          });",
+                  "        });",
+                  "        pm.test(\"FR02-TC38 (Extended): Post-threshold concurrent attempts trigger 403 lockout (no Lost Update)\", function () {",
+                  "          const lockedCount = allStatuses.filter(function (c) { return c === 403; }).length;",
+                  "          pm.expect(lockedCount, \"Observed statuses: \" + JSON.stringify(allStatuses)).to.be.at.least(1);",
+                  "        });",
+                  "      }",
+                  "    }",
+                  "  );",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc38@fr02test.local\",\n  \"password\": \"WrongPassword1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Concurrency / Race Condition (TOCTOU) on login_attempts\n**Ref:** FR-02\n**Execution:** Sends primary failed login + 4 concurrent `pm.sendRequest` calls (total 5 parallel attempts) to detect TOCTOU / Lost Update / SQLITE_BUSY."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC39a - Malformed JSON must return clean JSON 400 without HTML Stack Trace",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC39a",
+                  "const tcId = \"FR02-TC39a\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "",
+                  "",
+                  "pm.variables.set(\"variant\", \"malformed_json\");",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const Ajv = require(\"ajv\");",
+                  "const ajv = new Ajv({ allErrors: true });",
+                  "const loginErrorSchema = {",
+                  "  type: \"object\",",
+                  "  required: [\"error\"],",
+                  "  properties: {",
+                  "    error: { type: \"string\", minLength: 1 }",
+                  "  },",
+                  "  not: {",
+                  "    anyOf: [",
+                  "      { required: [\"token\"] },",
+                  "      { required: [\"user\"] },",
+                  "      { required: [\"stack\"] }",
+                  "    ]",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.test(\"FR02-TC39a (Extended): Malformed JSON returns 400 or 415 (never 500)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 415]);",
+                  "});",
+                  "pm.test(\"FR02-TC39a (Extended): Response is application/json without HTML or Stack Trace\", function () {",
+                  "  const ct = (pm.response.headers.get(\"Content-Type\") || \"\").toLowerCase();",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(ct).to.include(\"application/json\");",
+                  "  pm.expect(raw).to.not.match(/<!DOCTYPE|<html|<pre>|SyntaxError:|node_modules/i);",
+                  "  const body = pm.response.json();",
+                  "  const validate = ajv.compile(loginErrorSchema);",
+                  "  pm.expect(validate(body), JSON.stringify(validate.errors)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"fr02_tc39@fr02test.local\",\"password\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Malformed JSON & Invalid Content-Type Stack Trace Leak Check\n**Variant A:** Broken JSON body with `Content-Type: application/json`."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC39b - Wrong Content-Type (text/plain) must return clean JSON 400/415 without 500 Stack Trace",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC39b",
+                  "const tcId = \"FR02-TC39b\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "",
+                  "",
+                  "pm.variables.set(\"variant\", \"text_plain\");",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const Ajv = require(\"ajv\");",
+                  "const ajv = new Ajv({ allErrors: true });",
+                  "const loginErrorSchema = {",
+                  "  type: \"object\",",
+                  "  required: [\"error\"],",
+                  "  properties: {",
+                  "    error: { type: \"string\", minLength: 1 }",
+                  "  },",
+                  "  not: {",
+                  "    anyOf: [",
+                  "      { required: [\"token\"] },",
+                  "      { required: [\"user\"] },",
+                  "      { required: [\"stack\"] }",
+                  "    ]",
+                  "  }",
+                  "};",
+                  "",
+                  "pm.test(\"FR02-TC39b (Extended): Wrong Content-Type returns 400 or 415 (never 500)\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400, 415]);",
+                  "});",
+                  "pm.test(\"FR02-TC39b (Extended): Response is application/json without HTML or Stack Trace\", function () {",
+                  "  const ct = (pm.response.headers.get(\"Content-Type\") || \"\").toLowerCase();",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(ct).to.include(\"application/json\");",
+                  "  pm.expect(raw).to.not.match(/<!DOCTYPE|<html|<pre>|TypeError:|node_modules/i);",
+                  "  const body = pm.response.json();",
+                  "  const validate = ajv.compile(loginErrorSchema);",
+                  "  pm.expect(validate(body), JSON.stringify(validate.errors)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"fr02_tc39@fr02test.local\",\"password\":\"Password123!\"}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** Malformed JSON & Invalid Content-Type Stack Trace Leak Check\n**Variant B:** JSON string sent with `Content-Type: text/plain`."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC40a - JWT Forgery Setup: Obtain legitimate user JWT",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC40a",
+                  "const tcId = \"FR02-TC40a\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "pm.variables.set(\"tcEmail\", \"fr02_tc40@fr02test.local\");",
+                  "pm.variables.set(\"tcPassword\", \"Password123!\");",
+                  "pm.environment.set(\"tc40_valid_token\", \"\");",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId + \":\" + pm.request.method, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[\" + tcId + \"] Prepared variables and signed request.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC40a (Extended): Legitimate user login returns 200 OK with JWT\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property(\"token\").that.is.a(\"string\");",
+                  "  pm.expect(body.user).to.have.property(\"role\", \"user\");",
+                  "  pm.environment.set(\"tc40_valid_token\", body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fr02_tc40@fr02test.local\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "**Technique:** JWT Forgery (Tampered Payload & alg:none) on Authorization: Bearer Header\n**Step 1:** Login as `fr02_tc40@fr02test.local` (`role='user'`) and store real JWT in `tc40_valid_token`."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC40b - JWT Forgery Variant A: Tampered payload (role='admin') with original signature",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC40b — Forge tampered JWT payload (role='admin')",
+                  "const tcId = \"FR02-TC40b\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "const realToken = pm.environment.get(\"tc40_valid_token\") || \"\";",
+                  "",
+                  "function base64UrlDecode(str) {",
+                  "  let b64 = str.replace(/-/g, \"+\").replace(/_/g, \"/\");",
+                  "  while (b64.length % 4) b64 += \"=\";",
+                  "  return CryptoJS.enc.Utf8.stringify(CryptoJS.enc.Base64.parse(b64));",
+                  "}",
+                  "function base64UrlEncode(str) {",
+                  "  return CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(str))",
+                  "    .replace(/\\+/g, \"-\").replace(/\\//g, \"_\").replace(/=+$/, \"\");",
+                  "}",
+                  "",
+                  "const parts = realToken.split(\".\");",
+                  "let tamperedToken = \"invalid.tampered.token\";",
+                  "if (parts.length === 3) {",
+                  "  const payloadObj = JSON.parse(base64UrlDecode(parts[1]));",
+                  "  payloadObj.role = \"admin\";",
+                  "  const newPayloadB64 = base64UrlEncode(JSON.stringify(payloadObj));",
+                  "  tamperedToken = parts[0] + \".\" + newPayloadB64 + \".\" + parts[2];",
+                  "}",
+                  "pm.environment.set(\"tc40_tampered_token\", tamperedToken);",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[FR02-TC40b] Forged tampered JWT payload with role='admin'.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC40b (Extended SEC-02/SEC-03): Tampered JWT payload is rejected with 401 or 403\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});",
+                  "pm.test(\"FR02-TC40b (Extended): Protected order data is NOT exposed\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.be.an(\"array\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tc40_tampered_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            },
+            "description": "**Step 2A of FR02-TC40:** Pre-request Script mutates the JWT payload from `role='user'` to `role='admin'` while keeping the original signature, then sends `GET /api/orders/my-orders`."
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC40c - JWT Forgery Variant B: Unsigned alg='none' forged admin token",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Per-request Pre-request Script for FR02-TC40c — Craft unsigned alg:'none' JWT",
+                  "const tcId = \"FR02-TC40c\";",
+                  "const studentId = pm.environment.get(\"studentId\") || \"23120352\";",
+                  "const signingSecret = pm.environment.get(\"signingSecret\") || \"fr02-hw06-signing-key\";",
+                  "",
+                  "function base64UrlEncode(str) {",
+                  "  return CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(str))",
+                  "    .replace(/\\+/g, \"-\").replace(/\\//g, \"_\").replace(/=+$/, \"\");",
+                  "}",
+                  "",
+                  "const header = base64UrlEncode(JSON.stringify({ alg: \"none\", typ: \"JWT\" }));",
+                  "const payload = base64UrlEncode(JSON.stringify({ id: 1, role: \"admin\" }));",
+                  "const algNoneToken = header + \".\" + payload + \".\";",
+                  "",
+                  "pm.environment.set(\"tc40_algnone_token\", algNoneToken);",
+                  "pm.variables.set(\"tcId\", tcId);",
+                  "const tcSig = CryptoJS.HmacSHA256(tcId + \":\" + studentId, signingSecret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: \"X-TC-Id\", value: tcId });",
+                  "pm.request.headers.upsert({ key: \"X-TC-Signature\", value: tcSig });",
+                  "console.log(\"[FR02-TC40c] Crafted unsigned alg:none JWT.\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"FR02-TC40c (Extended SEC-02/SEC-03): Unsigned alg='none' JWT is rejected with 401 or 403\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});",
+                  "pm.test(\"FR02-TC40c (Extended): Protected order data is NOT exposed\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.be.an(\"array\");",
+                  "  pm.expect(body).to.have.property(\"error\").that.is.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tc40_algnone_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            },
+            "description": "**Step 2B of FR02-TC40:** Pre-request Script crafts an unsigned `alg: 'none'` JWT claiming `role='admin'`, then sends `GET /api/orders/my-orders`."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

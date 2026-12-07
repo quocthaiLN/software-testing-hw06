@@ -37,3 +37,22 @@
 - Known risk or unresolved issue:
   - `eshop-sut/backend/database.js` chạy `initDatabase()` mỗi lần khởi động lại `server.js`, do đó luôn phải chạy `fr02-db-manager.js seed` **sau** khi backend đã khởi động.
 - Next best step: Thực hiện **Bước 4 (`ID 6` — Execute bằng Postman + Newman)** cho toàn bộ **40 test cases** của `FR-02` với header `X-Student-Id: 23120352`, thu thập Newman CLI/HTML report, bằng chứng Anti-AI-Cheat (`ID 16`) và log các lỗi thực tế (`ID 15`).
+
+## Session 003
+- Date: 2026-12-07 (UTC+07:00)
+- Goal: Xây dựng Postman Collection & Environment cho `FR-02: Login and account lockout`, viết script tự động chạy Newman xuất kết quả JSON và tổng hợp trạng thái PASS/FAIL cho từng testcase (`FR02-TC01`–`FR02-TC40`), đồng thời cập nhật các bước chạy và bảng kết quả vào `submission/Main-Report.md` (`ID 6`).
+- Completed:
+  - Tạo Postman Collection `submission/tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json` (`FR-02: Login and account lockout`, 5 thư mục, 45 request items bao phủ đủ 40 TCs, 100% có Pre-request Script gắn `X-Student-Id: 23120352` + ký HMAC-SHA256 và Post-response Script dùng `pm.test()` / `pm.expect()` + `Ajv`) và Environment `submission/tests/fr02/postman/EShop-Local.postman_environment.json` (`EShop Local - FR-02`).
+  - Tạo script `submission/tests/fr02/run-fr02-newman.js` tự động chạy khép kín: warm-up Newman → `fr02-db-manager.js seed` → chạy Newman với `--reporters cli,json` xuất `submission/tests/fr02/results/fr02-newman-raw.json` → chạy ngay `fr02-db-manager.js verify` → `fr02-db-manager.js cleanup` → tổng hợp kết quả theo từng testcase ra `submission/tests/fr02/results/fr02-testcases-results.json`.
+  - Cập nhật `submission/Main-Report.md` (§3.4: tài nguyên thực thi, các bước chạy, bảng tổng quan và bảng kết quả chi tiết 40/40 TCs trích xuất từ JSON) và đánh dấu `ID 6` → `DONE` trong `submission/requirements-list.json`.
+- Verification run:
+  - Thực thi `node submission/tests/fr02/run-fr02-newman.js` trên SUT cục bộ `http://localhost:3000`:
+    - `X-Student-Id: 23120352` xác nhận trên **49/49** HTTP requests (45 request items + 4 concurrent sub-requests ở `FR02-TC38`).
+    - **90/90** pre-request scripts và **45/45** test scripts chạy thành công (`0` script errors).
+    - **84/93** assertions PASS (`9` FAIL — khớp 100% với bản chạy Postman Runner GUI `FR-02- Login and account lockout.postman_test_run.json`).
+    - Tổng hợp 40 TCs: **34/40 PASS (6 FAIL)** tầng API (`TC22, TC23, TC28, TC31, TC36, TC39`), **16/23 PASS (7 FAIL)** tầng DB (`TC09, TC13, TC14, TC15, TC21, TC23, TC26`), **28/40 PASS (12 FAIL)** tổng hợp (`sum(TC.assertions.total) = 93 === 93`).
+- Commits: Chưa tạo commit cho Session 003 (sẵn sàng commit sau khi sinh viên rà soát).
+- Files or artifacts updated: `submission/tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json`, `submission/tests/fr02/postman/EShop-Local.postman_environment.json`, `submission/tests/fr02/run-fr02-newman.js`, `submission/tests/fr02/results/fr02-newman-raw.json`, `submission/tests/fr02/results/fr02-testcases-results.json`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`.
+- Known risk or unresolved issue:
+  - Chưa ghi nhận log bug chi tiết của FR-02 vào `submission/issues/` & `Main-Report.md` (§7, `ID 15`) và chưa bổ sung nhật ký Session 003 vào `submission/AI-Audit-Report.md` (`ID 23`).
+- Next best step: Commit kết quả **FR-02 Step 4 (`ID 6`)**, ghi nhận các bug thực tế phát hiện được trên FR-02 (`ID 15`), hoặc chuyển sang **API 2 (`FR-09`: Discount coupons — `ID 7`)**.

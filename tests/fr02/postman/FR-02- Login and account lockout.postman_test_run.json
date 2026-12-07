@@ -1,0 +1,1705 @@
+{
+	"id": "35c8d38a-959a-4b7f-b4e2-7db8a29a0d78",
+	"name": "FR-02: Login and account lockout",
+	"timestamp": "2026-12-07T09:32:01.103Z",
+	"collection_id": "50576275-d6085e5f-bb3e-44a9-b333-7dfbbf76181f",
+	"folder_id": 0,
+	"environment_id": "50576275-11ab9943-181f-4580-8637-f8d3cb7af1c3",
+	"totalPass": 84,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2026-12-07T09:31:59.204Z",
+	"totalFail": 9,
+	"results": [
+		{
+			"id": "26528293-bc33-4adf-9aaf-951df208925a",
+			"name": "FR02-TC01 - Valid login with regular user account (role = 'user')",
+			"url": "http://localhost:3000/api/login",
+			"time": 29,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC01: Status code is 200 OK": true,
+				"FR02-TC01: Returns valid JWT token and user with role='user'": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC01: Status code is 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC01: Returns valid JWT token and user with role='user'": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				29
+			],
+			"allTests": [
+				{
+					"FR02-TC01: Status code is 200 OK": true,
+					"FR02-TC01: Returns valid JWT token and user with role='user'": true
+				}
+			]
+		},
+		{
+			"id": "eac83bed-e4df-456b-bda3-a6e38f94ba48",
+			"name": "FR02-TC02 - Valid login with admin account (role = 'admin')",
+			"url": "http://localhost:3000/api/login",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC02: Status code is 200 OK for admin login": true,
+				"FR02-TC02: Returns valid JWT token carrying role='admin'": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC02: Status code is 200 OK for admin login": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC02: Returns valid JWT token carrying role='admin'": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"FR02-TC02: Status code is 200 OK for admin login": true,
+					"FR02-TC02: Returns valid JWT token carrying role='admin'": true
+				}
+			]
+		},
+		{
+			"id": "cdf687e0-dcec-4424-a559-0d6b03dc939d",
+			"name": "FR02-TC03 - Login with valid-format unregistered email",
+			"url": "http://localhost:3000/api/login",
+			"time": 3,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC03: Status code is 401 Unauthorized for unregistered email": true,
+				"FR02-TC03: Returns generic error message and no token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC03: Status code is 401 Unauthorized for unregistered email": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC03: Returns generic error message and no token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"FR02-TC03: Status code is 401 Unauthorized for unregistered email": true,
+					"FR02-TC03: Returns generic error message and no token": true
+				}
+			]
+		},
+		{
+			"id": "9ebf80e2-7331-479d-85e2-241d9f8c6dc2",
+			"name": "FR02-TC04 - Login with malformed email missing '@' symbol",
+			"url": "http://localhost:3000/api/login",
+			"time": 4,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC04: Status code is 400 or 401 for email missing '@'": true,
+				"FR02-TC04: Rejects malformed email without issuing token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC04: Status code is 400 or 401 for email missing '@'": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC04: Rejects malformed email without issuing token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				4
+			],
+			"allTests": [
+				{
+					"FR02-TC04: Status code is 400 or 401 for email missing '@'": true,
+					"FR02-TC04: Rejects malformed email without issuing token": true
+				}
+			]
+		},
+		{
+			"id": "e3012b05-35ae-46ac-9543-87543df366da",
+			"name": "FR02-TC05 - Login with malformed email missing domain after '@'",
+			"url": "http://localhost:3000/api/login",
+			"time": 3,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC05: Status code is 400 or 401 for email missing domain": true,
+				"FR02-TC05: Rejects malformed email without issuing token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC05: Status code is 400 or 401 for email missing domain": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC05: Rejects malformed email without issuing token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"FR02-TC05: Status code is 400 or 401 for email missing domain": true,
+					"FR02-TC05: Rejects malformed email without issuing token": true
+				}
+			]
+		},
+		{
+			"id": "5eeee14b-1cbc-472e-a006-43366717e3d8",
+			"name": "FR02-TC06 - Login with minimum practical valid email format (a@b.co)",
+			"url": "http://localhost:3000/api/login",
+			"time": 5,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC06: Status code is 200 OK for 6-char min email 'a@b.co'": true,
+				"FR02-TC06: Returns token and exact email 'a@b.co'": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC06: Status code is 200 OK for 6-char min email 'a@b.co'": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC06: Returns token and exact email 'a@b.co'": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				5
+			],
+			"allTests": [
+				{
+					"FR02-TC06: Status code is 200 OK for 6-char min email 'a@b.co'": true,
+					"FR02-TC06: Returns token and exact email 'a@b.co'": true
+				}
+			]
+		},
+		{
+			"id": "a7ef372d-e707-429e-8be6-16c7e47d1587",
+			"name": "FR02-TC07 - Login with 254-character RFC 5321 boundary email",
+			"url": "http://localhost:3000/api/login",
+			"time": 4,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC07: Status code is 200 OK (no 500 error) for 254-char email": true,
+				"FR02-TC07: Email is not truncated and token is returned": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC07: Status code is 200 OK (no 500 error) for 254-char email": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC07: Email is not truncated and token is returned": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				4
+			],
+			"allTests": [
+				{
+					"FR02-TC07: Status code is 200 OK (no 500 error) for 254-char email": true,
+					"FR02-TC07: Email is not truncated and token is returned": true
+				}
+			]
+		},
+		{
+			"id": "8c117f37-1b7f-4e29-a069-3114c9747b5d",
+			"name": "FR02-TC08 - Login with empty string email",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC08: Status code is 400 or 401 for empty email": true,
+				"FR02-TC08: Rejects empty email without issuing token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC08: Status code is 400 or 401 for empty email": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC08: Rejects empty email without issuing token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC08: Status code is 400 or 401 for empty email": true,
+					"FR02-TC08: Rejects empty email without issuing token": true
+				}
+			]
+		},
+		{
+			"id": "cc45d973-0ffe-45ed-892a-430f21c4247b",
+			"name": "FR02-TC09 - Login with wrong password differing only in letter case",
+			"url": "http://localhost:3000/api/login",
+			"time": 4,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC09: Status code is 401 for wrong password letter case": true,
+				"FR02-TC09: Password comparison is case-sensitive and no token issued": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC09: Status code is 401 for wrong password letter case": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC09: Password comparison is case-sensitive and no token issued": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				4
+			],
+			"allTests": [
+				{
+					"FR02-TC09: Status code is 401 for wrong password letter case": true,
+					"FR02-TC09: Password comparison is case-sensitive and no token issued": true
+				}
+			]
+		},
+		{
+			"id": "aaf6a30f-435d-4338-abfe-d45ca0556d14",
+			"name": "FR02-TC10 - Login with minimum strong password length (8 chars)",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC10: Status code is 200 OK for 8-char minimum strong password": true,
+				"FR02-TC10: Returns valid token and user object": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC10: Status code is 200 OK for 8-char minimum strong password": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC10: Returns valid token and user object": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC10: Status code is 200 OK for 8-char minimum strong password": true,
+					"FR02-TC10: Returns valid token and user object": true
+				}
+			]
+		},
+		{
+			"id": "1e74d29b-fb41-4df5-98d0-781c50bc07be",
+			"name": "FR02-TC11 - Login with empty string password for registered email",
+			"url": "http://localhost:3000/api/login",
+			"time": 3,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC11: Status code is 400 or 401 for empty password": true,
+				"FR02-TC11: Rejects empty password without issuing token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC11: Status code is 400 or 401 for empty password": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC11: Rejects empty password without issuing token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"FR02-TC11: Status code is 400 or 401 for empty password": true,
+					"FR02-TC11: Rejects empty password without issuing token": true
+				}
+			]
+		},
+		{
+			"id": "07a6296e-b164-4b89-b958-eade6a7de5bc",
+			"name": "FR02-TC12 - Login with 128-character strong password",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC12: Status code is 200 OK for 128-char password": true,
+				"FR02-TC12: Authenticates without truncation or 500 error": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC12: Status code is 200 OK for 128-char password": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC12: Authenticates without truncation or 500 error": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC12: Status code is 200 OK for 128-char password": true,
+					"FR02-TC12: Authenticates without truncation or 500 error": true
+				}
+			]
+		},
+		{
+			"id": "486865f5-d8b8-4eae-b560-0130ee716055",
+			"name": "FR02-TC13 - 1st failed login increments login_attempts from 0 to exactly 1 (remains unlocked)",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC13: Status code is 401 Unauthorized on 1st failed attempt (S0 -> S1)": true,
+				"FR02-TC13: No token returned on failed login": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC13: Status code is 401 Unauthorized on 1st failed attempt (S0 -> S1)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC13: No token returned on failed login": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC13: Status code is 401 Unauthorized on 1st failed attempt (S0 -> S1)": true,
+					"FR02-TC13: No token returned on failed login": true
+				}
+			]
+		},
+		{
+			"id": "cb2fe16f-677a-4220-8658-0634d3322555",
+			"name": "FR02-TC14 - 2nd consecutive failed login increments login_attempts from 1 to 2 without locking",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC14: Status code is 401 Unauthorized on 2nd failed attempt (S1 -> S2, not locked)": true,
+				"FR02-TC14: No token returned and account not yet reported locked": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC14: Status code is 401 Unauthorized on 2nd failed attempt (S1 -> S2, not locked)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC14: No token returned and account not yet reported locked": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC14: Status code is 401 Unauthorized on 2nd failed attempt (S1 -> S2, not locked)": true,
+					"FR02-TC14: No token returned and account not yet reported locked": true
+				}
+			]
+		},
+		{
+			"id": "2c97745e-05e0-426a-8e42-c7b9819e57d0",
+			"name": "FR02-TC15 - 3rd consecutive failed login increments login_attempts to 3 and locks account for 30s",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC15: Status code is 401 or 403 on 3rd failed attempt (S2 -> S3 Locked)": true,
+				"FR02-TC15: No token issued on 3rd consecutive failure": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC15: Status code is 401 or 403 on 3rd failed attempt (S2 -> S3 Locked)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC15: No token issued on 3rd consecutive failure": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC15: Status code is 401 or 403 on 3rd failed attempt (S2 -> S3 Locked)": true,
+					"FR02-TC15: No token issued on 3rd consecutive failure": true
+				}
+			]
+		},
+		{
+			"id": "af51ddc9-ad28-4938-a288-178ddb26cac3",
+			"name": "FR02-TC16 - Login with CORRECT password while account is actively locked",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 403,
+				"name": "Forbidden"
+			},
+			"tests": {
+				"FR02-TC16: Status code is 403 Forbidden for CORRECT password while locked (S3 -> S3)": true,
+				"FR02-TC16: Returns lockout message and no token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC16: Status code is 403 Forbidden for CORRECT password while locked (S3 -> S3)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC16: Returns lockout message and no token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC16: Status code is 403 Forbidden for CORRECT password while locked (S3 -> S3)": true,
+					"FR02-TC16: Returns lockout message and no token": true
+				}
+			]
+		},
+		{
+			"id": "55e67d16-6db7-4b55-8d8e-8c425eee634e",
+			"name": "FR02-TC17 - Login with WRONG password while account is actively locked",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 403,
+				"name": "Forbidden"
+			},
+			"tests": {
+				"FR02-TC17: Status code is 403 Forbidden for WRONG password while locked (S3 -> S3)": true,
+				"FR02-TC17: Returns lockout message and no token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC17: Status code is 403 Forbidden for WRONG password while locked (S3 -> S3)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC17: Returns lockout message and no token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC17: Status code is 403 Forbidden for WRONG password while locked (S3 -> S3)": true,
+					"FR02-TC17: Returns lockout message and no token": true
+				}
+			]
+		},
+		{
+			"id": "2bbd4744-c173-484f-8b71-83cc7d3480ae",
+			"name": "FR02-TC18 - Login with CORRECT password after 30s lockout has expired",
+			"url": "http://localhost:3000/api/login",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC18: Status code is 200 OK after 30s lockout expires (S4 -> S0)": true,
+				"FR02-TC18: Returns JWT token and user after auto-unlock": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC18: Status code is 200 OK after 30s lockout expires (S4 -> S0)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC18: Returns JWT token and user after auto-unlock": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"FR02-TC18: Status code is 200 OK after 30s lockout expires (S4 -> S0)": true,
+					"FR02-TC18: Returns JWT token and user after auto-unlock": true
+				}
+			]
+		},
+		{
+			"id": "1fc73f1c-dc64-45c6-8623-2ac030db38c1",
+			"name": "FR02-TC19 - Successful login after 1 prior failure resets login_attempts to 0",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC19: Status code is 200 OK on valid login after 1 failure (S1 -> S0)": true,
+				"FR02-TC19: Returns valid JWT token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC19: Status code is 200 OK on valid login after 1 failure (S1 -> S0)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC19: Returns valid JWT token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC19: Status code is 200 OK on valid login after 1 failure (S1 -> S0)": true,
+					"FR02-TC19: Returns valid JWT token": true
+				}
+			]
+		},
+		{
+			"id": "0e885bc7-bfef-40be-8c08-e4c3bc2615c0",
+			"name": "FR02-TC20 - Successful login after 2 prior failures resets login_attempts to 0 before lockout",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC20: Status code is 200 OK on valid login after 2 failures (S2 -> S0)": true,
+				"FR02-TC20: Returns valid JWT token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC20: Status code is 200 OK on valid login after 2 failures (S2 -> S0)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC20: Returns valid JWT token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC20: Status code is 200 OK on valid login after 2 failures (S2 -> S0)": true,
+					"FR02-TC20: Returns valid JWT token": true
+				}
+			]
+		},
+		{
+			"id": "d8ab8625-b109-4c1d-8654-235ca28d2242",
+			"name": "FR02-TC21 - Single WRONG password after lockout expired starts fresh counter (1) without immediate re-lock",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC21: Status code is 401 Unauthorized (not 403) on 1st failure after lock expired (S4 -> S1)": true,
+				"FR02-TC21: Does not issue token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC21: Status code is 401 Unauthorized (not 403) on 1st failure after lock expired (S4 -> S1)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC21: Does not issue token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC21: Status code is 401 Unauthorized (not 403) on 1st failure after lock expired (S4 -> S1)": true,
+					"FR02-TC21: Does not issue token": true
+				}
+			]
+		},
+		{
+			"id": "19137f63-8b7a-4b64-8f02-2c6051228b61",
+			"name": "FR02-TC22 - Login response must NOT expose user.password or user.reset_token",
+			"url": "http://localhost:3000/api/login",
+			"time": 3,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC22: Status code is 200 OK": true,
+				"FR02-TC22 (SEC-01): Response user MUST NOT expose password": false,
+				"FR02-TC22 (SEC-01): Response user MUST NOT expose reset_token": false
+			},
+			"testPassFailCounts": {
+				"FR02-TC22: Status code is 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC22 (SEC-01): Response user MUST NOT expose password": {
+					"pass": 0,
+					"fail": 1
+				},
+				"FR02-TC22 (SEC-01): Response user MUST NOT expose reset_token": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"FR02-TC22: Status code is 200 OK": true,
+					"FR02-TC22 (SEC-01): Response user MUST NOT expose password": false,
+					"FR02-TC22 (SEC-01): Response user MUST NOT expose reset_token": false
+				}
+			]
+		},
+		{
+			"id": "0434327b-b48a-42dc-a66f-55d7c85b8998",
+			"name": "FR02-TC23 - Passwords in SQLite users table must NOT be stored in plaintext",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC23: Status code is 200 OK for audit account login": true,
+				"FR02-TC23 (SEC-01): Plaintext password 'AuditPass1!' must NOT appear in response body": false
+			},
+			"testPassFailCounts": {
+				"FR02-TC23: Status code is 200 OK for audit account login": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC23 (SEC-01): Plaintext password 'AuditPass1!' must NOT appear in response body": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC23: Status code is 200 OK for audit account login": true,
+					"FR02-TC23 (SEC-01): Plaintext password 'AuditPass1!' must NOT appear in response body": false
+				}
+			]
+		},
+		{
+			"id": "006fe71e-4763-4796-bfba-7cade2cbd071",
+			"name": "FR02-TC24 - SQL Injection tautology payload in email field is safely rejected",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC24 (SEC-05): SQLi tautology on email is rejected with 401 (no 500)": true,
+				"FR02-TC24 (SEC-05): No token issued and no SQL error details leaked": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC24 (SEC-05): SQLi tautology on email is rejected with 401 (no 500)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC24 (SEC-05): No token issued and no SQL error details leaked": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC24 (SEC-05): SQLi tautology on email is rejected with 401 (no 500)": true,
+					"FR02-TC24 (SEC-05): No token issued and no SQL error details leaked": true
+				}
+			]
+		},
+		{
+			"id": "7fcf3d49-196a-4455-81e7-186f00d24038",
+			"name": "FR02-TC25 - SQL Injection comment payload targeting existing user email fails safely",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC25 (SEC-05): SQLi comment targeting admin email is rejected with 401": true,
+				"FR02-TC25 (SEC-05): No admin token issued and no SQL error leaked": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC25 (SEC-05): SQLi comment targeting admin email is rejected with 401": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC25 (SEC-05): No admin token issued and no SQL error leaked": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC25 (SEC-05): SQLi comment targeting admin email is rejected with 401": true,
+					"FR02-TC25 (SEC-05): No admin token issued and no SQL error leaked": true
+				}
+			]
+		},
+		{
+			"id": "bcbd7939-653d-4fce-9ae5-0f595553a787",
+			"name": "FR02-TC26 - SQL Injection payload in password field for existing user",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC26 (SEC-05): SQLi payload on password is rejected with 401 (no 500)": true,
+				"FR02-TC26 (SEC-05): No token issued and no SQL error leaked": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC26 (SEC-05): SQLi payload on password is rejected with 401 (no 500)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC26 (SEC-05): No token issued and no SQL error leaked": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC26 (SEC-05): SQLi payload on password is rejected with 401 (no 500)": true,
+					"FR02-TC26 (SEC-05): No token issued and no SQL error leaked": true
+				}
+			]
+		},
+		{
+			"id": "0be0e3a9-d1b6-4424-9e60-444f2f7305f9",
+			"name": "FR02-TC27 - XSS script payloads in email and password are not reflected as HTML",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC27 (SEC-04): XSS payload rejected with 400 or 401": true,
+				"FR02-TC27 (SEC-04): Response is application/json and does not reflect raw script/HTML": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC27 (SEC-04): XSS payload rejected with 400 or 401": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC27 (SEC-04): Response is application/json and does not reflect raw script/HTML": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC27 (SEC-04): XSS payload rejected with 400 or 401": true,
+					"FR02-TC27 (SEC-04): Response is application/json and does not reflect raw script/HTML": true
+				}
+			]
+		},
+		{
+			"id": "d93da893-88d7-482b-8c7c-b338c3af8f87",
+			"name": "FR02-TC28a - JWT structure, role claim, and exp claim validation",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC28a: Status code is 200 OK": true,
+				"FR02-TC28a (SEC-02/SEC-03): JWT has valid 3-part structure with matching id and role": true,
+				"FR02-TC28a (SEC-02): JWT payload MUST include expiration claim 'exp'": false
+			},
+			"testPassFailCounts": {
+				"FR02-TC28a: Status code is 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC28a (SEC-02/SEC-03): JWT has valid 3-part structure with matching id and role": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC28a (SEC-02): JWT payload MUST include expiration claim 'exp'": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC28a: Status code is 200 OK": true,
+					"FR02-TC28a (SEC-02/SEC-03): JWT has valid 3-part structure with matching id and role": true,
+					"FR02-TC28a (SEC-02): JWT payload MUST include expiration claim 'exp'": false
+				}
+			]
+		},
+		{
+			"id": "e9c484ad-57aa-4403-ba4a-00f85e2bc0f7",
+			"name": "FR02-TC28b - Follow-up authenticated request with Authorization: Bearer token",
+			"url": "http://localhost:3000/api/orders/my-orders",
+			"time": 4,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC28b: Authenticated GET /api/orders/my-orders returns 200 OK": true,
+				"FR02-TC28b: Response is a valid JSON array": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC28b: Authenticated GET /api/orders/my-orders returns 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC28b: Response is a valid JSON array": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				4
+			],
+			"allTests": [
+				{
+					"FR02-TC28b: Authenticated GET /api/orders/my-orders returns 200 OK": true,
+					"FR02-TC28b: Response is a valid JSON array": true
+				}
+			]
+		},
+		{
+			"id": "e9a95f97-0543-4a36-8dde-7e1ccd822fd7",
+			"name": "FR02-TC29 - Wrong password error message is generic and indistinguishable from unregistered email",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC29: Status code is 401 Unauthorized for wrong password": true,
+				"FR02-TC29 (FR-02 Anti-Enumeration): Error message matches FR02-TC03 (unregistered email)": true,
+				"FR02-TC29 (FR-02 Anti-Enumeration): Error does not leak attempt counts or specific reason": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC29: Status code is 401 Unauthorized for wrong password": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC29 (FR-02 Anti-Enumeration): Error message matches FR02-TC03 (unregistered email)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC29 (FR-02 Anti-Enumeration): Error does not leak attempt counts or specific reason": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC29: Status code is 401 Unauthorized for wrong password": true,
+					"FR02-TC29 (FR-02 Anti-Enumeration): Error message matches FR02-TC03 (unregistered email)": true,
+					"FR02-TC29 (FR-02 Anti-Enumeration): Error does not leak attempt counts or specific reason": true
+				}
+			]
+		},
+		{
+			"id": "1610123a-e537-4fcb-9431-a3fcb92db86b",
+			"name": "FR02-TC30 - Extra privileged fields (role='admin', login_attempts=0) in login body are ignored",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC30: Status code is 200 OK": true,
+				"FR02-TC30 (SEC-03/SEC-06): Extra privileged fields are ignored; user.role & JWT role remain 'user'": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC30: Status code is 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC30 (SEC-03/SEC-06): Extra privileged fields are ignored; user.role & JWT role remain 'user'": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC30: Status code is 200 OK": true,
+					"FR02-TC30 (SEC-03/SEC-06): Extra privileged fields are ignored; user.role & JWT role remain 'user'": true
+				}
+			]
+		},
+		{
+			"id": "e9325136-2df1-45a0-83f2-081ba9f5f989",
+			"name": "FR02-TC31 - 200 OK login response strictly matches API specification JSON Schema",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC31: Status code is 200 OK and Content-Type is application/json": true,
+				"FR02-TC31: Response strictly matches loginSuccess200 JSON Schema (forbids password & reset_token)": false
+			},
+			"testPassFailCounts": {
+				"FR02-TC31: Status code is 200 OK and Content-Type is application/json": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC31: Response strictly matches loginSuccess200 JSON Schema (forbids password & reset_token)": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC31: Status code is 200 OK and Content-Type is application/json": true,
+					"FR02-TC31: Response strictly matches loginSuccess200 JSON Schema (forbids password & reset_token)": false
+				}
+			]
+		},
+		{
+			"id": "4d4be552-7ea6-4a30-8bf9-e411fe30c904",
+			"name": "FR02-TC32 - 401 Unauthorized response matches error JSON Schema",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC32: Status code is 401 and Content-Type is application/json": true,
+				"FR02-TC32: Response strictly matches loginError JSON Schema": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC32: Status code is 401 and Content-Type is application/json": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC32: Response strictly matches loginError JSON Schema": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC32: Status code is 401 and Content-Type is application/json": true,
+					"FR02-TC32: Response strictly matches loginError JSON Schema": true
+				}
+			]
+		},
+		{
+			"id": "dfa1617d-ef62-4726-8352-4d5a7d38fcf1",
+			"name": "FR02-TC33 - 403 Forbidden lockout response matches error JSON Schema",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 403,
+				"name": "Forbidden"
+			},
+			"tests": {
+				"FR02-TC33: Status code is 403 and Content-Type is application/json": true,
+				"FR02-TC33: Response strictly matches loginError JSON Schema and does not leak lock timestamp": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC33: Status code is 403 and Content-Type is application/json": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC33: Response strictly matches loginError JSON Schema and does not leak lock timestamp": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC33: Status code is 403 and Content-Type is application/json": true,
+					"FR02-TC33: Response strictly matches loginError JSON Schema and does not leak lock timestamp": true
+				}
+			]
+		},
+		{
+			"id": "1f42c004-831d-4467-bbc9-0aaf98adb298",
+			"name": "FR02-TC34 - Request with non-string types (number email, array password) handled cleanly",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC34: Status code is 400 or 401 (never 500) for invalid field types": true,
+				"FR02-TC34: Response matches loginError JSON Schema": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC34: Status code is 400 or 401 (never 500) for invalid field types": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC34: Response matches loginError JSON Schema": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC34: Status code is 400 or 401 (never 500) for invalid field types": true,
+					"FR02-TC34: Response matches loginError JSON Schema": true
+				}
+			]
+		},
+		{
+			"id": "248585b1-10ef-44c4-ac44-cc4890faec55",
+			"name": "FR02-TC35 - Request with empty JSON body {} handled cleanly",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC35: Status code is 400 or 401 (never 500) for empty JSON body {}": true,
+				"FR02-TC35: Response matches loginError JSON Schema": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC35: Status code is 400 or 401 (never 500) for empty JSON body {}": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC35: Response matches loginError JSON Schema": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC35: Status code is 400 or 401 (never 500) for empty JSON body {}": true,
+					"FR02-TC35: Response matches loginError JSON Schema": true
+				}
+			]
+		},
+		{
+			"id": "b94e7f9f-045e-456e-b3e3-962975a6d79e",
+			"name": "FR02-TC36 - Locked account cannot bypass lockout using uppercase or leading/trailing whitespace in email",
+			"url": "http://localhost:3000/api/login",
+			"time": 3,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC36 (Extended): Locked account with uppercase/whitespace email MUST return 403 Forbidden": false,
+				"FR02-TC36 (Extended): No token issued on lockout bypass attempt": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC36 (Extended): Locked account with uppercase/whitespace email MUST return 403 Forbidden": {
+					"pass": 0,
+					"fail": 1
+				},
+				"FR02-TC36 (Extended): No token issued on lockout bypass attempt": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"FR02-TC36 (Extended): Locked account with uppercase/whitespace email MUST return 403 Forbidden": false,
+					"FR02-TC36 (Extended): No token issued on lockout bypass attempt": true
+				}
+			]
+		},
+		{
+			"id": "18336686-0931-4b58-8ee6-2efa964473f0",
+			"name": "FR02-TC37a - Cross-Account Isolation: Account A (locked) receives 403",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 403,
+				"name": "Forbidden"
+			},
+			"tests": {
+				"FR02-TC37a (Extended): Locked Account A returns 403 Forbidden": true,
+				"FR02-TC37a (Extended): Account A receives no token": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC37a (Extended): Locked Account A returns 403 Forbidden": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC37a (Extended): Account A receives no token": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC37a (Extended): Locked Account A returns 403 Forbidden": true,
+					"FR02-TC37a (Extended): Account A receives no token": true
+				}
+			]
+		},
+		{
+			"id": "1133796d-11ae-4e83-9d37-6f5f703fd2cb",
+			"name": "FR02-TC37b - Cross-Account Isolation: Account B (unlocked) receives 200 OK",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC37b (Extended): Unlocked Account B returns 200 OK": true,
+				"FR02-TC37b (Extended): Account B receives valid JWT token and role='user'": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC37b (Extended): Unlocked Account B returns 200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC37b (Extended): Account B receives valid JWT token and role='user'": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC37b (Extended): Unlocked Account B returns 200 OK": true,
+					"FR02-TC37b (Extended): Account B receives valid JWT token and role='user'": true
+				}
+			]
+		},
+		{
+			"id": "b4e311e4-0710-4f51-b542-7d4bfcc4d718",
+			"name": "FR02-TC38 - Concurrent wrong-password requests must atomically increment login_attempts and trigger lockout without Lost Update",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"FR02-TC38 (Extended): Primary request does not crash with 500 and issues no token": true,
+				"FR02-TC38 (Extended): All 5 concurrent requests avoid 500/SQLITE_BUSY errors": true,
+				"FR02-TC38 (Extended): Post-threshold concurrent attempts trigger 403 lockout (no Lost Update)": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC38 (Extended): Primary request does not crash with 500 and issues no token": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC38 (Extended): All 5 concurrent requests avoid 500/SQLITE_BUSY errors": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC38 (Extended): Post-threshold concurrent attempts trigger 403 lockout (no Lost Update)": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC38 (Extended): Primary request does not crash with 500 and issues no token": true,
+					"FR02-TC38 (Extended): All 5 concurrent requests avoid 500/SQLITE_BUSY errors": true,
+					"FR02-TC38 (Extended): Post-threshold concurrent attempts trigger 403 lockout (no Lost Update)": true
+				}
+			]
+		},
+		{
+			"id": "5d7f0599-223f-4971-a1cb-ff7f1b6171f3",
+			"name": "FR02-TC39a - Malformed JSON must return clean JSON 400 without HTML Stack Trace",
+			"url": "http://localhost:3000/api/login",
+			"time": 4,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"FR02-TC39a (Extended): Malformed JSON returns 400 or 415 (never 500)": true,
+				"FR02-TC39a (Extended): Response is application/json without HTML or Stack Trace": false
+			},
+			"testPassFailCounts": {
+				"FR02-TC39a (Extended): Malformed JSON returns 400 or 415 (never 500)": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC39a (Extended): Response is application/json without HTML or Stack Trace": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				4
+			],
+			"allTests": [
+				{
+					"FR02-TC39a (Extended): Malformed JSON returns 400 or 415 (never 500)": true,
+					"FR02-TC39a (Extended): Response is application/json without HTML or Stack Trace": false
+				}
+			]
+		},
+		{
+			"id": "c9dc059b-3a95-4500-bc75-23650f2d31e3",
+			"name": "FR02-TC39b - Wrong Content-Type (text/plain) must return clean JSON 400/415 without 500 Stack Trace",
+			"url": "http://localhost:3000/api/login",
+			"time": 3,
+			"responseCode": {
+				"code": 500,
+				"name": "Internal Server Error"
+			},
+			"tests": {
+				"FR02-TC39b (Extended): Wrong Content-Type returns 400 or 415 (never 500)": false,
+				"FR02-TC39b (Extended): Response is application/json without HTML or Stack Trace": false
+			},
+			"testPassFailCounts": {
+				"FR02-TC39b (Extended): Wrong Content-Type returns 400 or 415 (never 500)": {
+					"pass": 0,
+					"fail": 1
+				},
+				"FR02-TC39b (Extended): Response is application/json without HTML or Stack Trace": {
+					"pass": 0,
+					"fail": 1
+				}
+			},
+			"times": [
+				3
+			],
+			"allTests": [
+				{
+					"FR02-TC39b (Extended): Wrong Content-Type returns 400 or 415 (never 500)": false,
+					"FR02-TC39b (Extended): Response is application/json without HTML or Stack Trace": false
+				}
+			]
+		},
+		{
+			"id": "10a718dd-08c3-4b8a-ae96-4c95f67793d4",
+			"name": "FR02-TC40a - JWT Forgery Setup: Obtain legitimate user JWT",
+			"url": "http://localhost:3000/api/login",
+			"time": 2,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"FR02-TC40a (Extended): Legitimate user login returns 200 OK with JWT": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC40a (Extended): Legitimate user login returns 200 OK with JWT": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC40a (Extended): Legitimate user login returns 200 OK with JWT": true
+				}
+			]
+		},
+		{
+			"id": "33bd3039-f76d-4add-9f72-80ea65c06cdc",
+			"name": "FR02-TC40b - JWT Forgery Variant A: Tampered payload (role='admin') with original signature",
+			"url": "http://localhost:3000/api/orders/my-orders",
+			"time": 2,
+			"responseCode": {
+				"code": 403,
+				"name": "Forbidden"
+			},
+			"tests": {
+				"FR02-TC40b (Extended SEC-02/SEC-03): Tampered JWT payload is rejected with 401 or 403": true,
+				"FR02-TC40b (Extended): Protected order data is NOT exposed": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC40b (Extended SEC-02/SEC-03): Tampered JWT payload is rejected with 401 or 403": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC40b (Extended): Protected order data is NOT exposed": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC40b (Extended SEC-02/SEC-03): Tampered JWT payload is rejected with 401 or 403": true,
+					"FR02-TC40b (Extended): Protected order data is NOT exposed": true
+				}
+			]
+		},
+		{
+			"id": "a0861622-4fd9-4539-b02f-472c6e95b655",
+			"name": "FR02-TC40c - JWT Forgery Variant B: Unsigned alg='none' forged admin token",
+			"url": "http://localhost:3000/api/orders/my-orders",
+			"time": 2,
+			"responseCode": {
+				"code": 403,
+				"name": "Forbidden"
+			},
+			"tests": {
+				"FR02-TC40c (Extended SEC-02/SEC-03): Unsigned alg='none' JWT is rejected with 401 or 403": true,
+				"FR02-TC40c (Extended): Protected order data is NOT exposed": true
+			},
+			"testPassFailCounts": {
+				"FR02-TC40c (Extended SEC-02/SEC-03): Unsigned alg='none' JWT is rejected with 401 or 403": {
+					"pass": 1,
+					"fail": 0
+				},
+				"FR02-TC40c (Extended): Protected order data is NOT exposed": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				2
+			],
+			"allTests": [
+				{
+					"FR02-TC40c (Extended SEC-02/SEC-03): Unsigned alg='none' JWT is rejected with 401 or 403": true,
+					"FR02-TC40c (Extended): Protected order data is NOT exposed": true
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 138,
+	"collection": {
+		"requests": [
+			{
+				"id": "26528293-bc33-4adf-9aaf-951df208925a",
+				"method": "POST"
+			},
+			{
+				"id": "eac83bed-e4df-456b-bda3-a6e38f94ba48",
+				"method": "POST"
+			},
+			{
+				"id": "cdf687e0-dcec-4424-a559-0d6b03dc939d",
+				"method": "POST"
+			},
+			{
+				"id": "9ebf80e2-7331-479d-85e2-241d9f8c6dc2",
+				"method": "POST"
+			},
+			{
+				"id": "e3012b05-35ae-46ac-9543-87543df366da",
+				"method": "POST"
+			},
+			{
+				"id": "5eeee14b-1cbc-472e-a006-43366717e3d8",
+				"method": "POST"
+			},
+			{
+				"id": "a7ef372d-e707-429e-8be6-16c7e47d1587",
+				"method": "POST"
+			},
+			{
+				"id": "8c117f37-1b7f-4e29-a069-3114c9747b5d",
+				"method": "POST"
+			},
+			{
+				"id": "cc45d973-0ffe-45ed-892a-430f21c4247b",
+				"method": "POST"
+			},
+			{
+				"id": "aaf6a30f-435d-4338-abfe-d45ca0556d14",
+				"method": "POST"
+			},
+			{
+				"id": "1e74d29b-fb41-4df5-98d0-781c50bc07be",
+				"method": "POST"
+			},
+			{
+				"id": "07a6296e-b164-4b89-b958-eade6a7de5bc",
+				"method": "POST"
+			},
+			{
+				"id": "486865f5-d8b8-4eae-b560-0130ee716055",
+				"method": "POST"
+			},
+			{
+				"id": "cb2fe16f-677a-4220-8658-0634d3322555",
+				"method": "POST"
+			},
+			{
+				"id": "2c97745e-05e0-426a-8e42-c7b9819e57d0",
+				"method": "POST"
+			},
+			{
+				"id": "af51ddc9-ad28-4938-a288-178ddb26cac3",
+				"method": "POST"
+			},
+			{
+				"id": "55e67d16-6db7-4b55-8d8e-8c425eee634e",
+				"method": "POST"
+			},
+			{
+				"id": "2bbd4744-c173-484f-8b71-83cc7d3480ae",
+				"method": "POST"
+			},
+			{
+				"id": "1fc73f1c-dc64-45c6-8623-2ac030db38c1",
+				"method": "POST"
+			},
+			{
+				"id": "0e885bc7-bfef-40be-8c08-e4c3bc2615c0",
+				"method": "POST"
+			},
+			{
+				"id": "d8ab8625-b109-4c1d-8654-235ca28d2242",
+				"method": "POST"
+			},
+			{
+				"id": "19137f63-8b7a-4b64-8f02-2c6051228b61",
+				"method": "POST"
+			},
+			{
+				"id": "0434327b-b48a-42dc-a66f-55d7c85b8998",
+				"method": "POST"
+			},
+			{
+				"id": "006fe71e-4763-4796-bfba-7cade2cbd071",
+				"method": "POST"
+			},
+			{
+				"id": "7fcf3d49-196a-4455-81e7-186f00d24038",
+				"method": "POST"
+			},
+			{
+				"id": "bcbd7939-653d-4fce-9ae5-0f595553a787",
+				"method": "POST"
+			},
+			{
+				"id": "0be0e3a9-d1b6-4424-9e60-444f2f7305f9",
+				"method": "POST"
+			},
+			{
+				"id": "d93da893-88d7-482b-8c7c-b338c3af8f87",
+				"method": "POST"
+			},
+			{
+				"id": "e9c484ad-57aa-4403-ba4a-00f85e2bc0f7",
+				"method": "GET"
+			},
+			{
+				"id": "e9a95f97-0543-4a36-8dde-7e1ccd822fd7",
+				"method": "POST"
+			},
+			{
+				"id": "1610123a-e537-4fcb-9431-a3fcb92db86b",
+				"method": "POST"
+			},
+			{
+				"id": "e9325136-2df1-45a0-83f2-081ba9f5f989",
+				"method": "POST"
+			},
+			{
+				"id": "4d4be552-7ea6-4a30-8bf9-e411fe30c904",
+				"method": "POST"
+			},
+			{
+				"id": "dfa1617d-ef62-4726-8352-4d5a7d38fcf1",
+				"method": "POST"
+			},
+			{
+				"id": "1f42c004-831d-4467-bbc9-0aaf98adb298",
+				"method": "POST"
+			},
+			{
+				"id": "248585b1-10ef-44c4-ac44-cc4890faec55",
+				"method": "POST"
+			},
+			{
+				"id": "b94e7f9f-045e-456e-b3e3-962975a6d79e",
+				"method": "POST"
+			},
+			{
+				"id": "18336686-0931-4b58-8ee6-2efa964473f0",
+				"method": "POST"
+			},
+			{
+				"id": "1133796d-11ae-4e83-9d37-6f5f703fd2cb",
+				"method": "POST"
+			},
+			{
+				"id": "b4e311e4-0710-4f51-b542-7d4bfcc4d718",
+				"method": "POST"
+			},
+			{
+				"id": "5d7f0599-223f-4971-a1cb-ff7f1b6171f3",
+				"method": "POST"
+			},
+			{
+				"id": "c9dc059b-3a95-4500-bc75-23650f2d31e3",
+				"method": "POST"
+			},
+			{
+				"id": "10a718dd-08c3-4b8a-ae96-4c95f67793d4",
+				"method": "POST"
+			},
+			{
+				"id": "33bd3039-f76d-4add-9f72-80ea65c06cdc",
+				"method": "GET"
+			},
+			{
+				"id": "a0861622-4fd9-4539-b02f-472c6e95b655",
+				"method": "GET"
+			}
+		]
+	}
+}

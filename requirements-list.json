@@ -117,8 +117,8 @@
       "source": "§6 Bước 4, §11, §15 Mục 1, tr. 4, 6, 8",
       "mandatory": true,
       "acceptance_criteria": "Mọi request của FR-02 đính kèm header X-Student-Id: 23120352; assertions kiểm tra đúng status code, logic nghiệp vụ và JSON schema; chạy thực tế qua Newman trên localhost/127.0.0.1 và có số liệu passed/failed khớp báo cáo.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json, submission/tests/fr02/postman/EShop-Local.postman_environment.json, submission/tests/fr02/run-fr02-newman.js, submission/tests/fr02/results/fr02-newman-raw.json, submission/tests/fr02/results/fr02-testcases-results.json (49/49 requests có X-Student-Id: 23120352; 84/93 assertions PASS; 34/40 API PASS, 16/23 DB PASS, 28/40 Overall PASS / 12 FAIL do bug SUT), submission/evidences/fr02-*.png, submission/Main-Report.md §3.4."
     },
     {
       "id": 7,

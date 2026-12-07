@@ -1,0 +1,2415 @@
+{
+  "meta": {
+    "feature": "FR-02: Login and account lockout",
+    "collectionName": "FR-02: Login and account lockout",
+    "environmentName": "EShop Local - FR-02",
+    "baseUrl": "http://localhost:3000",
+    "studentId": "23120352",
+    "executedAt": "2026-12-07T09:48:31.408Z",
+    "rawNewmanReport": "submission/tests/fr02/results/fr02-newman-raw.json"
+  },
+  "summary": {
+    "requestsTotal": 49,
+    "requestsWithStudentIdHeader": 49,
+    "prerequestScriptsExecuted": 90,
+    "prerequestScriptsFailed": 0,
+    "testScriptsExecuted": 45,
+    "testScriptsFailed": 0,
+    "assertionsTotal": 93,
+    "assertionsPassed": 84,
+    "assertionsFailed": 9,
+    "testCasesTotal": 40,
+    "apiLayer": {
+      "passed": 34,
+      "failed": 6
+    },
+    "dbLayer": {
+      "checked": 23,
+      "passed": 16,
+      "failed": 7
+    },
+    "overall": {
+      "passed": 28,
+      "failed": 12
+    }
+  },
+  "testCases": [
+    {
+      "tcId": "FR02-TC01",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Valid login with regular user account (role = 'user')",
+      "technique": "Domain Partitioning (Valid)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC01 - Valid login with regular user account (role = 'user')",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 17,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC01: Status code is 200 OK",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC01: Returns valid JWT token and user with role='user'",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc01@fr02test.local",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc01@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC02",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Valid login with admin account (role = 'admin')",
+      "technique": "Domain Partitioning (Valid)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC02 - Valid login with admin account (role = 'admin')",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 4,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC02: Status code is 200 OK for admin login",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC02: Returns valid JWT token carrying role='admin'",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc02@fr02test.local",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc02@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC03",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with valid-format unregistered email",
+      "technique": "Domain Partitioning (Invalid - Unregistered)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC03 - Login with valid-format unregistered email",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 5,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC03: Status code is 401 Unauthorized for unregistered email",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC03: Returns generic error message and no token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC04",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with malformed email missing '@' symbol",
+      "technique": "Domain Partitioning (Invalid Email Format)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC04 - Login with malformed email missing '@' symbol",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC04: Status code is 400 or 401 for email missing '@'",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC04: Rejects malformed email without issuing token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC05",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with malformed email missing domain after '@'",
+      "technique": "Domain Partitioning (Invalid Email Format)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC05 - Login with malformed email missing domain after '@'",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 3,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC05: Status code is 400 or 401 for email missing domain",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC05: Rejects malformed email without issuing token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC06",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with minimum practical valid email format (a@b.co)",
+      "technique": "BVA (Email Minimum Valid Length = 6 chars)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC06 - Login with minimum practical valid email format (a@b.co)",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 3,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC06: Status code is 200 OK for 6-char min email 'a@b.co'",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC06: Returns token and exact email 'a@b.co'",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "a@b.co",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "a@b.co",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC07",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with 254-character RFC 5321 boundary email",
+      "technique": "BVA (Email Maximum RFC 5321 Length = 254 chars)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC07 - Login with 254-character RFC 5321 boundary email",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC07: Status code is 200 OK (no 500 error) for 254-char email",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC07: Email is not truncated and token is returned",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc07_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc07_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC08",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with empty string email",
+      "technique": "Domain Partitioning (Empty Email)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC08 - Login with empty string email",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 3,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC08: Status code is 400 or 401 for empty email",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC08: Rejects empty email without issuing token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC09",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with wrong password differing only in letter case",
+      "technique": "Domain Partitioning (Invalid Password - Case Sensitivity)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[DB] login_attempts (fr02_tc09@fr02test.local): expected 1, got 2"
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC09 - Login with wrong password differing only in letter case",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 3,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC09: Status code is 401 for wrong password letter case",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC09: Password comparison is case-sensitive and no token issued",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc09@fr02test.local",
+          "field": "login_attempts",
+          "expected": 1,
+          "actual": 2,
+          "pass": false
+        },
+        {
+          "email": "fr02_tc09@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC10",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with minimum strong password length (8 chars)",
+      "technique": "BVA (Password Minimum Strong Length = 8 chars)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC10 - Login with minimum strong password length (8 chars)",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC10: Status code is 200 OK for 8-char minimum strong password",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC10: Returns valid token and user object",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc10@fr02test.local",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc10@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC11",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with empty string password for registered email",
+      "technique": "BVA (Password Empty = 0 chars)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC11 - Login with empty string password for registered email",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 4,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC11: Status code is 400 or 401 for empty password",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC11: Rejects empty password without issuing token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC12",
+      "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+      "title": "Login with 128-character strong password",
+      "technique": "BVA (Password Long Boundary = 128 chars)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC12 - Login with 128-character strong password",
+          "folder": "01 - Domain Partitioning & BVA (TC01-TC12)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC12: Status code is 200 OK for 128-char password",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC12: Authenticates without truncation or 500 error",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc12@fr02test.local",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc12@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC13",
+      "folder": "02 - State Transitions (TC13-TC21)",
+      "title": "1st failed login increments login_attempts from 0 to exactly 1 (remains unlocked)",
+      "technique": "State Transition (S0: 0 -> S1: 1)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[DB] login_attempts (fr02_tc13@fr02test.local): expected 1, got 2"
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC13 - 1st failed login increments login_attempts from 0 to exactly 1 (remains unlocked)",
+          "folder": "02 - State Transitions (TC13-TC21)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 4,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC13: Status code is 401 Unauthorized on 1st failed attempt (S0 -> S1)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC13: No token returned on failed login",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc13@fr02test.local",
+          "field": "login_attempts",
+          "expected": 1,
+          "actual": 2,
+          "pass": false
+        },
+        {
+          "email": "fr02_tc13@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC14",
+      "folder": "02 - State Transitions (TC13-TC21)",
+      "title": "2nd consecutive failed login increments login_attempts from 1 to 2 without locking",
+      "technique": "State Transition (S1: 1 -> S2: 2)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[DB] login_attempts (fr02_tc14@fr02test.local): expected 2, got 3",
+        "[DB] locked_until (fr02_tc14@fr02test.local): expected null, got \"2026-12-07T09:51:30.319Z\""
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC14 - 2nd consecutive failed login increments login_attempts from 1 to 2 without locking",
+          "folder": "02 - State Transitions (TC13-TC21)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 3,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC14: Status code is 401 Unauthorized on 2nd failed attempt (S1 -> S2, not locked)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC14: No token returned and account not yet reported locked",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc14@fr02test.local",
+          "field": "login_attempts",
+          "expected": 2,
+          "actual": 3,
+          "pass": false
+        },
+        {
+          "email": "fr02_tc14@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": "2026-12-07T09:51:30.319Z",
+          "pass": false
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC15",
+      "folder": "02 - State Transitions (TC13-TC21)",
+      "title": "3rd consecutive failed login increments login_attempts to 3 and locks account for 30s",
+      "technique": "State Transition (S2: 2 -> S3: Locked 30s)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[DB] login_attempts (fr02_tc15@fr02test.local): expected 3, got 4",
+        "[DB] lockedDurationSec (fr02_tc15@fr02test.local): expected \"25s..35s\", got \"179s\""
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC15 - 3rd consecutive failed login increments login_attempts to 3 and locks account for 30s",
+          "folder": "02 - State Transitions (TC13-TC21)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 3,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC15: Status code is 401 or 403 on 3rd failed attempt (S2 -> S3 Locked)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC15: No token issued on 3rd consecutive failure",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc15@fr02test.local",
+          "field": "login_attempts",
+          "expected": 3,
+          "actual": 4,
+          "pass": false
+        },
+        {
+          "email": "fr02_tc15@fr02test.local",
+          "field": "lockedDurationSec",
+          "expected": "25s..35s",
+          "actual": "179s",
+          "pass": false
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC16",
+      "folder": "02 - State Transitions (TC13-TC21)",
+      "title": "Login with CORRECT password while account is actively locked",
+      "technique": "State Transition (S3 -> S3: Correct Password While Locked)",
+      "httpStatuses": [
+        403
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC16 - Login with CORRECT password while account is actively locked",
+          "folder": "02 - State Transitions (TC13-TC21)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 403,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC16: Status code is 403 Forbidden for CORRECT password while locked (S3 -> S3)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC16: Returns lockout message and no token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc16@fr02test.local",
+          "field": "login_attempts",
+          "expected": 3,
+          "actual": 3,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc16@fr02test.local",
+          "field": "mustRemainLocked",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC17",
+      "folder": "02 - State Transitions (TC13-TC21)",
+      "title": "Login with WRONG password while account is actively locked",
+      "technique": "State Transition (S3 -> S3: Wrong Password While Locked)",
+      "httpStatuses": [
+        403
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC17 - Login with WRONG password while account is actively locked",
+          "folder": "02 - State Transitions (TC13-TC21)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 403,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC17: Status code is 403 Forbidden for WRONG password while locked (S3 -> S3)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC17: Returns lockout message and no token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc17@fr02test.local",
+          "field": "mustRemainLocked",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC18",
+      "folder": "02 - State Transitions (TC13-TC21)",
+      "title": "Login with CORRECT password after 30s lockout has expired",
+      "technique": "State Transition (S4: Lock Expired -> S0: Unlocked)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC18 - Login with CORRECT password after 30s lockout has expired",
+          "folder": "02 - State Transitions (TC13-TC21)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC18: Status code is 200 OK after 30s lockout expires (S4 -> S0)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC18: Returns JWT token and user after auto-unlock",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc18@fr02test.local",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc18@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC19",
+      "folder": "02 - State Transitions (TC13-TC21)",
+      "title": "Successful login after 1 prior failure resets login_attempts to 0",
+      "technique": "State Transition (S1: 1 -> S0: 0 on Success)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC19 - Successful login after 1 prior failure resets login_attempts to 0",
+          "folder": "02 - State Transitions (TC13-TC21)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC19: Status code is 200 OK on valid login after 1 failure (S1 -> S0)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC19: Returns valid JWT token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc19@fr02test.local",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc19@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC20",
+      "folder": "02 - State Transitions (TC13-TC21)",
+      "title": "Successful login after 2 prior failures resets login_attempts to 0 before lockout",
+      "technique": "State Transition (S2: 2 -> S0: 0 on Success)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC20 - Successful login after 2 prior failures resets login_attempts to 0 before lockout",
+          "folder": "02 - State Transitions (TC13-TC21)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 3,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC20: Status code is 200 OK on valid login after 2 failures (S2 -> S0)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC20: Returns valid JWT token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc20@fr02test.local",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc20@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC21",
+      "folder": "02 - State Transitions (TC13-TC21)",
+      "title": "Single WRONG password after lockout expired starts fresh counter (1) without immediate re-lock",
+      "technique": "State Transition (S4: Lock Expired -> S1: 1 on Failure)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[DB] login_attempts (fr02_tc21@fr02test.local): expected 1, got 5",
+        "[DB] locked_until (fr02_tc21@fr02test.local): expected null, got \"2026-12-07T09:51:30.477Z\""
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC21 - Single WRONG password after lockout expired starts fresh counter (1) without immediate re-lock",
+          "folder": "02 - State Transitions (TC13-TC21)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 1,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC21: Status code is 401 Unauthorized (not 403) on 1st failure after lock expired (S4 -> S1)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC21: Does not issue token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc21@fr02test.local",
+          "field": "login_attempts",
+          "expected": 1,
+          "actual": 5,
+          "pass": false
+        },
+        {
+          "email": "fr02_tc21@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": "2026-12-07T09:51:30.477Z",
+          "pass": false
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC22",
+      "folder": "03 - Security Testing (TC22-TC30)",
+      "title": "Login response must NOT expose user.password or user.reset_token",
+      "technique": "Security (SEC-01 - Sensitive Data Exposure in Response)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] FR02-TC22 (SEC-01): Response user MUST NOT expose password: expected { id: 84, …(9) } to not have property 'password'",
+        "[API] FR02-TC22 (SEC-01): Response user MUST NOT expose reset_token: expected { id: 84, …(9) } to not have property 'reset_token'"
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC22 - Login response must NOT expose user.password or user.reset_token",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 4,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 3,
+          "assertionsPassed": 1,
+          "assertionsFailed": 2,
+          "assertions": [
+            {
+              "name": "FR02-TC22: Status code is 200 OK",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC22 (SEC-01): Response user MUST NOT expose password",
+              "status": "FAIL",
+              "error": "expected { id: 84, …(9) } to not have property 'password'"
+            },
+            {
+              "name": "FR02-TC22 (SEC-01): Response user MUST NOT expose reset_token",
+              "status": "FAIL",
+              "error": "expected { id: 84, …(9) } to not have property 'reset_token'"
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC23",
+      "folder": "03 - Security Testing (TC22-TC30)",
+      "title": "Passwords in SQLite users table must NOT be stored in plaintext",
+      "technique": "Security (SEC-01 - Plaintext Password Storage Audit)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] FR02-TC23 (SEC-01): Plaintext password 'AuditPass1!' must NOT appear in response body: expected '{\"message\":\"Login successful\",\"token\"…' to not include 'AuditPass1!'",
+        "[DB] SEC-01_password_hashed (fr02_tc23@fr02test.local): expected \"hashed (not plaintext)\", got \"PLAINTEXT\"",
+        "[DB] SEC-01_sut_user_test@eshop.com (fr02_tc23@fr02test.local): expected \"hashed (not plaintext)\", got \"PLAINTEXT\""
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC23 - Passwords in SQLite users table must NOT be stored in plaintext",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 3,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 1,
+          "assertionsFailed": 1,
+          "assertions": [
+            {
+              "name": "FR02-TC23: Status code is 200 OK for audit account login",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC23 (SEC-01): Plaintext password 'AuditPass1!' must NOT appear in response body",
+              "status": "FAIL",
+              "error": "expected '{\"message\":\"Login successful\",\"token\"…' to not include 'AuditPass1!'"
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc23@fr02test.local",
+          "field": "SEC-01_password_hashed",
+          "expected": "hashed (not plaintext)",
+          "actual": "PLAINTEXT",
+          "pass": false
+        },
+        {
+          "email": "fr02_tc23@fr02test.local",
+          "field": "SEC-01_sut_user_test@eshop.com",
+          "expected": "hashed (not plaintext)",
+          "actual": "PLAINTEXT",
+          "pass": false
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC24",
+      "folder": "03 - Security Testing (TC22-TC30)",
+      "title": "SQL Injection tautology payload in email field is safely rejected",
+      "technique": "Security (SEC-05 - SQL Injection Tautology on Email)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC24 - SQL Injection tautology payload in email field is safely rejected",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC24 (SEC-05): SQLi tautology on email is rejected with 401 (no 500)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC24 (SEC-05): No token issued and no SQL error details leaked",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC25",
+      "folder": "03 - Security Testing (TC22-TC30)",
+      "title": "SQL Injection comment payload targeting existing user email fails safely",
+      "technique": "Security (SEC-05 - SQL Injection Comment Bypass on Existing User)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC25 - SQL Injection comment payload targeting existing user email fails safely",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC25 (SEC-05): SQLi comment targeting admin email is rejected with 401",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC25 (SEC-05): No admin token issued and no SQL error leaked",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc25@fr02test.local",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc25@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC26",
+      "folder": "03 - Security Testing (TC22-TC30)",
+      "title": "SQL Injection payload in password field for existing user",
+      "technique": "Security (SEC-05 - SQL Injection on Password)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[DB] login_attempts (fr02_tc26@fr02test.local): expected 1, got 2"
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC26 - SQL Injection payload in password field for existing user",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC26 (SEC-05): SQLi payload on password is rejected with 401 (no 500)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC26 (SEC-05): No token issued and no SQL error leaked",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc26@fr02test.local",
+          "field": "login_attempts",
+          "expected": 1,
+          "actual": 2,
+          "pass": false
+        },
+        {
+          "email": "fr02_tc26@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC27",
+      "folder": "03 - Security Testing (TC22-TC30)",
+      "title": "XSS script payloads in email and password are not reflected as HTML",
+      "technique": "Security (SEC-04 - XSS Payload Handling)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC27 - XSS script payloads in email and password are not reflected as HTML",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC27 (SEC-04): XSS payload rejected with 400 or 401",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC27 (SEC-04): Response is application/json and does not reflect raw script/HTML",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC28",
+      "folder": "03 - Security Testing (TC22-TC30)",
+      "title": "Returned JWT has valid 3-part structure, accurate role claim, expiration (exp), and works in Authorization: Bearer header",
+      "technique": "Security (SEC-02 & SEC-03 - JWT Integrity & Expiration)",
+      "httpStatuses": [
+        200,
+        200
+      ],
+      "assertions": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] FR02-TC28a (SEC-02): JWT payload MUST include expiration claim 'exp': expected { id: 88, role: 'user', …(1) } to have property 'exp'"
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC28a - JWT structure, role claim, and exp claim validation",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 3,
+          "assertionsPassed": 2,
+          "assertionsFailed": 1,
+          "assertions": [
+            {
+              "name": "FR02-TC28a: Status code is 200 OK",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC28a (SEC-02/SEC-03): JWT has valid 3-part structure with matching id and role",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC28a (SEC-02): JWT payload MUST include expiration claim 'exp'",
+              "status": "FAIL",
+              "error": "expected { id: 88, role: 'user', …(1) } to have property 'exp'"
+            }
+          ]
+        },
+        {
+          "name": "FR02-TC28b - Follow-up authenticated request with Authorization: Bearer token",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "GET",
+          "url": "http://localhost:3000/api/orders/my-orders",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC28b: Authenticated GET /api/orders/my-orders returns 200 OK",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC28b: Response is a valid JSON array",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC29",
+      "folder": "03 - Security Testing (TC22-TC30)",
+      "title": "Wrong password error message is generic and indistinguishable from unregistered email",
+      "technique": "Security (FR-02 - Anti User Enumeration)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC29 - Wrong password error message is generic and indistinguishable from unregistered email",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 3,
+          "assertionsPassed": 3,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC29: Status code is 401 Unauthorized for wrong password",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC29 (FR-02 Anti-Enumeration): Error message matches FR02-TC03 (unregistered email)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC29 (FR-02 Anti-Enumeration): Error does not leak attempt counts or specific reason",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC30",
+      "folder": "03 - Security Testing (TC22-TC30)",
+      "title": "Extra privileged fields (role='admin', login_attempts=0) in login body are ignored",
+      "technique": "Security (SEC-03 & SEC-06 - Mass Assignment / Role Escalation)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC30 - Extra privileged fields (role='admin', login_attempts=0) in login body are ignored",
+          "folder": "03 - Security Testing (TC22-TC30)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC30: Status code is 200 OK",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC30 (SEC-03/SEC-06): Extra privileged fields are ignored; user.role & JWT role remain 'user'",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc30@fr02test.local",
+          "field": "role",
+          "expected": "user",
+          "actual": "user",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC31",
+      "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+      "title": "200 OK login response strictly matches API specification JSON Schema",
+      "technique": "JSON Schema Validation (200 OK Contract)",
+      "httpStatuses": [
+        200
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] FR02-TC31: Response strictly matches loginSuccess200 JSON Schema (forbids password & reset_token): [{\"keyword\":\"not\",\"dataPath\":\".user\",\"schemaPath\":\"#/properties/user/not\",\"params\":{},\"message\":\"should NOT be valid\"}]: expected false to be true"
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC31 - 200 OK login response strictly matches API specification JSON Schema",
+          "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 1,
+          "assertionsFailed": 1,
+          "assertions": [
+            {
+              "name": "FR02-TC31: Status code is 200 OK and Content-Type is application/json",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC31: Response strictly matches loginSuccess200 JSON Schema (forbids password & reset_token)",
+              "status": "FAIL",
+              "error": "[{\"keyword\":\"not\",\"dataPath\":\".user\",\"schemaPath\":\"#/properties/user/not\",\"params\":{},\"message\":\"should NOT be valid\"}]: expected false to be true"
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC32",
+      "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+      "title": "401 Unauthorized response matches error JSON Schema",
+      "technique": "JSON Schema Validation (401 Error Contract)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC32 - 401 Unauthorized response matches error JSON Schema",
+          "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC32: Status code is 401 and Content-Type is application/json",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC32: Response strictly matches loginError JSON Schema",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC33",
+      "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+      "title": "403 Forbidden lockout response matches error JSON Schema",
+      "technique": "JSON Schema Validation (403 Lockout Contract)",
+      "httpStatuses": [
+        403
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC33 - 403 Forbidden lockout response matches error JSON Schema",
+          "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 403,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC33: Status code is 403 and Content-Type is application/json",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC33: Response strictly matches loginError JSON Schema and does not leak lock timestamp",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC34",
+      "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+      "title": "Request with non-string types (number email, array password) handled cleanly",
+      "technique": "Request Schema (Invalid Field Types)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC34 - Request with non-string types (number email, array password) handled cleanly",
+          "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC34: Status code is 400 or 401 (never 500) for invalid field types",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC34: Response matches loginError JSON Schema",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC35",
+      "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+      "title": "Request with empty JSON body {} handled cleanly",
+      "technique": "Request Schema (Empty JSON Object)",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC35 - Request with empty JSON body {} handled cleanly",
+          "folder": "04 - Schema Validation & Protocol (TC31-TC35)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 1,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC35: Status code is 400 or 401 (never 500) for empty JSON body {}",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC35: Response matches loginError JSON Schema",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC36",
+      "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+      "title": "Locked account cannot bypass lockout using uppercase or leading/trailing whitespace in email",
+      "technique": "Lockout Bypass via Email Case/Whitespace Normalization",
+      "httpStatuses": [
+        401
+      ],
+      "assertions": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] FR02-TC36 (Extended): Locked account with uppercase/whitespace email MUST return 403 Forbidden: expected 401 to deeply equal 403"
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC36 - Locked account cannot bypass lockout using uppercase or leading/trailing whitespace in email",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 401,
+          "responseTimeMs": 1,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 1,
+          "assertionsFailed": 1,
+          "assertions": [
+            {
+              "name": "FR02-TC36 (Extended): Locked account with uppercase/whitespace email MUST return 403 Forbidden",
+              "status": "FAIL",
+              "error": "expected 401 to deeply equal 403"
+            },
+            {
+              "name": "FR02-TC36 (Extended): No token issued on lockout bypass attempt",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc36@fr02test.local",
+          "field": "login_attempts",
+          "expected": 3,
+          "actual": 3,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc36@fr02test.local",
+          "field": "mustRemainLocked",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC37",
+      "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+      "title": "Locking Account A must NOT affect authentication or lockout state of Account B",
+      "technique": "Multi-User Lockout Isolation",
+      "httpStatuses": [
+        403,
+        200
+      ],
+      "assertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC37a - Cross-Account Isolation: Account A (locked) receives 403",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 403,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC37a (Extended): Locked Account A returns 403 Forbidden",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC37a (Extended): Account A receives no token",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        },
+        {
+          "name": "FR02-TC37b - Cross-Account Isolation: Account B (unlocked) receives 200 OK",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC37b (Extended): Unlocked Account B returns 200 OK",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC37b (Extended): Account B receives valid JWT token and role='user'",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc37_a@fr02test.local",
+          "field": "login_attempts",
+          "expected": 3,
+          "actual": 3,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc37_a@fr02test.local",
+          "field": "mustRemainLocked",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc37_b@fr02test.local",
+          "field": "login_attempts",
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc37_b@fr02test.local",
+          "field": "locked_until",
+          "expected": null,
+          "actual": null,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC38",
+      "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+      "title": "Concurrent wrong-password requests must atomically increment login_attempts and trigger lockout without Lost Update",
+      "technique": "Concurrency / Race Condition (TOCTOU) on login_attempts",
+      "httpStatuses": [
+        403,
+        403,
+        403,
+        403,
+        403
+      ],
+      "assertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC38 - Concurrent wrong-password requests must atomically increment login_attempts and trigger lockout without Lost Update",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 403,
+          "responseTimeMs": 11,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 3,
+          "assertionsPassed": 3,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC38 (Extended): Primary request does not crash with 500 and issues no token",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC38 (Extended): All 5 concurrent requests avoid 500/SQLITE_BUSY errors",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC38 (Extended): Post-threshold concurrent attempts trigger 403 lockout (no Lost Update)",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        },
+        {
+          "name": "FR02-TC38 - Concurrent wrong-password requests must atomically increment login_attempts and trigger lockout without Lost Update",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 403,
+          "responseTimeMs": 11,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 0,
+          "assertionsPassed": 0,
+          "assertionsFailed": 0,
+          "assertions": [],
+          "isSubRequest": true
+        },
+        {
+          "name": "FR02-TC38 - Concurrent wrong-password requests must atomically increment login_attempts and trigger lockout without Lost Update",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 403,
+          "responseTimeMs": 11,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 0,
+          "assertionsPassed": 0,
+          "assertionsFailed": 0,
+          "assertions": [],
+          "isSubRequest": true
+        },
+        {
+          "name": "FR02-TC38 - Concurrent wrong-password requests must atomically increment login_attempts and trigger lockout without Lost Update",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 403,
+          "responseTimeMs": 11,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 0,
+          "assertionsPassed": 0,
+          "assertionsFailed": 0,
+          "assertions": [],
+          "isSubRequest": true
+        },
+        {
+          "name": "FR02-TC38 - Concurrent wrong-password requests must atomically increment login_attempts and trigger lockout without Lost Update",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 403,
+          "responseTimeMs": 11,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 0,
+          "assertionsPassed": 0,
+          "assertionsFailed": 0,
+          "assertions": [],
+          "isSubRequest": true
+        }
+      ],
+      "dbChecks": [
+        {
+          "email": "fr02_tc38@fr02test.local",
+          "field": "min_login_attempts",
+          "expected": ">= 3",
+          "actual": 4,
+          "pass": true
+        },
+        {
+          "email": "fr02_tc38@fr02test.local",
+          "field": "mustRemainLocked",
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "tcId": "FR02-TC39",
+      "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+      "title": "Malformed JSON or text/plain Content-Type must return clean JSON error without Express HTML stack trace or 500",
+      "technique": "Malformed JSON & Invalid Content-Type Stack Trace Leak Check",
+      "httpStatuses": [
+        400,
+        500
+      ],
+      "assertions": {
+        "total": 4,
+        "passed": 1,
+        "failed": 3
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] FR02-TC39a (Extended): Response is application/json without HTML or Stack Trace: expected 'text/html; charset=utf-8' to include 'application/json'",
+        "[API] FR02-TC39b (Extended): Wrong Content-Type returns 400 or 415 (never 500): expected 500 to be one of [ 400, 415 ]",
+        "[API] FR02-TC39b (Extended): Response is application/json without HTML or Stack Trace: expected 'text/html; charset=utf-8' to include 'application/json'"
+      ],
+      "steps": [
+        {
+          "name": "FR02-TC39a - Malformed JSON must return clean JSON 400 without HTML Stack Trace",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 400,
+          "responseTimeMs": 1,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 1,
+          "assertionsFailed": 1,
+          "assertions": [
+            {
+              "name": "FR02-TC39a (Extended): Malformed JSON returns 400 or 415 (never 500)",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC39a (Extended): Response is application/json without HTML or Stack Trace",
+              "status": "FAIL",
+              "error": "expected 'text/html; charset=utf-8' to include 'application/json'"
+            }
+          ]
+        },
+        {
+          "name": "FR02-TC39b - Wrong Content-Type (text/plain) must return clean JSON 400/415 without 500 Stack Trace",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 500,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 0,
+          "assertionsFailed": 2,
+          "assertions": [
+            {
+              "name": "FR02-TC39b (Extended): Wrong Content-Type returns 400 or 415 (never 500)",
+              "status": "FAIL",
+              "error": "expected 500 to be one of [ 400, 415 ]"
+            },
+            {
+              "name": "FR02-TC39b (Extended): Response is application/json without HTML or Stack Trace",
+              "status": "FAIL",
+              "error": "expected 'text/html; charset=utf-8' to include 'application/json'"
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    },
+    {
+      "tcId": "FR02-TC40",
+      "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+      "title": "Tampered JWT payload (role='admin') and alg:none forged token are rejected on authenticated endpoints",
+      "technique": "JWT Forgery (Tampered Payload & alg:none) on Authorization: Bearer Header",
+      "httpStatuses": [
+        200,
+        403,
+        403
+      ],
+      "assertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": [],
+      "steps": [
+        {
+          "name": "FR02-TC40a - JWT Forgery Setup: Obtain legitimate user JWT",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "POST",
+          "url": "http://localhost:3000/api/login",
+          "statusCode": 200,
+          "responseTimeMs": 3,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 1,
+          "assertionsPassed": 1,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC40a (Extended): Legitimate user login returns 200 OK with JWT",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        },
+        {
+          "name": "FR02-TC40b - JWT Forgery Variant A: Tampered payload (role='admin') with original signature",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "GET",
+          "url": "http://localhost:3000/api/orders/my-orders",
+          "statusCode": 403,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC40b (Extended SEC-02/SEC-03): Tampered JWT payload is rejected with 401 or 403",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC40b (Extended): Protected order data is NOT exposed",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        },
+        {
+          "name": "FR02-TC40c - JWT Forgery Variant B: Unsigned alg='none' forged admin token",
+          "folder": "05 - Extended Cases - Student Designed (TC36-TC40)",
+          "method": "GET",
+          "url": "http://localhost:3000/api/orders/my-orders",
+          "statusCode": 403,
+          "responseTimeMs": 2,
+          "studentIdHeader": "23120352",
+          "assertionsTotal": 2,
+          "assertionsPassed": 2,
+          "assertionsFailed": 0,
+          "assertions": [
+            {
+              "name": "FR02-TC40c (Extended SEC-02/SEC-03): Unsigned alg='none' JWT is rejected with 401 or 403",
+              "status": "PASS",
+              "error": null
+            },
+            {
+              "name": "FR02-TC40c (Extended): Protected order data is NOT exposed",
+              "status": "PASS",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "dbChecks": []
+    }
+  ]
+}

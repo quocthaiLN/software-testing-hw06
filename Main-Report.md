@@ -84,7 +84,99 @@ Sau khi rà soát bộ 35 test cases do AI sinh, sinh viên bổ sung **5 test c
 - **Cập nhật DB Script:** [tests/fr02/fr02-db-manager.js](tests/fr02/fr02-db-manager.js) đã mở rộng hỗ trợ seed đa người dùng (mảng `dbSeed` cho `FR02-TC37`) và kiểm tra `byEmail` / `min_login_attempts` (tổng cộng 32 bản ghi `users` độc lập trên 31/40 TCs).
 
 ### 3.4 Bước 4: Execute với Postman + Newman (ID 6)
-*(Chờ thực hiện — đính kèm header `X-Student-Id: 23120352`, kết quả Newman CLI & HTML report.)*
+
+#### 3.4.1 Tài nguyên thực thi & Báo cáo đầu ra
+- **Postman Collection:** [tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json](tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json) (`FR-02: Login and account lockout`, 5 thư mục, 45 request items bao phủ đủ 40 TCs, 100% request có Pre-request Script gắn `X-Student-Id: 23120352` + ký HMAC-SHA256 và Post-response Script dùng `pm.test()` / `pm.expect()` + `Ajv`).
+- **Postman Environment:** [tests/fr02/postman/EShop-Local.postman_environment.json](tests/fr02/postman/EShop-Local.postman_environment.json) (`EShop Local - FR-02`, `baseUrl = http://localhost:3000`, `studentId = 23120352`).
+- **Script tự động chạy Newman & tổng hợp JSON:** [tests/fr02/run-fr02-newman.js](tests/fr02/run-fr02-newman.js).
+- **Kết quả xuất JSON:**
+  - Newman raw JSON: [tests/fr02/results/fr02-newman-raw.json](tests/fr02/results/fr02-newman-raw.json)
+  - Kết quả tổng hợp từng testcase (40 TCs — API + DB): [tests/fr02/results/fr02-testcases-results.json](tests/fr02/results/fr02-testcases-results.json)
+  - Bản xuất Postman Runner GUI: [tests/fr02/postman/FR-02- Login and account lockout.postman_test_run.json](tests/fr02/postman/FR-02-%20Login%20and%20account%20lockout.postman_test_run.json)
+- **Ảnh chụp bằng chứng Postman GUI:** [evidences/fr02-collection-postman.png](evidences/fr02-collection-postman.png), [evidences/fr02-env-postman.png](evidences/fr02-env-postman.png), [evidences/postman-script.png](evidences/postman-script.png), [evidences/postman-payload.png](evidences/postman-payload.png), [evidences/fr02-result-postman.png](evidences/fr02-result-postman.png).
+
+#### 3.4.2 Các bước chạy kiểm thử (Execution Steps)
+
+1. **Khởi động SUT cục bộ (`http://localhost:3000`):**
+   ```bash
+   cd eshop-sut/backend && npm start
+   ```
+   *(Lưu ý: `eshop-sut/backend/database.js` chạy `initDatabase()` khi khởi động server, nên bước seed dữ liệu luôn thực hiện sau khi backend đã sẵn sàng.)*
+
+2. **Chạy tự động toàn trình bằng Newman + xuất JSON + kiểm tra DB (khuyến nghị):**
+   ```bash
+   node submission/tests/fr02/run-fr02-newman.js
+   ```
+   Script tự động thực hiện tuần tự 5 bước khép kín:
+   - `[1/5]` Kiểm tra/làm nóng Newman CLI (`npx --yes newman --version`) trước khi seed để tránh trễ thời gian khóa `lockedUntilOffsetSec = 25s`.
+   - `[2/5]` Nạp 32 tài khoản test độc lập vào SQLite (`node submission/tests/fr02/fr02-db-manager.js seed`).
+   - `[3/5]` Chạy Newman trên `http://localhost:3000` với `--reporters cli,json --reporter-json-export submission/tests/fr02/results/fr02-newman-raw.json`.
+   - `[4/5]` Kiểm chứng hậu điều kiện tầng CSDL (`node submission/tests/fr02/fr02-db-manager.js verify`) ngay sau khi Newman kết thúc.
+   - `[5/5]` Dọn sạch 32 bản ghi test khỏi SQLite (`node submission/tests/fr02/fr02-db-manager.js cleanup`, giữ nguyên 2 tài khoản mặc định `admin@eshop.com`, `test@eshop.com`) và tổng hợp kết quả 40 TCs ra `submission/tests/fr02/results/fr02-testcases-results.json`.
+
+3. **Chạy thủ công trên Postman Desktop (tùy chọn để chụp ảnh GUI / Console):**
+   - Import 2 file trong `submission/tests/fr02/postman/` vào Postman, chọn Environment `EShop Local - FR-02`.
+   - Chạy `node submission/tests/fr02/fr02-db-manager.js seed` $\rightarrow$ mở **Collection Runner** trên collection `FR-02: Login and account lockout` $\rightarrow$ bấm **Run** $\rightarrow$ chạy `node submission/tests/fr02/fr02-db-manager.js verify` $\rightarrow$ chạy `node submission/tests/fr02/fr02-db-manager.js cleanup`.
+
+#### 3.4.3 Tổng quan kết quả thực thi (từ `fr02-testcases-results.json`)
+
+| Chỉ số | Kết quả | Ghi chú |
+| --- | :---: | --- |
+| **Thời điểm thực thi** | `2026-12-07T09:48:31Z` | Thực thi cục bộ trên `http://localhost:3000` |
+| **Anti-AI-Cheat `X-Student-Id: 23120352`** | **49 / 49 requests (100%)** | Gồm 45 request items + 4 concurrent sub-requests (`FR02-TC38`) |
+| **Pre-request / Test Scripts** | **90/90 & 45/45 (0 lỗi script)** | Không có lỗi cú pháp hay runtime |
+| **Postman Assertions (`pm.test`)** | **84 PASS / 9 FAIL (tổng 93)** | Khớp tuyệt đối giữa Newman JSON và Postman Runner GUI (`84/9`) |
+| **Kết quả tầng API (40 TCs)** | **34 PASS / 6 FAIL** | 6 TC FAIL ở tầng API: `TC22`, `TC23`, `TC28`, `TC31`, `TC36`, `TC39` |
+| **Kết quả tầng DB (23 TCs có post-check)** | **16 PASS / 7 FAIL** | 7 TC FAIL ở tầng DB: `TC09`, `TC13`, `TC14`, `TC15`, `TC21`, `TC23`, `TC26` |
+| **Kết quả tổng hợp (40 TCs = API + DB)** | **28 PASS / 12 FAIL** | Toàn bộ 12 TC FAIL đều xuất phát từ bug thật trong `eshop-sut/backend/server.js` (`TC23` fail cả 2 tầng) |
+
+#### 3.4.4 Bảng tổng hợp kết quả từng Testcase (`FR02-TC01` – `FR02-TC40`)
+
+| TC ID | Kỹ thuật | HTTP Status | Assertions | API | DB | Tổng hợp | Ghi chú / Nguyên nhân FAIL (trích từ JSON) |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | --- |
+| `FR02-TC01` | Domain Partitioning (Valid) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC02` | Domain Partitioning (Valid) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC03` | Domain Partitioning (Invalid) | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC04` | Domain Partitioning (Invalid) | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC05` | Domain Partitioning (Invalid) | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC06` | BVA (Email Min Length = 6) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC07` | BVA (Email Max Length = 254) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC08` | Domain Partitioning (Missing) | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC09` | Domain Partitioning (Invalid) | `401` | `2/2` | PASS | **FAIL** | **FAIL** | `[DB]` `login_attempts`: kỳ vọng `1`, thực tế `2` (SUT cộng `+2`). |
+| `FR02-TC10` | BVA (Password Min = 8) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC11` | BVA (Password Empty = 0) | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC12` | BVA (Password Max = 128) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC13` | State Transition (`S0->S1`) | `401` | `2/2` | PASS | **FAIL** | **FAIL** | `[DB]` `login_attempts`: kỳ vọng `1`, thực tế `2`. |
+| `FR02-TC14` | State Transition (`S1->S2`) | `401` | `2/2` | PASS | **FAIL** | **FAIL** | `[DB]` `login_attempts`: kỳ vọng `2` (`locked_until=null`), thực tế `3` và khóa sớm (`locked_until` khác `null`). |
+| `FR02-TC15` | State Transition (`S2->S3`) | `401` | `2/2` | PASS | **FAIL** | **FAIL** | `[DB]` `login_attempts`: kỳ vọng `3`, thực tế `4`; thời gian khóa kỳ vọng `25s..35s`, thực tế `179s` (~180s). |
+| `FR02-TC16` | State Transition (`S3->S3`) | `403` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC17` | State Transition (`S3->S3`) | `403` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC18` | State Transition (`S1->S0`) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC19` | State Transition (`S2->S0`) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC20` | State Transition (`S4->S0`) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC21` | State Transition (`S4->S1`) | `401` | `2/2` | PASS | **FAIL** | **FAIL** | `[DB]` Sau hết hạn khóa, sai 1 lần kỳ vọng `login_attempts=1`, `locked_until=null`; thực tế `login_attempts=5` và bị khóa lại ngay. |
+| `FR02-TC22` | Security (`SEC-01`) | `200` | `1/3` | **FAIL** | N/A | **FAIL** | `[API]` Object `user` trong response rò rỉ trường `password` và `reset_token`. |
+| `FR02-TC23` | Security (`SEC-01`) | `200` | `1/2` | **FAIL** | **FAIL** | **FAIL** | `[API]` Response chứa mật khẩu plaintext `'AuditPass1!'`; `[DB]` cả `fr02_tc23` lẫn tài khoản SUT `test@eshop.com` đều lưu `PLAINTEXT`. |
+| `FR02-TC24` | Security (`SEC-05` SQLi) | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC25` | Security (`SEC-05` SQLi) | `401` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC26` | Security (`SEC-05` SQLi) | `401` | `2/2` | PASS | **FAIL** | **FAIL** | `[DB]` SQLi bị chặn đúng (`401`), nhưng `login_attempts` tăng thành `2` thay vì `1`. |
+| `FR02-TC27` | Security (`SEC-04` XSS) | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC28` | Security (`SEC-02` JWT) | `200, 200` | `4/5` | **FAIL** | N/A | **FAIL** | `[API]` JWT dùng gọi `GET /api/orders/my-orders` trả `200`, nhưng payload thiếu claim hết hạn `exp`. |
+| `FR02-TC29` | Security (Anti-Enumeration) | `401` | `3/3` | PASS | N/A | **PASS** | OK |
+| `FR02-TC30` | Security (`SEC-03`/`06`) | `200` | `2/2` | PASS | PASS | **PASS** | OK |
+| `FR02-TC31` | Schema Validation (`200`) | `200` | `1/2` | **FAIL** | N/A | **FAIL** | `[API]` Vi phạm JSON Schema `loginSuccess200` do `user` chứa `password` và `reset_token`. |
+| `FR02-TC32` | Schema Validation (`401`) | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC33` | Schema Validation (`403`) | `403` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC34` | Schema & Type Safety | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC35` | Schema & Protocol (`{}`) | `401` | `2/2` | PASS | N/A | **PASS** | OK |
+| `FR02-TC36` | Extended (Case/Trim Bypass) | `401` | `1/2` | **FAIL** | PASS | **FAIL** | `[API]` Tài khoản đang khóa gửi email chữ hoa/khoảng trắng trả `401` thay vì `403` (thiếu `LOWER(TRIM(email))`). |
+| `FR02-TC37` | Extended (Cross-Account) | `403, 200` | `4/4` | PASS | PASS | **PASS** | OK |
+| `FR02-TC38` | Extended (Concurrency) | `403 x5` | `3/3` | PASS | PASS | **PASS** | OK |
+| `FR02-TC39` | Extended (Malformed/MIME) | `400, 500` | `1/4` | **FAIL** | N/A | **FAIL** | `[API]` Malformed JSON (`400`) và `text/plain` (`500`) đều trả `text/html` HTML Stack Trace thay vì JSON sạch `400/415`. |
+| `FR02-TC40` | Extended (JWT Tamper/`none`) | `200, 403, 403` | `5/5` | PASS | N/A | **PASS** | OK |
+
+> **Lưu ý đồng bộ endpoint xác thực:** Trong `eshop-sut/backend/server.js`, endpoint xác thực đơn hàng sử dụng middleware `authenticateToken` là `GET /api/orders/my-orders` (không có `GET /api/orders`), do đó các bước kiểm tra JWT liên endpoint (`FR02-TC28b`, `FR02-TC40b`, `FR02-TC40c`) trong Postman Collection gọi đúng `GET {{baseUrl}}/api/orders/my-orders`.
+
 
 ---
 
