@@ -168,3 +168,100 @@ SESSION 2: chỉnh sửa cuối, cập nhật Human Audit và commit
 1. **Làm sạch `submission/tests/fr02/fr02-testdata.json`:** Loại bỏ hoàn toàn trường `source` và `whyAiMissed` khỏi `FR02-TC36`–`FR02-TC40` để thống nhất cấu trúc runtime của cả 40 test cases.
 2. **Hoàn thiện Human Audit (`ID 4`):** Rà soát 100% (35/35) test cases AI sinh (`FR02-TC01`–`FR02-TC35`) tại `submission/tests/fr02/fr02-testcases-spec.md` (§6) và `submission/Main-Report.md` (§3.2) với kết quả **31 `VALID` / 4 `INCOMPLETE` / 0 `INVALID`**; áp dụng bản sửa hoàn chỉnh cho 4 case `INCOMPLETE` (`FR02-TC23` bổ sung audit read-only `test@eshop.com` trong `fr02-db-manager.js`, `FR02-TC26` bổ sung `dbPostCheck`, `FR02-TC28` bổ sung `followUpAuthCheck` gửi `Authorization: Bearer <token>`, `FR02-TC29` đối chiếu tương đương `FR02-TC03` + `forbiddenErrorKeywords`), đánh dấu `ID 4` → `DONE` trong `submission/requirements-list.json`.
 3. **Kiểm chứng & Git Commit:** Kiểm tra JSON hợp lệ, chạy vòng đời SQLite (`seed` → `verify --tc FR02-TC23` → `cleanup` → `status`), cập nhật `submission/PROGRESS.md` và tạo commit trong `submission/`.
+
+---
+
+### 6. Session 003 — Prompt 1
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-07 16:05 (UTC+07:00)
+- **User prompt:**
+
+```text
+/plan 
+SESSION 3: thực hiện API testing
+Yêu cầu:
+- Tạo collection cho tính năng FR-02: Login and account lockout
+- Testcase được mô tả tại @[submission/tests/fr02] 
+- Đầu ra là 1 file .json mô tả collection và 1 file .json mô tả environment đặt tại @[submission/tests/fr02/postman] 
+- Cấu trúc: tạo 1 collection mới vơi tên FR-02: Login and account lockout, bên trong chứa danh sách các testcase.  .Mỗi request phải thực hiện
+  - Pre-request Script: chạy trước khi gửi (tạo dữ liệu, set biến, ký request).
+  - Post-response (Tests): chạy sau khi nhận response, dùng pm.test() và pm.expect() để assert.
+```
+
+- **The AI output:**
+
+Đã lập kế hoạch chi tiết và tạo hoàn chỉnh bộ Postman Collection và Environment cho **API 1 (`FR-02`: Login and account lockout)** tại `submission/tests/fr02/postman/`:
+
+1. **Collection (`FR02-Login-and-Account-Lockout.postman_collection.json`):** Tên `FR-02: Login and account lockout` (Postman v2.1.0), tổ chức thành **5 thư mục** với **45 request items** bao phủ đủ **40 test cases** (`FR02-TC01`–`FR02-TC40`, trong đó các TC liên endpoint như `TC28`, `TC37`, `TC39`, `TC40` được tách bước rõ ràng và gọi đúng endpoint `GET /api/orders/my-orders` của SUT).
+2. **100% Pre-request & Post-response Scripts:** Mỗi request đều thực thi Pre-request Script (tự động gắn header `X-Student-Id: 23120352`, sinh `X-Request-Id`/`X-Request-Timestamp`, ký `X-Request-Signature` bằng HMAC-SHA256 và nạp/tạo biến payload động) và Post-response Script (dùng `pm.test()`, `pm.expect()`, `Ajv` kiểm tra JSON Schema, mã trạng thái, cấu trúc JWT và không rò rỉ dữ liệu nhạy cảm; tổng **93 assertions**).
+3. **Environment (`EShop-Local.postman_environment.json`):** Tên `EShop Local - FR-02` gồm 14 biến môi trường (`baseUrl: http://localhost:3000`, `studentId: 23120352`, `signingSecret`, các biến token/response runtime). Đã kiểm chứng thực thi thực tế bằng Newman trên SUT cục bộ (`http://localhost:3000`) đạt `84/93` assertions PASS và `9` FAIL (đều là bug thực tế của SUT).
+
+---
+
+### 7. Session 003 — Prompt 2
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-07 16:24 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 3: đánh giá kết quả
+- Từ script chạy postman bạn thực hiện
+- Tôi đã import và chạy trên POSTMAN. Nhưng hiện tại POSTMAN chỉ hiện thị số pre, post script đã PASS hay FAIL và tôi chưa thấy chỗ nào xác định testcase đã PASS hay FAIL
+```
+
+- **The AI output:**
+
+Đã phân tích 2 ảnh chụp Postman Runner GUI sinh viên gửi kèm và giải thích rõ 2 vấn đề cốt lõi:
+
+1. **Cơ chế đếm của Postman Runner:** Postman Runner đếm tổng số lệnh `pm.test()` (**93 assertions**) thay vì gom theo từng request/testcase (**40 TCs**), trong đó 1 testcase được xác định là **PASS** khi và chỉ khi **tất cả** `pm.test()` (API layer) và kiểm tra hậu điều kiện CSDL (`fr02-db-manager.js verify`, DB layer) của testcase đó đều đạt.
+2. **Nguyên nhân lần chạy GUI đầu tiên có 43/93 assertions FAIL:** Do CSDL SQLite đã được dọn sạch (`0/32` test users) sau lần chạy thử trước đó; khi sinh viên chạy `node submission/tests/fr02/fr02-db-manager.js seed` rồi chạy lại trên Postman GUI, kết quả khớp chính xác **`84 PASS / 9 FAIL`**. Đồng thời đề xuất 2 phương án hiển thị PASS/FAIL theo từng testcase (phương án 1: gộp 1 `pm.test()`/TC; phương án 2: giữ nguyên 93 assertions chi tiết và viết script Newman tổng hợp từng testcase).
+
+---
+
+### 8. Session 003 — Prompt 3
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-07 16:44 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 3: 
+- Chấp nhận phương án 2 nhưng sẽ có thay đổi khác. script newman xuất kết quả của các testcase dưới dạng json
+- Yêu cầu:
+ - Viết script
+ - Chạy test lại
+ - Bổ sung các bước chạy vào report
+ - Tổng hợp kết quả từng testcase từ json
+```
+
+- **The AI output:**
+
+Đã triển khai phương án 2 mở rộng theo đúng yêu cầu:
+
+1. **Viết script tự động hóa (`submission/tests/fr02/run-fr02-newman.js`):** Thực hiện trọn gói quy trình khép kín trong 1 lệnh `node submission/tests/fr02/run-fr02-newman.js`: warm-up Newman → `fr02-db-manager.js seed` → chạy Newman với `--reporters cli,json` xuất `submission/tests/fr02/results/fr02-newman-raw.json` → chạy ngay `fr02-db-manager.js verify` (trước khi timer khóa 25s hết hạn) → `fr02-db-manager.js cleanup` → gom nhóm & khử trùng lặp `pm.sendRequest` (`FR02-TC38`) để xuất bảng kết quả chuẩn hóa theo **40 test cases** tại `submission/tests/fr02/results/fr02-testcases-results.json`.
+2. **Chạy test lại & xác thực:** Khôi phục file Collection bị thiếu sau thao tác export GUI, chạy thực tế trên `http://localhost:3000`: **49/49** requests mang header `X-Student-Id: 23120352`, **90/90** pre-request scripts, **45/45** test scripts, **84/93** assertions PASS (`9` FAIL); tổng hợp **40 TCs**: **34/40 PASS (6 FAIL)** tầng API, **16/23 PASS (7 FAIL)** tầng DB, **28/40 PASS (12 FAIL)** tổng hợp; CSDL sau chạy sạch `0/32` test users.
+3. **Cập nhật báo cáo & theo dõi:** Bổ sung đầy đủ các bước chạy (tự động + Postman GUI), bảng chỉ số tổng quan và bảng kết quả chi tiết **40/40 test cases** từ JSON vào `submission/Main-Report.md` (§3.4); đánh dấu `ID 6` → `DONE` trong `submission/requirements-list.json` và ghi log vào `submission/PROGRESS.md`.
+
+---
+
+### 9. Session 003 — Prompt 4
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-07 16:51 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 3: tổng kết
+tạo Git commit cho Session 3 + cập nhật AI-Audit-Report.md, viết Bug Report (ID 15) cho các lỗi FR-02
+```
+
+- **The AI output:**
+
+Đã hoàn tất tổng kết Session 003:
+
+1. **Git Commit tách bước (`ID 25`):** Tạo commit riêng cho bước thực thi **FR-02 Step 4 (`ID 6`)** (`3aecb20`), sau đó tạo commit riêng cho bước **FR-02 Bug Reports (`ID 15`) & cập nhật `AI-Audit-Report.md` (`ID 23`)**.
+2. **Viết Bug Report cho toàn bộ lỗi FR-02 (`ID 15`):** Tạo hồ sơ chi tiết **6 bugs thực tế** (`BUG-FR02-01`–`BUG-FR02-06`, gồm 4 bug từ AI+Audit và 2 bug từ Student-Extended) tại `submission/issues/fr02-bugs.md` kèm bước tái hiện, Expected vs Actual, trích dẫn root cause tại `eshop-sut/backend/server.js` và đề xuất sửa lỗi; đồng bộ bảng tổng hợp vào `submission/Main-Report.md` (§7).
+3. **Cập nhật nhật ký & theo dõi:** Ghi nguyên văn toàn bộ 4 prompts của Session 003 vào `submission/AI-Audit-Report.md`, cập nhật `submission/requirements-list.json` (`ID 15` & `ID 26` → `IN PROGRESS`, cập nhật evidence cho `ID 23`, `ID 25`) và cập nhật `submission/PROGRESS.md`.
+

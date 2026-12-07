@@ -228,7 +228,23 @@ Sau khi rà soát bộ 35 test cases do AI sinh, sinh viên bổ sung **5 test c
 
 ## 7. Báo cáo lỗi — Bug Report & GitHub Issues (ID 15)
 
-*(Chờ cập nhật danh sách các bug thực tế phát hiện được trên 3 API, kèm ảnh chụp màn hình và link tới GitHub Issues tại https://github.com/quocthaiLN/software-testing-hw06/issues.)*
+Hồ sơ chi tiết từng bug (bước tái hiện, Expected vs Actual, root cause trong mã nguồn SUT và đề xuất sửa lỗi) được lưu tại thư mục [`issues/`](issues/) và đồng bộ lên GitHub Issues tại `https://github.com/quocthaiLN/software-testing-hw06/issues`.
+
+### 7.1 Các lỗi phát hiện trên API 1 — `FR-02: Login and account lockout` (6 Bugs)
+
+Chi tiết đầy đủ xem tại [`issues/fr02-bugs.md`](issues/fr02-bugs.md). Trong tổng số **12/40 test cases FAIL** của `FR-02`, toàn bộ đều là **lỗi thực tế của SUT** được gom thành **6 bug độc lập** (4 bug từ bộ AI-generated/audited và **2 bug chỉ phát hiện nhờ bộ Student-Extended mà AI bỏ sót**):
+
+| Bug ID | Mô tả lỗi | Mức độ | Đặc tả vi phạm | Nguồn phát hiện | Test Cases FAIL | Root Cause (`eshop-sut/backend/server.js`) | GitHub Issue |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| **`BUG-FR02-01`** | Rò rỉ `user.password` (plaintext) & `user.reset_token` trong response `200 OK`; DB lưu mật khẩu plaintext (`test@eshop.com`) | **Critical** | `SEC-01`, `api_specification.md §1.2` | AI + Audit | `TC22`, `TC23`, `TC31` | Dòng 35, 52 (`SELECT *` trả thẳng `user`), dòng 23–24, 46 (lưu/so sánh plaintext) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR02-02`** | Bộ đếm `login_attempts` tăng `+2` thay vì `+1` mỗi lần sai, khóa tài khoản sớm ngay từ lần sai thứ 2 | **High** | `FR-02` | AI + Audit | `TC09`, `TC13`, `TC14`, `TC15`, `TC26` | Dòng 54 (`user.login_attempts + 2`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR02-03`** | Thời gian khóa tài khoản là `180s` thay vì `30s` và không reset chu kỳ bộ đếm khi thử sai sau khi hết hạn khóa | **High** | `FR-02` | AI | `TC15`, `TC21` | Dòng 57 (`Date.now() + 180000`) & thiếu reset khi `locked_until` đã quá hạn | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR02-04`** | JWT Token cấp từ `POST /api/login` thiếu claim thời hạn hết hạn (`exp`) | **High** | `SEC-02`, `FR-02` | AI + Audit | `TC28` | Dòng 51 (`jwt.sign` không truyền `expiresIn`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR02-05`** | Không chuẩn hóa email (`LOWER(TRIM(email))`) khiến tài khoản đang bị khóa trả `401` thay vì `403` với email chữ hoa/khoảng trắng | **Medium** | `FR-02` | **Student-Extended** | `TC36` | Dòng 35 (`WHERE email = ?` phân biệt hoa/thường & khoảng trắng) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR02-06`** | Gửi Malformed JSON hoặc `Content-Type: text/plain` trả `400`/`500` kèm `text/html` Express Stack Trace | **Medium** | `SEC-05` | **Student-Extended** | `TC39` (`TC39a`, `TC39b`) | Dòng 12 (thiếu JSON error middleware), dòng 33 (destructuring `req.body` khi `undefined`) | *(Chờ tạo Issue & gắn ảnh)* |
+
+### 7.2 Các lỗi phát hiện trên API 2 (`FR-09`) & API 3 (`FR-17`)
+*(Chờ cập nhật sau khi hoàn tất thực thi `FR-09` và `FR-17`.)*
 
 ---
 

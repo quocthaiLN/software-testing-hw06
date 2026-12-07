@@ -216,8 +216,8 @@
       "source": "§6 Bước 5, §14, §15 Mục 1–3, tr. 5, 7–8",
       "mandatory": true,
       "acceptance_criteria": "Mỗi bug thực tế có mô tả bước tái hiện, expected vs actual, đối chiếu FR/SEC, ghi rõ do AI-generated test hay student-extended test phát hiện; được tạo trên GitHub Issues của repo kèm ảnh chụp màn hình đính kèm cho từng issue.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "IN PROGRESS",
+      "evidence": "submission/issues/fr02-bugs.md & submission/Main-Report.md §7.1 (đã tổng hợp 6 bugs thực tế trên FR-02: BUG-FR02-01..BUG-FR02-06, gồm 4 bug AI+Audit và 2 bug Student-Extended); chờ tạo GitHub Issues kèm ảnh chụp màn hình và bổ sung bugs của FR-09, FR-17."
     },
     {
       "id": 16,
@@ -305,7 +305,7 @@
       "mandatory": true,
       "acceptance_criteria": "Có câu tuyên bố bắt buộc 'I use AI tools for the following tasks,' (hoặc khai báo không dùng AI), danh sách công cụ (§8), và mọi tương tác đều ghi đủ 4 mục: Name of the AI tool, Date and time, Your prompt (nguyên văn không paraphrase), The AI output; xuất bản PDF rõ ràng khớp Markdown.",
       "status": "IN PROGRESS",
-      "evidence": "submission/AI-Audit-Report.md (đã khởi tạo và ghi nhận Session 001 — Prompt 1)"
+      "evidence": "submission/AI-Audit-Report.md (đã ghi nhận nguyên văn đầy đủ 9 prompts xuyên suốt Session 001, Session 002 và Session 003; chờ tiếp tục ghi các session tiếp theo và xuất bản PDF)."
     },
     {
       "id": 24,
@@ -327,7 +327,7 @@
       "mandatory": true,
       "acceptance_criteria": "Mỗi bước trong quy trình của từng API và các hạng mục chính đều có commit riêng biệt, thông điệp rõ nghĩa; file git-log.txt phản ánh trung thực lịch sử Git thực tế.",
       "status": "IN PROGRESS",
-      "evidence": "Repository đã khởi tạo với commit đầu tiên 2878f2d ('Init commit'); git-log.txt sẽ được cập nhật xuyên suốt và xuất đầy đủ trước khi đóng gói."
+      "evidence": "Đã tạo commit tách bước theo quy trình: 2878f2d (Init), 7bbace7 (Session 001 checklist & Main-Report skeleton), 17dc9bc (Session 002 FR-02 Steps 1-3), 3aecb20 (Session 003 FR-02 Step 4 Execute), và commit tổng kết Session 003 (FR-02 Bug Reports + AI-Audit-Report); git-log.txt sẽ được xuất đầy đủ trước khi đóng gói."
     },
     {
       "id": 26,
@@ -337,8 +337,8 @@
       "source": "§2, §6–10, §14, tr. 1–2, 4–7; policies.md",
       "mandatory": true,
       "acceptance_criteria": "Nội dung đầy đủ, tự chứa (không phụ thuộc quá mức vào link ngoài thay cho minh chứng), bảng biểu và hình ảnh hiển thị tốt trên cả bản Markdown và bản xuất PDF.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "IN PROGRESS",
+      "evidence": "submission/Main-Report.md (đã hoàn thiện khung 11 mục, toàn bộ §3 FR-02 Steps 1–4 với bảng kết quả 40 TCs và §7.1 6 bugs FR-02; chờ hoàn thiện FR-09, FR-17, CI/CD, Generator, AI Critique và xuất PDF)."
     },
     {
       "id": 27,

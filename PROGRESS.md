@@ -44,15 +44,20 @@
 - Completed:
   - Tạo Postman Collection `submission/tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json` (`FR-02: Login and account lockout`, 5 thư mục, 45 request items bao phủ đủ 40 TCs, 100% có Pre-request Script gắn `X-Student-Id: 23120352` + ký HMAC-SHA256 và Post-response Script dùng `pm.test()` / `pm.expect()` + `Ajv`) và Environment `submission/tests/fr02/postman/EShop-Local.postman_environment.json` (`EShop Local - FR-02`).
   - Tạo script `submission/tests/fr02/run-fr02-newman.js` tự động chạy khép kín: warm-up Newman → `fr02-db-manager.js seed` → chạy Newman với `--reporters cli,json` xuất `submission/tests/fr02/results/fr02-newman-raw.json` → chạy ngay `fr02-db-manager.js verify` → `fr02-db-manager.js cleanup` → tổng hợp kết quả theo từng testcase ra `submission/tests/fr02/results/fr02-testcases-results.json`.
-  - Cập nhật `submission/Main-Report.md` (§3.4: tài nguyên thực thi, các bước chạy, bảng tổng quan và bảng kết quả chi tiết 40/40 TCs trích xuất từ JSON) và đánh dấu `ID 6` → `DONE` trong `submission/requirements-list.json`.
+  - Cập nhật `submission/Main-Report.md` (§3.4: tài nguyên thực thi, các bước chạy, bảng tổng quan và bảng kết quả chi tiết 40/40 TCs trích xuất từ JSON; §7.1: bảng tổng hợp 6 bugs thực tế của `FR-02`) và đánh dấu `ID 6` → `DONE`, `ID 15` & `ID 26` → `IN PROGRESS` trong `submission/requirements-list.json`.
+  - Viết hồ sơ chi tiết **6 Bug Reports cho FR-02 (`ID 15`)** tại `submission/issues/fr02-bugs.md` (`BUG-FR02-01`–`BUG-FR02-06`: 4 bugs phát hiện bởi AI+Audit, **2 bugs phát hiện bởi Student-Extended** mà AI bỏ sót) kèm bước tái hiện, Expected vs Actual, root cause trong `eshop-sut/backend/server.js` và đề xuất sửa lỗi.
+  - Ghi nhận nguyên văn toàn bộ 4 prompts & AI outputs của Session 003 vào `submission/AI-Audit-Report.md` (`ID 23`).
 - Verification run:
   - Thực thi `node submission/tests/fr02/run-fr02-newman.js` trên SUT cục bộ `http://localhost:3000`:
     - `X-Student-Id: 23120352` xác nhận trên **49/49** HTTP requests (45 request items + 4 concurrent sub-requests ở `FR02-TC38`).
     - **90/90** pre-request scripts và **45/45** test scripts chạy thành công (`0` script errors).
     - **84/93** assertions PASS (`9` FAIL — khớp 100% với bản chạy Postman Runner GUI `FR-02- Login and account lockout.postman_test_run.json`).
     - Tổng hợp 40 TCs: **34/40 PASS (6 FAIL)** tầng API (`TC22, TC23, TC28, TC31, TC36, TC39`), **16/23 PASS (7 FAIL)** tầng DB (`TC09, TC13, TC14, TC15, TC21, TC23, TC26`), **28/40 PASS (12 FAIL)** tổng hợp (`sum(TC.assertions.total) = 93 === 93`).
-- Commits: Chưa tạo commit cho Session 003 (sẵn sàng commit sau khi sinh viên rà soát).
-- Files or artifacts updated: `submission/tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json`, `submission/tests/fr02/postman/EShop-Local.postman_environment.json`, `submission/tests/fr02/run-fr02-newman.js`, `submission/tests/fr02/results/fr02-newman-raw.json`, `submission/tests/fr02/results/fr02-testcases-results.json`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`.
+  - Kiểm tra JSON hợp lệ cho `submission/requirements-list.json` và lịch sử Git sạch theo từng bước.
+- Commits:
+  - `3aecb20` — `HW06 Session 003: execute FR-02 via Postman & Newman JSON aggregator (ID 6)`
+  - Commit tổng kết Session 003 — `HW06 Session 003: add FR-02 bug reports (6 bugs), update AI-Audit-Report & tracking (ID 15, 23)`
+- Files or artifacts updated: `submission/tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json`, `submission/tests/fr02/postman/EShop-Local.postman_environment.json`, `submission/tests/fr02/run-fr02-newman.js`, `submission/tests/fr02/results/fr02-newman-raw.json`, `submission/tests/fr02/results/fr02-testcases-results.json`, `submission/issues/fr02-bugs.md`, `submission/Main-Report.md`, `submission/AI-Audit-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`.
 - Known risk or unresolved issue:
-  - Chưa ghi nhận log bug chi tiết của FR-02 vào `submission/issues/` & `Main-Report.md` (§7, `ID 15`) và chưa bổ sung nhật ký Session 003 vào `submission/AI-Audit-Report.md` (`ID 23`).
-- Next best step: Commit kết quả **FR-02 Step 4 (`ID 6`)**, ghi nhận các bug thực tế phát hiện được trên FR-02 (`ID 15`), hoặc chuyển sang **API 2 (`FR-09`: Discount coupons — `ID 7`)**.
+  - 6 bugs của `FR-02` cần được tạo trên GitHub Issues (`https://github.com/quocthaiLN/software-testing-hw06/issues`) kèm ảnh chụp màn hình và cập nhật link vào `submission/issues/fr02-bugs.md` & `submission/Main-Report.md` §7.1.
+- Next best step: Chuyển sang **API 2 (`FR-09`: Discount coupons — `POST /api/apply-coupon` + `POST /api/coupon-usage`, `ID 7`–`ID 10`)**, bắt đầu từ Bước 1: Generate $\ge 35$ test cases từng bước với AI (`ID 7`).
