@@ -1,11 +1,20 @@
 # Session Log
 
 ## Session 001
-- Date:
-- Goal: 
+- Date: 2026-12-07 (UTC+07:00)
+- Goal: Đọc hướng dẫn trong repository (`submission/AGENTS.md`, `policies.md`, tài liệu SUT `eshop-sut/api_specification.md`, `eshop-sut/README.md`, `eshop-sut/backend/server.js`) và đề bài `2026.HW06.API Testing_En.pdf` để khởi tạo đầy đủ danh sách yêu cầu tại `submission/requirements-list.json` cho 3 tính năng đã chọn (`FR-02`, `FR-09`, `FR-17`) với công cụ Postman + Newman.
 - Completed:
-- Verification run:
-- Commits:
-- Files or artifacts updated:
+  - Đối chiếu toàn bộ 17 mục của `2026.HW06.API Testing_En.pdf` (tr. 1–8), `policies.md` và mã nguồn SUT (`eshop-sut/api_specification.md`, `eshop-sut/README.md`, `eshop-sut/backend/server.js`, `eshop-sut/backend/database.js`).
+  - Khởi tạo `submission/requirements-list.json` gồm **30 requirements** (`ID 1`–`ID 30`) kèm `selected_tool` (`Postman + Newman`), `github_repository` (`https://github.com/quocthaiLN/software-testing-hw06`), bảng `selected_apis` và `reconciliation_notes`:
+    - **Pool A — API 1 (`FR-02`: Login and account lockout):** `POST /api/login` (`ID 3`–`ID 6`).
+    - **Pool B — API 2 (`FR-09`: Discount coupons):** `POST /api/apply-coupon` kèm endpoint ghi lượt dùng `POST /api/coupon-usage` trong `server.js` để kiểm thử chuyển trạng thái điều kiện `C5` (`ID 7`–`ID 10`).
+    - **Pool C — API 3 (`FR-17`: Coupon management CRUD):** `GET /api/coupons`, `POST /api/admin/coupons`, `DELETE /api/admin/coupons/:id` (`ID 11`–`ID 14`).
+    - **Yêu cầu chung & đóng gói:** Bug report & GitHub Issues (`ID 15`), Anti-AI-Cheat `X-Student-Id: 23120352` & Newman `localhost`/`127.0.0.1` (`ID 16`), tính năng Postman (`ID 17`), CI/CD GitHub Actions với 2 sample commits pass/fail (`ID 18`), Excel test cases & summary (`ID 19`), thiết kế AI-driven API test generator tự vẽ + pseudocode (`ID 20`), Agent Skill & video demo khuyến khích (`ID 21`), OpenAPI tùy chọn (`ID 22`), AI Audit Report (`ID 23`), AI Critique 200–300 từ (`ID 24`), Git commit log (`ID 25`), Main Report (`ID 26`), Public GitHub Repo (`ID 27`), `README.md` & tự chấm điểm (`ID 28`), đóng gói `23120352_HW06_AI_API_<SelfAssessedGrade>.zip` (`ID 29`), và chuẩn bị Oral Defense (`ID 30`).
+  - Cập nhật trạng thái khởi đầu trung thực (`IN PROGRESS` cho `ID 1, 23, 24, 25, 27`; `NOT START` cho các mục chưa thực hiện) và ghi log tương tác vào `submission/AI-Audit-Report.md`.
+- Verification run: Kiểm tra cú pháp JSON hợp lệ của `submission/requirements-list.json`, tính duy nhất và liên tục của `ID 1..30`, tập giá trị `status` thuộc `["DONE", "IN PROGRESS", "NOT START"]`, và đối chiếu chính xác từng route/method với `eshop-sut/api_specification.md` cùng `eshop-sut/backend/server.js`.
+- Commits: Chưa tạo commit mới sau `2878f2d` (`Init commit`); chờ sinh viên rà soát `submission/requirements-list.json` trước khi commit bước khởi tạo checklist.
+- Files or artifacts updated: `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/AI-Audit-Report.md`.
 - Known risk or unresolved issue:
-- Next best step:
+  - Cần xác nhận không trùng bộ 3 API (`FR-02`, `FR-09`, `FR-17`) với các thành viên khác trong nhóm và ghi vào `Main-Report.md` để hoàn tất `ID 1`.
+  - Qua đối chiếu tĩnh `server.js` với `README.md` và `api_specification.md`, đã nhận diện trước một số điểm lệch đặc tả tiềm năng cần được kiểm chứng thực tế bằng test cases ở các phiên sau (ví dụ: bộ đếm khóa tài khoản và thời gian khóa ở `POST /api/login`; điều kiện biên `min_order_amount`, công thức `percent` và thiếu kiểm tra JWT ở `POST /api/apply-coupon`; thiếu kiểm tra `role = 'admin'` ở các API quản lý coupon; không có endpoint `PUT` sửa coupon trong cả đặc tả lẫn `server.js`).
+- Next best step: Tạo khung `submission/Main-Report.md` (hoàn tất bảng ánh xạ `ID 1` & phương pháp AI-First `ID 2`), commit bước khởi tạo checklist, sau đó bắt đầu **Pipeline API 1 (`FR-02`: `POST /api/login`) — Bước 1: Generate test cases từng bước với AI (`ID 3`)**.

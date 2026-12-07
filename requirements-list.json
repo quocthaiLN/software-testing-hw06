@@ -1,35 +1,387 @@
 {
   "project": "HW06",
+  "exercise_id": "HW06-AI",
   "version": "1.0",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-07",
+  "selected_tool": "Postman + Newman",
+  "github_repository": "https://github.com/quocthaiLN/software-testing-hw06",
+  "selected_apis": [
+    {
+      "api_slot": "API 1",
+      "pool": "Pool A — Authentication, Categories, and Products",
+      "feature_id": "FR-02",
+      "feature_name": "Login and account lockout",
+      "endpoints": [
+        "POST /api/login"
+      ],
+      "spec_reference": "eshop-sut/api_specification.md §1.2; eshop-sut/README.md §2 (FR-02), §9 (SEC-01, SEC-05)"
+    },
+    {
+      "api_slot": "API 2",
+      "pool": "Pool B — Shopping Cart and Checkout",
+      "feature_id": "FR-09",
+      "feature_name": "Discount coupons",
+      "endpoints": [
+        "POST /api/apply-coupon",
+        "POST /api/coupon-usage (companion state-transition endpoint in backend/server.js)"
+      ],
+      "spec_reference": "eshop-sut/api_specification.md §5.1; eshop-sut/README.md §4 (FR-09: C1–C5), §9 (SEC-02, SEC-05)"
+    },
+    {
+      "api_slot": "API 3",
+      "pool": "Pool C — Web Admin",
+      "feature_id": "FR-17",
+      "feature_name": "Coupon management (CRUD)",
+      "endpoints": [
+        "GET /api/coupons",
+        "POST /api/admin/coupons",
+        "DELETE /api/admin/coupons/:id"
+      ],
+      "spec_reference": "eshop-sut/api_specification.md §5.2, §6.4; eshop-sut/README.md §6 (FR-12, FR-17), §9 (SEC-02, SEC-03, SEC-05)"
+    }
+  ],
   "status_values": [
     "DONE",
     "IN PROGRESS",
     "NOT START"
   ],
   "reconciliation_notes": [
+    "Session 001 (2026-12-07): Khởi tạo mới toàn bộ 30 mục yêu cầu cho HW06 (API Testing) từ 2026.HW06.API Testing_En.pdf (tr. 1–8), policies.md và submission/AGENTS.md, thay thế 2 mục mẫu cũ từ HW05. Trường source dẫn chiếu đúng mục (§) và số trang trên PDF.",
+    "Bộ 3 tính năng kiểm thử đã chốt đủ 3 Pool: Pool A = FR-02 (POST /api/login), Pool B = FR-09 (POST /api/apply-coupon; kèm POST /api/coupon-usage trong server.js:444 để kích hoạt chuyển trạng thái giới hạn lượt dùng C5), Pool C = FR-17 (GET /api/coupons, POST /api/admin/coupons, DELETE /api/admin/coupons/:id; theo đặc tả README.md §6 FR-17 và api_specification.md §5.2, §6.4 hệ thống hỗ trợ Thêm/Xem/Xóa coupon, không có PUT/PATCH).",
+    "Công cụ thực thi được chọn: Postman + Newman (§6 Bước 4, §8). Public GitHub repository: https://github.com/quocthaiLN/software-testing-hw06.",
+    "Đối chiếu tên file ZIP nộp bài: policies.md nêu công thức chung StudentID_ExerciseID_SelfAssessedGrade.zip và §1 đề PDF ghi Exercise ID là HW06-AI, trong khi §14 đề PDF (tr. 7) quy định rõ <StudentID>_HW06_AI_API_<SelfAssessedGrade>.zip (ví dụ 25127001_HW06_AI_API_090.zip). Áp dụng quy định cụ thể của §14: 23120352_HW06_AI_API_<SelfAssessedGrade>.zip.",
+    "Phân định bắt buộc và khuyến khích/tùy chọn: ID 20 (Thiết kế AI-driven API test generator với sơ đồ tự vẽ + pseudocode) là bắt buộc (mandatory: true) theo §7, §11, §14 và chiếm 10 điểm ở §15. ID 21 (Hiện thực hóa Agent Skill tái sử dụng + video demo YouTube), ID 22 (Chuyển đổi đặc tả sang OpenAPI + audit) và ID 30 (Oral defense nếu được chọn ngẫu nhiên 30%) có mandatory: false.",
+    "Trạng thái DONE chỉ được gán khi đã kiểm chứng đủ acceptance_criteria và có đường dẫn bằng chứng thực tế."
   ],
   "requirements": [
     {
       "id": 1,
-      "name": "Phạm vi và workflow",
-      "description": "Đối chiếu ba nhóm read-heavy, auth-heavy, transactional với API EShop và xác nhận workflow không trùng thành viên nhóm.",
-      "expected_output": "Bảng ánh xạ workflow và xác nhận đối chiếu nhóm.",
-      "source": "§4–5, tr. 2–4",
+      "name": "Lựa chọn 3 API theo Pool A/B/C và đối chiếu đặc tả",
+      "description": "Chọn 3 tính năng đại diện cho Pool A (FR-02), Pool B (FR-09), Pool C (FR-17), ánh xạ đầy đủ các endpoint từ api_specification.md/README.md và xác nhận không trùng bộ 3 API với thành viên khác trong nhóm.",
+      "expected_output": "Bảng ánh xạ 3 tính năng — Pool — Endpoint — Ràng buộc nghiệp vụ/bảo mật và xác nhận không trùng lựa chọn trong nhóm tại Main-Report.md.",
+      "source": "§4–5, tr. 2–4; policies.md dòng 19",
       "mandatory": true,
-      "acceptance_criteria": "Mỗi nhóm có method/path và FR tương ứng. Load, Stress và Spike dùng cùng luồng. Có xác nhận không trùng workflow.",
-      "status": "DONE",
-      "evidence": "Main-Report.md §2.1 (Workflow 1 – Standard Product Purchase đã thống nhất trong nhóm, ánh xạ 6 bước đủ 3 nhóm API và đối chiếu với api_specification.md, server.js)"
+      "acceptance_criteria": "Đủ 3 API thuộc 3 Pool A, B, C (không dùng Pool D); mỗi tính năng gắn đúng method, path, tham số và yêu cầu FR/SEC từ api_specification.md & README.md; có xác nhận không trùng bộ 3 API trong nhóm.",
+      "status": "IN PROGRESS",
+      "evidence": "Đã chốt FR-02 (POST /api/login), FR-09 (POST /api/apply-coupon + POST /api/coupon-usage), FR-17 (GET /api/coupons, POST /api/admin/coupons, DELETE /api/admin/coupons/:id) trong requirements-list.json; chờ đưa bảng ánh xạ và xác nhận nhóm vào Main-Report.md."
     },
     {
       "id": 2,
-      "name": "AI-first và ôn lý thuyết",
-      "description": "Ôn lecture liên quan và hướng dẫn AI từng bước thiết kế, sinh ba test plan.",
-      "expected_output": "Main report và AI audit.",
-      "source": "§2, §6 Task 1, tr. 1–2, 4",
+      "name": "Chiến lược AI-First và ôn tập lý thuyết API Testing",
+      "description": "Ôn tập bài giảng API testing trên lớp và dẫn dắt AI từng bước theo đúng kỹ thuật kiểm thử đã học (domain partitioning, state transitions, security, schema validation), không dùng một prompt chung chung.",
+      "expected_output": "Mô tả phương pháp hướng dẫn AI từng bước trong Main-Report.md và lịch sử prompt chi tiết trong AI-Audit-Report.md.",
+      "source": "§2, §6, tr. 1–2, 4",
       "mandatory": true,
-      "acceptance_criteria": "Ghi bài giảng đã ôn, các bước prompting và kết quả ở từng bước.",
-      "status": "DONE",
+      "acceptance_criteria": "Ghi nhận nội dung lý thuyết API testing áp dụng và chuỗi prompt dẫn dắt AI theo từng kỹ thuật/bước thay vì một câu lệnh sinh toàn bộ test cases.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 3,
+      "name": "API 1 (FR-02) — Bước 1: Generate test cases với AI",
+      "description": "Cung cấp đặc tả SUT cho AI và dẫn dắt từng bước để sinh tối thiểu 35 test cases cho FR-02: Login and account lockout (POST /api/login).",
+      "expected_output": "Danh sách gốc >= 35 test cases do AI sinh cho FR-02 và log prompt/output tương ứng.",
+      "source": "§6 Bước 1, §15 Mục 1, tr. 4, 8",
+      "mandatory": true,
+      "acceptance_criteria": "Số lượng >= 35 test cases cho FR-02; bao phủ đủ 4 nhóm: domain partitions trên mọi tham số (email, password, body/headers), state transitions (unlocked -> sai lần 1, 2, >= 3 -> khóa 30s -> thử lại trong/sau khi khóa -> reset bộ đếm), security (SEC-01–SEC-07 như SQLi, rò rỉ mật khẩu plaintext, bypass khóa tài khoản) và schema validation.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 4,
+      "name": "API 1 (FR-02) — Bước 2: Audit (Human Review) test cases",
+      "description": "Sinh viên rà soát từng test case do AI sinh cho FR-02, gán nhãn VALID / INVALID / INCOMPLETE kèm lý do và sửa lại toàn bộ các case chưa đạt.",
+      "expected_output": "Bảng audit từng test case của FR-02 (nhãn, lập luận, bản chỉnh sửa) trong báo cáo/Excel.",
+      "source": "§2, §6 Bước 2, §15 Mục 1, tr. 1–2, 4, 8",
+      "mandatory": true,
+      "acceptance_criteria": "100% test cases AI sinh cho FR-02 được gán đúng một trong ba nhãn VALID, INVALID, INCOMPLETE kèm lập luận đối chiếu đặc tả; mọi case INVALID hoặc INCOMPLETE đều có bản sửa hoàn chỉnh.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 5,
+      "name": "API 1 (FR-02) — Bước 3: Extend test cases tự thiết kế",
+      "description": "Bổ sung ít nhất 5 test cases mới do sinh viên tự phát hiện mà AI bỏ sót cho FR-02 (tập trung vào security và state transitions) và giải thích vì sao AI bỏ sót.",
+      "expected_output": ">= 5 test cases mở rộng cho FR-02 và phân tích nguyên nhân AI bỏ sót trong Main-Report.md.",
+      "source": "§6 Bước 3, §15 Mục 1, tr. 4, 8",
+      "mandatory": true,
+      "acceptance_criteria": "Có ít nhất 5 test cases mới không trùng với tập AI đã sinh cho FR-02, ưu tiên khía cạnh security và state transitions khóa/mở khóa tài khoản; giải thích rõ nguyên nhân AI bỏ sót (chất lượng prompt, giới hạn mô hình hoặc đặc thù API).",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 6,
+      "name": "API 1 (FR-02) — Bước 4: Execute bằng Postman + Newman",
+      "description": "Thực thi toàn bộ bộ test cases hoàn chỉnh (sau audit + extend) của FR-02 bằng Postman + Newman trên SUT cục bộ với header X-Student-Id: 23120352.",
+      "expected_output": "Thư mục/requests FR-02 trong Postman Collection (.json) và kết quả chạy Newman (CLI + HTML report).",
+      "source": "§6 Bước 4, §11, §15 Mục 1, tr. 4, 6, 8",
+      "mandatory": true,
+      "acceptance_criteria": "Mọi request của FR-02 đính kèm header X-Student-Id: 23120352; assertions kiểm tra đúng status code, logic nghiệp vụ và JSON schema; chạy thực tế qua Newman trên localhost/127.0.0.1 và có số liệu passed/failed khớp báo cáo.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 7,
+      "name": "API 2 (FR-09) — Bước 1: Generate test cases với AI",
+      "description": "Cung cấp đặc tả SUT cho AI và dẫn dắt từng bước để sinh tối thiểu 35 test cases cho FR-09: Discount coupons (POST /api/apply-coupon).",
+      "expected_output": "Danh sách gốc >= 35 test cases do AI sinh cho FR-09 và log prompt/output tương ứng.",
+      "source": "§6 Bước 1, §15 Mục 2, tr. 4, 8",
+      "mandatory": true,
+      "acceptance_criteria": "Số lượng >= 35 test cases cho FR-09; bao phủ đủ 4 nhóm: domain partitions trên mọi tham số (code, total_amount, user_id, loại percent/fixed, biên min_order_amount, hạn dùng), state transitions (trạng thái hiệu lực mã và chuyển trạng thái số lượt dùng 0 -> max_uses_per_user), security (SEC-01–SEC-07 như thiếu JWT ở điều kiện C4, IDOR/bỏ trống user_id lách C5, SQLi trên code) và schema validation (discount_amount, final_amount).",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 8,
+      "name": "API 2 (FR-09) — Bước 2: Audit (Human Review) test cases",
+      "description": "Sinh viên rà soát từng test case do AI sinh cho FR-09, gán nhãn VALID / INVALID / INCOMPLETE kèm lý do dựa trên 5 điều kiện C1–C5 và công thức giảm giá, đồng thời chỉnh sửa các case chưa đạt.",
+      "expected_output": "Bảng audit từng test case của FR-09 (nhãn, lập luận, bản chỉnh sửa) trong báo cáo/Excel.",
+      "source": "§2, §6 Bước 2, §15 Mục 2, tr. 1–2, 4, 8",
+      "mandatory": true,
+      "acceptance_criteria": "100% test cases AI sinh cho FR-09 có nhãn VALID, INVALID hoặc INCOMPLETE kèm lập luận đối chiếu C1–C5 và công thức tính discount_amount/final_amount; mọi case INVALID/INCOMPLETE được sửa chính xác.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 9,
+      "name": "API 2 (FR-09) — Bước 3: Extend test cases tự thiết kế",
+      "description": "Bổ sung ít nhất 5 test cases mới do sinh viên tự phát hiện mà AI bỏ sót cho FR-09 (đặc biệt về security C4/C5, state transitions lượt dùng và biên điều kiện C3) kèm giải thích nguyên nhân.",
+      "expected_output": ">= 5 test cases mở rộng cho FR-09 và phân tích nguyên nhân AI bỏ sót trong Main-Report.md.",
+      "source": "§6 Bước 3, §15 Mục 2, tr. 4, 8",
+      "mandatory": true,
+      "acceptance_criteria": "Có ít nhất 5 test cases mới không trùng với tập AI đã sinh cho FR-09, đi sâu vào lỗ hổng xác thực/IDOR, chuyển trạng thái coupon_usage và biên toán học; giải thích rõ nguyên nhân AI bỏ sót.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 10,
+      "name": "API 2 (FR-09) — Bước 4: Execute bằng Postman + Newman",
+      "description": "Thực thi toàn bộ bộ test cases hoàn chỉnh (sau audit + extend) của FR-09 bằng Postman + Newman trên SUT cục bộ với header X-Student-Id: 23120352.",
+      "expected_output": "Thư mục/requests FR-09 trong Postman Collection (.json) và kết quả chạy Newman (CLI + HTML report).",
+      "source": "§6 Bước 4, §11, §15 Mục 2, tr. 4, 6, 8",
+      "mandatory": true,
+      "acceptance_criteria": "Mọi request của FR-09 đính kèm header X-Student-Id: 23120352; assertions kiểm tra đầy đủ C1–C5, công thức giảm giá và JSON schema; chạy thực tế qua Newman trên localhost/127.0.0.1.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 11,
+      "name": "API 3 (FR-17) — Bước 1: Generate test cases với AI",
+      "description": "Cung cấp đặc tả SUT cho AI và dẫn dắt từng bước để sinh tối thiểu 35 test cases cho FR-17: Coupon management CRUD (GET /api/coupons, POST /api/admin/coupons, DELETE /api/admin/coupons/:id).",
+      "expected_output": "Danh sách gốc >= 35 test cases do AI sinh cho FR-17 và log prompt/output tương ứng.",
+      "source": "§6 Bước 1, §15 Mục 3, tr. 4, 8",
+      "mandatory": true,
+      "acceptance_criteria": "Số lượng >= 35 test cases cho FR-17; bao phủ đủ 4 nhóm: domain partitions trên mọi tham số (code duy nhất, type percent/fixed, discount_value > 0, min_order_amount >= 0, expired_at, max_uses_per_user >= 1, path param :id), state transitions vòng đời CRUD (chưa tồn tại -> tạo mới -> xem danh sách/áp dụng -> xóa -> kiểm tra sau xóa), security (FR-12, SEC-02, SEC-03: không token, token sai, role escalation từ user thường lên API Admin, SQLi/XSS) và schema validation.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 12,
+      "name": "API 3 (FR-17) — Bước 2: Audit (Human Review) test cases",
+      "description": "Sinh viên rà soát từng test case do AI sinh cho FR-17, gán nhãn VALID / INVALID / INCOMPLETE kèm lý do đối chiếu FR-17, FR-12, SEC-02, SEC-03 và chỉnh sửa các case chưa đạt.",
+      "expected_output": "Bảng audit từng test case của FR-17 (nhãn, lập luận, bản chỉnh sửa) trong báo cáo/Excel.",
+      "source": "§2, §6 Bước 2, §15 Mục 3, tr. 1–2, 4, 8",
+      "mandatory": true,
+      "acceptance_criteria": "100% test cases AI sinh cho FR-17 có nhãn VALID, INVALID hoặc INCOMPLETE kèm lập luận cụ thể; mọi case INVALID/INCOMPLETE được sửa hoàn chỉnh trước khi thực thi.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 13,
+      "name": "API 3 (FR-17) — Bước 3: Extend test cases tự thiết kế",
+      "description": "Bổ sung ít nhất 5 test cases mới do sinh viên tự phát hiện mà AI bỏ sót cho FR-17 (tập trung vào phân quyền Admin SEC-03, chuyển trạng thái CRUD liên thông và ràng buộc dữ liệu) kèm giải thích nguyên nhân.",
+      "expected_output": ">= 5 test cases mở rộng cho FR-17 và phân tích nguyên nhân AI bỏ sót trong Main-Report.md.",
+      "source": "§6 Bước 3, §15 Mục 3, tr. 4, 8",
+      "mandatory": true,
+      "acceptance_criteria": "Có ít nhất 5 test cases mới không trùng với tập AI đã sinh cho FR-17, khai thác sâu kiểm soát truy cập role='admin' và tính nhất quán trạng thái sau thêm/xóa; giải thích rõ nguyên nhân AI bỏ sót.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 14,
+      "name": "API 3 (FR-17) — Bước 4: Execute bằng Postman + Newman",
+      "description": "Thực thi toàn bộ bộ test cases hoàn chỉnh (sau audit + extend) của FR-17 bằng Postman + Newman trên SUT cục bộ với header X-Student-Id: 23120352.",
+      "expected_output": "Thư mục/requests FR-17 trong Postman Collection (.json) và kết quả chạy Newman (CLI + HTML report).",
+      "source": "§6 Bước 4, §11, §15 Mục 3, tr. 4, 6, 8",
+      "mandatory": true,
+      "acceptance_criteria": "Mọi request của FR-17 đính kèm header X-Student-Id: 23120352; assertions kiểm tra đúng phân quyền, ràng buộc đầu vào, hiệu ứng trạng thái CRUD và JSON schema; chạy thực tế qua Newman trên localhost/127.0.0.1.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 15,
+      "name": "Báo cáo lỗi (Bug Report & GitHub Issues kèm ảnh chụp)",
+      "description": "Tổng hợp mọi lỗi thực tế phát hiện trên cả 3 API (bao gồm các lỗi AI bỏ sót) vào báo cáo Markdown và đăng lên GitHub Issues của repository kèm ảnh chụp màn hình cho từng issue.",
+      "expected_output": "Mục Bug Report trong Main-Report.md, hồ sơ chi tiết trong submission/issues/, các GitHub Issues trên repo và ảnh chụp từng issue trong submission/evidences/.",
+      "source": "§6 Bước 5, §14, §15 Mục 1–3, tr. 5, 7–8",
+      "mandatory": true,
+      "acceptance_criteria": "Mỗi bug thực tế có mô tả bước tái hiện, expected vs actual, đối chiếu FR/SEC, ghi rõ do AI-generated test hay student-extended test phát hiện; được tạo trên GitHub Issues của repo kèm ảnh chụp màn hình đính kèm cho từng issue.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 16,
+      "name": "Bằng chứng Anti-AI-Cheat: Header X-Student-Id và Newman hostname",
+      "description": "Cung cấp bằng chứng thực thi thật gồm ảnh chụp console từ pre-request script thể hiện header X-Student-Id: 23120352 và output/HTML report của Newman khớp hostname triển khai (localhost / 127.0.0.1).",
+      "expected_output": "Ảnh chụp Postman Console chứng minh header X-Student-Id: 23120352 từ pre-request script và Newman run output/HTML report hiển thị localhost hoặc 127.0.0.1.",
+      "source": "§6 Bước 4, §11, tr. 4, 6",
+      "mandatory": true,
+      "acceptance_criteria": "Pre-request script tự động gắn X-Student-Id: 23120352 cho mọi request và có ảnh chụp console xác thực; log và HTML report của Newman là kết quả chạy thật trên localhost/127.0.0.1, tuyệt đối không chỉnh sửa/ngụy tạo.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 17,
+      "name": "Vận dụng các tính năng Postman và lập danh mục sử dụng",
+      "description": "Khai thác hợp lý nhiều tính năng của Postman trên toàn bộ test suite (workspaces, collections, variables, environments, scripts, data-driven runs với data file, monitors, mock servers...) và liệt kê rõ trong báo cáo.",
+      "expected_output": "Các file cấu hình/dữ liệu Postman đi kèm (Collection, Environment, CSV/JSON data file...) và bảng kê các tính năng Postman đã sử dụng kèm minh chứng trong Main-Report.md.",
+      "source": "§6, §8, §14, tr. 5, 7",
+      "mandatory": true,
+      "acceptance_criteria": "Sử dụng đa dạng các tính năng thực chất của Postman (tối thiểu workspaces, collections, environment/collection variables, pre-request & test scripts, JSON schema validation, data-driven run với file dữ liệu, và mock server/monitor nếu khả thi); có danh sách mô tả rõ từng tính năng đã dùng trong báo cáo.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 18,
+      "name": "Tích hợp CI/CD (GitHub Actions + Newman) và báo cáo 2 lần chạy mẫu",
+      "description": "Tích hợp bộ API test cases vào pipeline CI/CD cho SUT (ví dụ chạy Newman trong GitHub Actions) và viết báo cáo CI/CD mô tả cấu hình cùng 2 sample commits (1 run tất cả PASS, 1 run có đúng 1 test case FAIL).",
+      "expected_output": "File cấu hình workflow GitHub Actions (.github/workflows/*.yml), báo cáo ngắn CI/CD kèm ảnh chụp màn hình và link tới 2 sample commits/pipeline runs.",
+      "source": "§6, §14, tr. 5, 7",
+      "mandatory": true,
+      "acceptance_criteria": "Workflow tự động khởi chạy SUT backend, nạp DB và chạy Newman; báo cáo CI/CD mô tả rõ cấu hình và cung cấp đủ 2 sample commits thực tế kèm ảnh chụp & đường dẫn: (1) commit có toàn bộ API test cases passing, (2) commit có đúng 1 test case failing.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 19,
+      "name": "Bảng Excel Test Cases và Test Summary",
+      "description": "Tổng hợp toàn bộ test cases của cả 3 API (trạng thái audit, bản sửa, các case mở rộng, kết quả thực thi) và bảng Test Summary vào file Excel, đồng thời đưa bảng tóm tắt vào Markdown.",
+      "expected_output": "File Excel (.xlsx) chứa chi tiết test cases & test summary, cùng các bảng tổng hợp tương ứng trong Main-Report.md và README.md.",
+      "source": "§14, tr. 7; policies.md dòng 10",
+      "mandatory": true,
+      "acceptance_criteria": "File Excel có đủ sheet tổng hợp (Test Summary) và danh sách test cases của FR-02, FR-09, FR-17 khớp chính xác với Postman Collection và số liệu chạy Newman; bảng tóm tắt được chép vào báo cáo Markdown.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 20,
+      "name": "Thiết kế AI-driven API Test Generator (Sơ đồ tự vẽ & Pseudocode)",
+      "description": "Ở mức Bloom-AI G9.5 (Create), tự thiết kế bộ sinh test case API tự động dùng AI từ đặc tả API của SUT, cung cấp sơ đồ tự vẽ (không do AI sinh trực tiếp) và mã giả (pseudocode).",
+      "expected_output": "Sơ đồ kiến trúc tự vẽ (PNG + nguồn vẽ/Mermaid tự thiết kế) và tài liệu pseudocode (.md / .py) đặt trong bộ nộp và trình bày trong Main-Report.md.",
+      "source": "§7, §11, §14, §15 Mục 4, tr. 5–8",
+      "mandatory": true,
+      "acceptance_criteria": "Thiết kế nhận đầu vào là API specification và tự động sinh bộ test cases theo đủ các chiều kiểm thử (domain partitions, state transitions, security, schema); có sơ đồ do chính sinh viên tự thiết kế/vẽ (tuân thủ Anti-AI-Cheat §11) và pseudocode rõ ràng (.md hoặc .py).",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 21,
+      "name": "Hiện thực hóa Agent Skill tái sử dụng và Video demo (Khuyến khích)",
+      "description": "Hiện thực hóa thiết kế AI-driven API test generator thành một Agent Skill tái sử dụng được và quay video demo (đăng YouTube) minh họa sinh tự động test cases cho một API.",
+      "expected_output": "Thư mục Agent Skill hoàn chỉnh tại submission/skills/ và đường dẫn video demo trên YouTube trong báo cáo/README.",
+      "source": "§7, §15 Mục 4, tr. 5, 8",
+      "mandatory": false,
+      "acceptance_criteria": "Agent Skill chạy được thực tế từ đặc tả API và video YouTube trình diễn rõ quy trình dùng skill sinh test cases cho 1 API của SUT (giúp tối đa hóa điểm mức Create G9.5 ở mục 4).",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 22,
+      "name": "Chuyển đổi đặc tả API sang OpenAPI và Audit (Tùy chọn)",
+      "description": "Chuyển đổi api_specification.md của EShop sang chuẩn OpenAPI (.yaml hoặc .json); nếu dùng AI hỗ trợ chuyển đổi thì thực hiện human audit cho file OpenAPI đó.",
+      "expected_output": "File OpenAPI (.yaml / .json) và biên bản audit (nếu do AI sinh).",
+      "source": "§14, tr. 7",
+      "mandatory": false,
+      "acceptance_criteria": "File OpenAPI hợp lệ đúng cú pháp chuẩn OpenAPI 3.x, khớp các endpoints của SUT; nếu do AI sinh phải có bảng/ghi chú audit chỉ ra điểm đúng, thiếu hoặc sai.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 23,
+      "name": "AI Audit Report (Phụ lục bắt buộc — Markdown + PDF)",
+      "description": "Ghi nhật ký đầy đủ toàn bộ quá trình sử dụng AI theo mẫu quy định, khai báo các công cụ sử dụng và đính kèm làm phụ lục bắt buộc ở cả định dạng Markdown và PDF.",
+      "expected_output": "submission/AI-Audit-Report.md và submission/AI-Audit-Report.pdf.",
+      "source": "§1–2, §8–9, §14, tr. 1–2, 5–7; submission/AGENTS.md; policies.md",
+      "mandatory": true,
+      "acceptance_criteria": "Có câu tuyên bố bắt buộc 'I use AI tools for the following tasks,' (hoặc khai báo không dùng AI), danh sách công cụ (§8), và mọi tương tác đều ghi đủ 4 mục: Name of the AI tool, Date and time, Your prompt (nguyên văn không paraphrase), The AI output; xuất bản PDF rõ ràng khớp Markdown.",
+      "status": "IN PROGRESS",
+      "evidence": "submission/AI-Audit-Report.md (đã khởi tạo và ghi nhận Session 001 — Prompt 1)"
+    },
+    {
+      "id": 24,
+      "name": "AI Critique (200–300 từ — Markdown + PDF)",
+      "description": "Viết đoạn phê bình AI dài 200–300 từ trả lời đủ 3 câu hỏi về sai sót/thiên lệch/thiếu sót của AI, nguyên nhân AI không bắt được lỗi và nguyên tắc cộng tác rút ra.",
+      "expected_output": "submission/AI-Critique-Report.md, submission/AI-Critique-Report.pdf và mục AI Critique trong Main-Report.md.",
+      "source": "§10, §14, tr. 6–7; policies.md",
+      "mandatory": true,
+      "acceptance_criteria": "Độ dài đoạn văn nằm đúng trong khoảng 200–300 từ; trả lời trực diện 3 câu hỏi của §10 bằng dẫn chứng thực tế từ quá trình kiểm thử FR-02, FR-09, FR-17; có đủ bản Markdown và PDF.",
+      "status": "IN PROGRESS",
+      "evidence": "submission/AI-Critique-Report.md (đã có khung tiêu đề thông tin sinh viên, chưa viết đoạn 200–300 từ)"
+    },
+    {
+      "id": 25,
+      "name": "Git Commit Log theo từng bước quy trình",
+      "description": "Tạo Git commit riêng biệt với thông điệp rõ ràng cho từng bước thực hiện (ví dụ: generate, audit, extend, execute cho từng API, CI/CD, bug report, Agent Skill) và trích xuất lịch sử commit ra file text.",
+      "expected_output": "Lịch sử commit trên repo và file text git-log.txt trích xuất bằng git log --graph --all --stat.",
+      "source": "§12, §14, tr. 6–7; submission/AGENTS.md; policies.md",
+      "mandatory": true,
+      "acceptance_criteria": "Mỗi bước trong quy trình của từng API và các hạng mục chính đều có commit riêng biệt, thông điệp rõ nghĩa; file git-log.txt phản ánh trung thực lịch sử Git thực tế.",
+      "status": "IN PROGRESS",
+      "evidence": "Repository đã khởi tạo với commit đầu tiên 2878f2d ('Init commit'); git-log.txt sẽ được cập nhật xuyên suốt và xuất đầy đủ trước khi đóng gói."
+    },
+    {
+      "id": 26,
+      "name": "Báo cáo chính (Main Report — Markdown + PDF)",
+      "description": "Biên soạn báo cáo chính trình bày toàn bộ quy trình và bằng chứng cho cả 3 API, danh sách tính năng Postman, báo cáo CI/CD, thiết kế AI test-generator, bug report, AI Critique và tham chiếu phụ lục AI Audit.",
+      "expected_output": "submission/Main-Report.md và submission/Main-Report.pdf.",
+      "source": "§2, §6–10, §14, tr. 1–2, 4–7; policies.md",
+      "mandatory": true,
+      "acceptance_criteria": "Nội dung đầy đủ, tự chứa (không phụ thuộc quá mức vào link ngoài thay cho minh chứng), bảng biểu và hình ảnh hiển thị tốt trên cả bản Markdown và bản xuất PDF.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 27,
+      "name": "Public GitHub Repository",
+      "description": "Công khai GitHub repository chứa đầy đủ Postman collections, environments, data files, scripts, CI/CD workflows, GitHub Issues và các báo cáo kiểm thử.",
+      "expected_output": "Repository công khai tại https://github.com/quocthaiLN/software-testing-hw06 được dẫn chiếu trong README.md và Main-Report.md.",
+      "source": "§6, §14, tr. 5, 7",
+      "mandatory": true,
+      "acceptance_criteria": "Repository ở chế độ Public, truy cập được không cần quyền riêng, chứa đầy đủ collections, scripts, CI/CD pipeline runs, GitHub Issues và reports khớp với gói ZIP nộp Moodle.",
+      "status": "IN PROGRESS",
+      "evidence": "Đã kết nối remote origin https://github.com/quocthaiLN/software-testing-hw06.git (branch main); chờ đẩy đầy đủ collections, workflows, issues và báo cáo."
+    },
+    {
+      "id": 28,
+      "name": "README.md: Bảng tự đánh giá và Test Summary Report",
+      "description": "Soạn README.md chứa bảng tự chấm điểm theo Assessment Template (§15: 30 + 30 + 30 + 10 = 100) và báo cáo tổng hợp kiểm thử (số API, test cases sinh mới, bổ sung, đã chạy, passed, failed, số bugs).",
+      "expected_output": "submission/README.md hoàn chỉnh.",
+      "source": "§14–15, tr. 7–8; policies.md dòng 23",
+      "mandatory": true,
+      "acceptance_criteria": "README.md có đủ bảng tự đánh giá 4 tiêu chí (tổng 100 điểm) và thống kê chính xác: số lượng API (3), số test cases generated, added, executed, passed, failed và tổng số bugs khớp với Newman report & Excel.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 29,
+      "name": "Đóng gói ZIP đúng quy ước và nộp bài trên Moodle",
+      "description": "Rà soát toàn bộ danh mục deliverables bắt buộc (thiếu bất kỳ tài liệu bắt buộc nào sẽ bị 0 điểm), đóng gói thành <StudentID>_HW06_AI_API_<SelfAssessedGrade>.zip và nộp đúng hạn trên Moodle.",
+      "expected_output": "File 23120352_HW06_AI_API_<SelfAssessedGrade>.zip hợp lệ sẵn sàng nộp Moodle.",
+      "source": "§1, §14, §17, tr. 1, 7–8; policies.md dòng 12–13, 24, 27–33",
+      "mandatory": true,
+      "acceptance_criteria": "Tên file đúng mẫu 23120352_HW06_AI_API_<3-digit-grade>.zip (000–100); đủ toàn bộ file bắt buộc ở §14 kèm bản PDF tương ứng; tuân thủ giới hạn Moodle (<= 20 files, <= 20 MB/file) và không vi phạm quy định link online hay nộp trễ.",
+      "status": "NOT START",
+      "evidence": ""
+    },
+    {
+      "id": 30,
+      "name": "Chuẩn bị bảo vệ vấn đáp (Oral Defense — nếu được chọn)",
+      "description": "Chuẩn bị nắm vững toàn bộ quy trình, thiết kế test cases, bằng chứng chạy Newman/CI/CD, các lỗi phát hiện và thiết kế Agent Skill để giải thích trong 5–7 phút nếu được chọn ngẫu nhiên (30% sinh viên).",
+      "expected_output": "Sự sẵn sàng trình bày và giải trình trực tiếp trong tuần sau deadline khi có thông báo.",
+      "source": "§13, tr. 7",
+      "mandatory": false,
+      "acceptance_criteria": "Giải thích mạch lạc cách dẫn dắt AI, lý do audit/extend từng nhóm test case, cơ chế hoạt động của pre-request script, Newman, GitHub Actions, các bug trên server.js và sơ đồ AI test-generator trong 5–7 phút.",
+      "status": "NOT START",
       "evidence": ""
     }
   ],
