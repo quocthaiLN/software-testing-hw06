@@ -1,0 +1,40 @@
+{
+  "project": "HW06",
+  "version": "1.0",
+  "updated_at": "2026-12-02",
+  "status_values": [
+    "DONE",
+    "IN PROGRESS",
+    "NOT START"
+  ],
+  "reconciliation_notes": [
+  ],
+  "requirements": [
+    {
+      "id": 1,
+      "name": "Phạm vi và workflow",
+      "description": "Đối chiếu ba nhóm read-heavy, auth-heavy, transactional với API EShop và xác nhận workflow không trùng thành viên nhóm.",
+      "expected_output": "Bảng ánh xạ workflow và xác nhận đối chiếu nhóm.",
+      "source": "§4–5, tr. 2–4",
+      "mandatory": true,
+      "acceptance_criteria": "Mỗi nhóm có method/path và FR tương ứng. Load, Stress và Spike dùng cùng luồng. Có xác nhận không trùng workflow.",
+      "status": "DONE",
+      "evidence": "Main-Report.md §2.1 (Workflow 1 – Standard Product Purchase đã thống nhất trong nhóm, ánh xạ 6 bước đủ 3 nhóm API và đối chiếu với api_specification.md, server.js)"
+    },
+    {
+      "id": 2,
+      "name": "AI-first và ôn lý thuyết",
+      "description": "Ôn lecture liên quan và hướng dẫn AI từng bước thiết kế, sinh ba test plan.",
+      "expected_output": "Main report và AI audit.",
+      "source": "§2, §6 Task 1, tr. 1–2, 4",
+      "mandatory": true,
+      "acceptance_criteria": "Ghi bài giảng đã ôn, các bước prompting và kết quả ở từng bước.",
+      "status": "DONE",
+      "evidence": ""
+    }
+  ],
+  "student": {
+    "id": "23120352",
+    "name": "Le Nguyen Quoc Thai"
+  }
+}
