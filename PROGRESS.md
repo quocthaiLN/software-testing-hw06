@@ -18,3 +18,22 @@
   - Cần xác nhận không trùng bộ 3 API (`FR-02`, `FR-09`, `FR-17`) với các thành viên khác trong nhóm và ghi vào `Main-Report.md` để hoàn tất `ID 1`.
   - Qua đối chiếu tĩnh `server.js` với `README.md` và `api_specification.md`, đã nhận diện trước một số điểm lệch đặc tả tiềm năng cần được kiểm chứng thực tế bằng test cases ở các phiên sau (ví dụ: bộ đếm khóa tài khoản và thời gian khóa ở `POST /api/login`; điều kiện biên `min_order_amount`, công thức `percent` và thiếu kiểm tra JWT ở `POST /api/apply-coupon`; thiếu kiểm tra `role = 'admin'` ở các API quản lý coupon; không có endpoint `PUT` sửa coupon trong cả đặc tả lẫn `server.js`).
 - Next best step: Tạo khung `submission/Main-Report.md` (hoàn tất bảng ánh xạ `ID 1` & phương pháp AI-First `ID 2`), commit bước khởi tạo checklist, sau đó bắt đầu **Pipeline API 1 (`FR-02`: `POST /api/login`) — Bước 1: Generate test cases từng bước với AI (`ID 3`)**.
+
+## Session 002
+- Date: 2026-12-07 (UTC+07:00)
+- Goal: Thiết kế đúng **35 test cases** cho **API 1 (`FR-02`: Login and account lockout — `POST /api/login`, `ID 3`)** áp dụng Domain Partitioning, BVA, State Transitions, Security Testing (`SEC-01`–`SEC-07`) và Schema Validation; đồng thời xây dựng script quản lý test data độc lập trực tiếp tại SQLite database (`seed` / `cleanup` / `verify` / `status`).
+- Completed:
+  - Tạo `submission/tests/fr02/fr02-testdata.json` chuẩn hóa đúng **35 test cases** (`FR02-TC01`–`FR02-TC35`): 12 Domain Partitioning & BVA, 9 State Transitions, 9 Security Testing, 5 Schema Validation.
+  - Tạo `submission/tests/fr02/fr02-db-manager.js` tương tác trực tiếp với `eshop-sut/backend/database.sqlite` (sử dụng `sqlite3` có sẵn của backend) để dựng dữ liệu độc lập cho từng TC (27 user riêng biệt, hỗ trợ `--tc`), không dùng chuỗi HTTP request dựng điều kiện, bảo vệ 2 tài khoản gốc (`admin@eshop.com`, `test@eshop.com`) và dọn dẹp triệt để sau khi chạy.
+  - Tạo đặc tả chi tiết `submission/tests/fr02/fr02-testcases-spec.md` gồm sơ đồ State Machine, bảng 35 TCs, ma trận test data và JSON Schemas (`loginSuccess200`, `loginError`).
+  - Cập nhật `submission/Main-Report.md` (§3.1), `submission/requirements-list.json` (`ID 3` → `DONE`) và ghi log tương tác vào `submission/AI-Audit-Report.md`.
+  - Hoàn thiện **Bước 2 (`ID 4` — Human Audit)**: rà soát 100% (35/35) test cases AI sinh (`31 VALID`, `4 INCOMPLETE`, `0 INVALID`) tại `fr02-testcases-spec.md` (§6) và `Main-Report.md` (§3.2); sửa hoàn chỉnh 4 case `INCOMPLETE` (`FR02-TC23` bổ sung audit read-only `test@eshop.com`, `FR02-TC26` bổ sung `dbPostCheck`, `FR02-TC28` bổ sung `followUpAuthCheck`, `FR02-TC29` đối chiếu `FR02-TC03` + `forbiddenErrorKeywords`), đánh dấu `ID 4` → `DONE`.
+  - Hoàn thiện **Bước 3 (`ID 5` — Extend)**: bổ sung **5 test cases mở rộng do sinh viên thiết kế** (`FR02-TC36`–`FR02-TC40`) kèm phân tích nguyên nhân AI bỏ sót vào `fr02-testcases-spec.md` (§4.5), `fr02-testdata.json` (tổng **40 TCs**, đã loại bỏ metadata `source`/`whyAiMissed` khỏi runtime JSON), `fr02-db-manager.js`, `Main-Report.md` (§3.3) và `requirements-list.json` (`ID 5` → `DONE`).
+- Verification run:
+  - Kiểm tra `fr02-testdata.json`: `Total TCs: 40`, `Unique IDs: 40`, `0` trường `source`/`whyAiMissed`, `31` TCs có seed (`32` bản ghi `users`), `ID 3 = DONE`, `ID 4 = DONE`, `ID 5 = DONE`.
+  - Chạy thực tế vòng đời `seed` → `verify --tc FR02-TC23` (phát hiện `SEC-01_sut_user_test@eshop.com: PLAINTEXT`) → `cleanup` → `status` (`0/32`, protected `2/2`) trên `eshop-sut/backend/database.sqlite` thành công.
+- Commits: Tạo commit cho hoàn tất **FR-02 Steps 1–3 (`ID 3`, `ID 4`, `ID 5`)** trong `submission/`.
+- Files or artifacts updated: `submission/tests/fr02/fr02-testdata.json`, `submission/tests/fr02/fr02-db-manager.js`, `submission/tests/fr02/fr02-testcases-spec.md`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/AI-Audit-Report.md`.
+- Known risk or unresolved issue:
+  - `eshop-sut/backend/database.js` chạy `initDatabase()` mỗi lần khởi động lại `server.js`, do đó luôn phải chạy `fr02-db-manager.js seed` **sau** khi backend đã khởi động.
+- Next best step: Thực hiện **Bước 4 (`ID 6` — Execute bằng Postman + Newman)** cho toàn bộ **40 test cases** của `FR-02` với header `X-Student-Id: 23120352`, thu thập Newman CLI/HTML report, bằng chứng Anti-AI-Cheat (`ID 16`) và log các lỗi thực tế (`ID 15`).

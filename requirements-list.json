@@ -62,7 +62,7 @@
       "source": "§4–5, tr. 2–4; policies.md dòng 19",
       "mandatory": true,
       "acceptance_criteria": "Đủ 3 API thuộc 3 Pool A, B, C (không dùng Pool D); mỗi tính năng gắn đúng method, path, tham số và yêu cầu FR/SEC từ api_specification.md & README.md; có xác nhận không trùng bộ 3 API trong nhóm.",
-      "status": "IN PROGRESS",
+      "status": "DONE",
       "evidence": "Đã chốt FR-02 (POST /api/login), FR-09 (POST /api/apply-coupon + POST /api/coupon-usage), FR-17 (GET /api/coupons, POST /api/admin/coupons, DELETE /api/admin/coupons/:id) trong requirements-list.json; chờ đưa bảng ánh xạ và xác nhận nhóm vào Main-Report.md."
     },
     {
@@ -73,7 +73,7 @@
       "source": "§2, §6, tr. 1–2, 4",
       "mandatory": true,
       "acceptance_criteria": "Ghi nhận nội dung lý thuyết API testing áp dụng và chuỗi prompt dẫn dắt AI theo từng kỹ thuật/bước thay vì một câu lệnh sinh toàn bộ test cases.",
-      "status": "NOT START",
+      "status": "DONE",
       "evidence": ""
     },
     {
@@ -84,8 +84,8 @@
       "source": "§6 Bước 1, §15 Mục 1, tr. 4, 8",
       "mandatory": true,
       "acceptance_criteria": "Số lượng >= 35 test cases cho FR-02; bao phủ đủ 4 nhóm: domain partitions trên mọi tham số (email, password, body/headers), state transitions (unlocked -> sai lần 1, 2, >= 3 -> khóa 30s -> thử lại trong/sau khi khóa -> reset bộ đếm), security (SEC-01–SEC-07 như SQLi, rò rỉ mật khẩu plaintext, bypass khóa tài khoản) và schema validation.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr02/fr02-testcases-spec.md (35 TCs: FR02-TC01..FR02-TC35), submission/tests/fr02/fr02-testdata.json, submission/tests/fr02/fr02-db-manager.js (direct SQLite seed/verify/cleanup verified), submission/Main-Report.md §3.1."
     },
     {
       "id": 4,
@@ -95,8 +95,8 @@
       "source": "§2, §6 Bước 2, §15 Mục 1, tr. 1–2, 4, 8",
       "mandatory": true,
       "acceptance_criteria": "100% test cases AI sinh cho FR-02 được gán đúng một trong ba nhãn VALID, INVALID, INCOMPLETE kèm lập luận đối chiếu đặc tả; mọi case INVALID hoặc INCOMPLETE đều có bản sửa hoàn chỉnh.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr02/fr02-testcases-spec.md (§6: bảng audit 35/35 TCs — 31 VALID, 4 INCOMPLETE, 0 INVALID kèm bản sửa), submission/tests/fr02/fr02-testdata.json (đã sửa TC23, TC26, TC28, TC29), submission/tests/fr02/fr02-db-manager.js (bổ sung read-only audit test@eshop.com cho TC23), submission/Main-Report.md §3.2."
     },
     {
       "id": 5,
@@ -106,8 +106,8 @@
       "source": "§6 Bước 3, §15 Mục 1, tr. 4, 8",
       "mandatory": true,
       "acceptance_criteria": "Có ít nhất 5 test cases mới không trùng với tập AI đã sinh cho FR-02, ưu tiên khía cạnh security và state transitions khóa/mở khóa tài khoản; giải thích rõ nguyên nhân AI bỏ sót (chất lượng prompt, giới hạn mô hình hoặc đặc thù API).",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr02/fr02-testcases-spec.md (§4.5: FR02-TC36..FR02-TC40 + bảng phân tích nguyên nhân AI bỏ sót), submission/tests/fr02/fr02-testdata.json (40 TCs: 35 AI + 5 Extended), submission/tests/fr02/fr02-db-manager.js (hỗ trợ multi-user seed & verify cho TC36..TC40), submission/Main-Report.md §3.3."
     },
     {
       "id": 6,

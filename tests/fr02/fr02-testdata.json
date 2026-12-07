@@ -1,0 +1,1119 @@
+{
+  "feature": "FR-02: Login and account lockout",
+  "endpoint": "POST /api/login",
+  "baseUrl": "http://localhost:3000",
+  "studentId": "23120352",
+  "totalTestCases": 40,
+  "aiGeneratedCount": 35,
+  "studentExtendedCount": 5,
+  "testCases": [
+    {
+      "id": "FR02-TC01",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid)",
+      "requirementRef": "FR-02, api_specification.md §1.2",
+      "title": "Valid login with regular user account (role = 'user')",
+      "dbSeed": {
+        "name": "FR02 TC01 User",
+        "email": "fr02_tc01@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc01@fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "user",
+        "description": "200 OK; returns valid JWT token and user object with role='user'."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC02",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid)",
+      "requirementRef": "FR-02, api_specification.md §1.2",
+      "title": "Valid login with admin account (role = 'admin')",
+      "dbSeed": {
+        "name": "FR02 TC02 Admin",
+        "email": "fr02_tc02@fr02test.local",
+        "password": "AdminPass1!",
+        "role": "admin",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc02@fr02test.local",
+        "password": "AdminPass1!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "admin",
+        "description": "200 OK; returns valid JWT token carrying role='admin' and user info."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC03",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Unregistered)",
+      "requirementRef": "FR-02",
+      "title": "Login with valid-format unregistered email",
+      "dbSeed": null,
+      "request": {
+        "email": "fr02_tc03_unregistered@fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [401],
+        "hasToken": false,
+        "description": "401 Unauthorized; generic error message without revealing email non-existence."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC04",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid Email Format)",
+      "requirementRef": "FR-02 (HTML5 email format)",
+      "title": "Login with malformed email missing '@' symbol",
+      "dbSeed": null,
+      "request": {
+        "email": "fr02_tc04.invalid.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [400, 401],
+        "hasToken": false,
+        "description": "400 Bad Request (or 401); rejects invalid email format without '@'."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC05",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid Email Format)",
+      "requirementRef": "FR-02 (HTML5 email format)",
+      "title": "Login with malformed email missing domain after '@'",
+      "dbSeed": null,
+      "request": {
+        "email": "fr02_tc05@",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [400, 401],
+        "hasToken": false,
+        "description": "400 Bad Request (or 401); rejects invalid email format missing domain."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC06",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Email Minimum Valid Length = 6 chars)",
+      "requirementRef": "FR-02",
+      "title": "Login with minimum practical valid email format (a@b.co)",
+      "dbSeed": {
+        "name": "FR02 TC06 Min Email",
+        "email": "a@b.co",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "a@b.co",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "user",
+        "description": "200 OK; accepts shortest valid email 'a@b.co' and returns token."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC07",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Email Maximum RFC 5321 Length = 254 chars)",
+      "requirementRef": "FR-02",
+      "title": "Login with 254-character RFC 5321 boundary email",
+      "dbSeed": {
+        "name": "FR02 TC07 Max Email",
+        "email": "fr02_tc07_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc07_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "user",
+        "description": "200 OK; processes 254-char email without truncation or 500 error."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC08",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Empty Email)",
+      "requirementRef": "FR-02",
+      "title": "Login with empty string email",
+      "dbSeed": null,
+      "request": {
+        "email": "",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [400, 401],
+        "hasToken": false,
+        "description": "400 Bad Request (or 401); rejects empty email."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC09",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid Password - Case Sensitivity)",
+      "requirementRef": "FR-02",
+      "title": "Login with wrong password differing only in letter case",
+      "dbSeed": {
+        "name": "FR02 TC09 Case Pass",
+        "email": "fr02_tc09@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc09@fr02test.local",
+        "password": "password123!"
+      },
+      "expected": {
+        "status": [401],
+        "hasToken": false,
+        "description": "401 Unauthorized; password comparison must be case-sensitive."
+      },
+      "dbPostCheck": {
+        "login_attempts": 1,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC10",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Password Minimum Strong Length = 8 chars)",
+      "requirementRef": "FR-01, FR-02",
+      "title": "Login with minimum strong password length (8 chars)",
+      "dbSeed": {
+        "name": "FR02 TC10 Min Pass",
+        "email": "fr02_tc10@fr02test.local",
+        "password": "Aa1!bcde",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc10@fr02test.local",
+        "password": "Aa1!bcde"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "user",
+        "description": "200 OK; accepts valid 8-char strong password."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC11",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Password Empty = 0 chars)",
+      "requirementRef": "FR-02",
+      "title": "Login with empty string password for registered email",
+      "dbSeed": {
+        "name": "FR02 TC11 Empty Pass",
+        "email": "fr02_tc11@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc11@fr02test.local",
+        "password": ""
+      },
+      "expected": {
+        "status": [400, 401],
+        "hasToken": false,
+        "description": "400 Bad Request (or 401); rejects empty password and does not issue token."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC12",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Password Long Boundary = 128 chars)",
+      "requirementRef": "FR-02",
+      "title": "Login with 128-character strong password",
+      "dbSeed": {
+        "name": "FR02 TC12 Long Pass",
+        "email": "fr02_tc12@fr02test.local",
+        "password": "Pass123!aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc12@fr02test.local",
+        "password": "Pass123!aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@aB9@"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "user",
+        "description": "200 OK; accepts 128-character password without truncation or server error."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC13",
+      "category": "State Transitions",
+      "technique": "State Transition (S0: 0 -> S1: 1)",
+      "requirementRef": "FR-02 (increment counter by exactly 1)",
+      "title": "1st failed login increments login_attempts from 0 to exactly 1 (remains unlocked)",
+      "dbSeed": {
+        "name": "FR02 TC13 State 0->1",
+        "email": "fr02_tc13@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc13@fr02test.local",
+        "password": "WrongPassword1!"
+      },
+      "expected": {
+        "status": [401],
+        "hasToken": false,
+        "description": "401 Unauthorized; DB login_attempts must be 1 (not 2) and locked_until must remain NULL."
+      },
+      "dbPostCheck": {
+        "login_attempts": 1,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC14",
+      "category": "State Transitions",
+      "technique": "State Transition (S1: 1 -> S2: 2)",
+      "requirementRef": "FR-02 (lockout only at >= 3 consecutive failures)",
+      "title": "2nd consecutive failed login increments login_attempts from 1 to 2 without locking",
+      "dbSeed": {
+        "name": "FR02 TC14 State 1->2",
+        "email": "fr02_tc14@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 1,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc14@fr02test.local",
+        "password": "WrongPassword1!"
+      },
+      "expected": {
+        "status": [401],
+        "hasToken": false,
+        "description": "401 Unauthorized; DB login_attempts must be 2 and account MUST NOT be locked yet (locked_until = NULL)."
+      },
+      "dbPostCheck": {
+        "login_attempts": 2,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC15",
+      "category": "State Transitions",
+      "technique": "State Transition (S2: 2 -> S3: Locked 30s)",
+      "requirementRef": "FR-02 (3 consecutive failures -> lock 30 seconds)",
+      "title": "3rd consecutive failed login increments login_attempts to 3 and locks account for 30s",
+      "dbSeed": {
+        "name": "FR02 TC15 State 2->3",
+        "email": "fr02_tc15@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 2,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc15@fr02test.local",
+        "password": "WrongPassword1!"
+      },
+      "expected": {
+        "status": [401, 403],
+        "hasToken": false,
+        "description": "401/403; DB login_attempts must be 3 and locked_until must be ~30 seconds from now (25s-35s)."
+      },
+      "dbPostCheck": {
+        "login_attempts": 3,
+        "lockedDurationSecRange": [25, 35]
+      }
+    },
+    {
+      "id": "FR02-TC16",
+      "category": "State Transitions",
+      "technique": "State Transition (S3 -> S3: Correct Password While Locked)",
+      "requirementRef": "FR-02 (reject login during 30s lockout)",
+      "title": "Login with CORRECT password while account is actively locked",
+      "dbSeed": {
+        "name": "FR02 TC16 Locked Correct",
+        "email": "fr02_tc16@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 3,
+        "lockedUntilOffsetSec": 25,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc16@fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [403],
+        "hasToken": false,
+        "description": "403 Forbidden; account remains locked, appropriate lockout message returned, no token issued."
+      },
+      "dbPostCheck": {
+        "login_attempts": 3,
+        "mustRemainLocked": true
+      }
+    },
+    {
+      "id": "FR02-TC17",
+      "category": "State Transitions",
+      "technique": "State Transition (S3 -> S3: Wrong Password While Locked)",
+      "requirementRef": "FR-02 (reject login during 30s lockout)",
+      "title": "Login with WRONG password while account is actively locked",
+      "dbSeed": {
+        "name": "FR02 TC17 Locked Wrong",
+        "email": "fr02_tc17@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 3,
+        "lockedUntilOffsetSec": 25,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc17@fr02test.local",
+        "password": "WrongPassword1!"
+      },
+      "expected": {
+        "status": [403],
+        "hasToken": false,
+        "description": "403 Forbidden; account remains locked, no token issued."
+      },
+      "dbPostCheck": {
+        "mustRemainLocked": true
+      }
+    },
+    {
+      "id": "FR02-TC18",
+      "category": "State Transitions",
+      "technique": "State Transition (S4: Lock Expired -> S0: Unlocked)",
+      "requirementRef": "FR-02 (auto-unlock after 30s)",
+      "title": "Login with CORRECT password after 30s lockout has expired",
+      "dbSeed": {
+        "name": "FR02 TC18 Expired Correct",
+        "email": "fr02_tc18@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 3,
+        "lockedUntilOffsetSec": -5,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc18@fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "user",
+        "description": "200 OK; returns JWT token and resets DB login_attempts=0, locked_until=NULL."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC19",
+      "category": "State Transitions",
+      "technique": "State Transition (S1: 1 -> S0: 0 on Success)",
+      "requirementRef": "FR-02 (consecutive failures reset on success)",
+      "title": "Successful login after 1 prior failure resets login_attempts to 0",
+      "dbSeed": {
+        "name": "FR02 TC19 Reset From 1",
+        "email": "fr02_tc19@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 1,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc19@fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "user",
+        "description": "200 OK; returns JWT token and resets DB login_attempts=0, locked_until=NULL."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC20",
+      "category": "State Transitions",
+      "technique": "State Transition (S2: 2 -> S0: 0 on Success)",
+      "requirementRef": "FR-02 (consecutive failures reset on success)",
+      "title": "Successful login after 2 prior failures resets login_attempts to 0 before lockout",
+      "dbSeed": {
+        "name": "FR02 TC20 Reset From 2",
+        "email": "fr02_tc20@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 2,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc20@fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "user",
+        "description": "200 OK; returns JWT token and resets DB login_attempts=0, locked_until=NULL."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC21",
+      "category": "State Transitions",
+      "technique": "State Transition (S4: Lock Expired -> S1: 1 on Failure)",
+      "requirementRef": "FR-02 (fresh lockout cycle after expiry)",
+      "title": "Single WRONG password after lockout expired starts fresh counter (1) without immediate re-lock",
+      "dbSeed": {
+        "name": "FR02 TC21 Expired Wrong",
+        "email": "fr02_tc21@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 3,
+        "lockedUntilOffsetSec": -5,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc21@fr02test.local",
+        "password": "WrongPassword1!"
+      },
+      "expected": {
+        "status": [401],
+        "hasToken": false,
+        "description": "401 Unauthorized; expired lockout cycle should reset counter to 1 (unlocked) rather than re-locking immediately."
+      },
+      "dbPostCheck": {
+        "login_attempts": 1,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC22",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01 - Sensitive Data Exposure in Response)",
+      "requirementRef": "SEC-01, FR-02",
+      "title": "Login response must NOT expose user.password or user.reset_token",
+      "dbSeed": {
+        "name": "FR02 TC22 No Leak",
+        "email": "fr02_tc22@fr02test.local",
+        "password": "SecretPass1!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": "987654"
+      },
+      "request": {
+        "email": "fr02_tc22@fr02test.local",
+        "password": "SecretPass1!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "forbiddenUserFields": ["password", "reset_token"],
+        "description": "200 OK; response.user MUST NOT include 'password' or 'reset_token'."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC23",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01 - Plaintext Password Storage Audit)",
+      "requirementRef": "SEC-01",
+      "title": "Passwords in SQLite users table must NOT be stored in plaintext",
+      "dbSeed": {
+        "name": "FR02 TC23 Plaintext Audit",
+        "email": "fr02_tc23@fr02test.local",
+        "password": "AuditPass1!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc23@fr02test.local",
+        "password": "AuditPass1!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "description": "SEC-01 check: verifying password storage mechanism (also audited against SUT seeded users admin@eshop.com / test@eshop.com) must use salted hash, not plaintext."
+      },
+      "dbPostCheck": {
+        "checkPasswordNotPlaintext": true,
+        "plaintextSample": "AuditPass1!",
+        "auditSutUserEmail": "test@eshop.com",
+        "sutPlaintextSample": "Test1234!"
+      }
+    },
+    {
+      "id": "FR02-TC24",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05 - SQL Injection Tautology on Email)",
+      "requirementRef": "SEC-05",
+      "title": "SQL Injection tautology payload in email field is safely rejected",
+      "dbSeed": null,
+      "request": {
+        "email": "' OR '1'='1' --",
+        "password": "anypassword"
+      },
+      "expected": {
+        "status": [401],
+        "hasToken": false,
+        "description": "401 Unauthorized; parameterized query prevents auth bypass and does not leak SQL errors (no 500)."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC25",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05 - SQL Injection Comment Bypass on Existing User)",
+      "requirementRef": "SEC-05",
+      "title": "SQL Injection comment payload targeting existing user email fails safely",
+      "dbSeed": {
+        "name": "FR02 TC25 SQLi Target",
+        "email": "fr02_tc25@fr02test.local",
+        "password": "Password123!",
+        "role": "admin",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc25@fr02test.local' --",
+        "password": "wrongpassword"
+      },
+      "expected": {
+        "status": [401],
+        "hasToken": false,
+        "description": "401 Unauthorized; cannot bypass password verification using SQL comment."
+      },
+      "dbPostCheck": {
+        "login_attempts": 0,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC26",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05 - SQL Injection on Password)",
+      "requirementRef": "SEC-05",
+      "title": "SQL Injection payload in password field for existing user",
+      "dbSeed": {
+        "name": "FR02 TC26 SQLi Pass",
+        "email": "fr02_tc26@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc26@fr02test.local",
+        "password": "' OR '1'='1"
+      },
+      "expected": {
+        "status": [401],
+        "hasToken": false,
+        "description": "401 Unauthorized; SQLi payload in password does not authenticate or cause 500 error, and DB records a normal failed attempt (login_attempts === 1)."
+      },
+      "dbPostCheck": {
+        "login_attempts": 1,
+        "locked_until": null
+      }
+    },
+    {
+      "id": "FR02-TC27",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04 - XSS Payload Handling)",
+      "requirementRef": "SEC-04",
+      "title": "XSS script payloads in email and password are not reflected as HTML",
+      "dbSeed": null,
+      "request": {
+        "email": "<script>alert(1)</script>@fr02test.local",
+        "password": "<img src=x onerror=alert(1)>"
+      },
+      "expected": {
+        "status": [400, 401],
+        "hasToken": false,
+        "contentType": "application/json",
+        "description": "400/401; response Content-Type is application/json and does not reflect unescaped script tags."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC28",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02 & SEC-03 - JWT Integrity & Expiration)",
+      "requirementRef": "SEC-02, SEC-03, FR-02",
+      "title": "Returned JWT has valid 3-part structure, accurate role claim, expiration (exp), and works in Authorization: Bearer header",
+      "dbSeed": {
+        "name": "FR02 TC28 JWT Check",
+        "email": "fr02_tc28@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc28@fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "jwtClaims": {
+          "role": "user",
+          "requireExp": true
+        },
+        "followUpAuthCheck": {
+          "method": "GET",
+          "path": "/api/orders",
+          "header": "Authorization: Bearer <token>",
+          "expectedStatus": [200]
+        },
+        "description": "200 OK; JWT matches 3-part format, payload id matches user.id, role==='user', includes 'exp' claim, and is accepted via Authorization: Bearer <token> on GET /api/orders."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC29",
+      "category": "Security Testing",
+      "technique": "Security (FR-02 - Anti User Enumeration)",
+      "requirementRef": "FR-02 (no detailed failure reason leaked)",
+      "title": "Wrong password error message is generic and indistinguishable from unregistered email",
+      "dbSeed": {
+        "name": "FR02 TC29 Generic Err",
+        "email": "fr02_tc29@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc29@fr02test.local",
+        "password": "WrongPassword9!"
+      },
+      "expected": {
+        "status": [401],
+        "hasToken": false,
+        "mustMatchErrorOfTc": "FR02-TC03",
+        "forbiddenErrorKeywords": ["attempts", "remaining", "not found", "wrong password"],
+        "description": "401 Unauthorized; returns generic error message matching FR02-TC03 without leaking failure reason, email existence, or remaining attempts."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC30",
+      "category": "Security Testing",
+      "technique": "Security (SEC-03 & SEC-06 - Mass Assignment / Role Escalation)",
+      "requirementRef": "SEC-03, SEC-06",
+      "title": "Extra privileged fields (role='admin', login_attempts=0) in login body are ignored",
+      "dbSeed": {
+        "name": "FR02 TC30 Mass Assign",
+        "email": "fr02_tc30@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc30@fr02test.local",
+        "password": "Password123!",
+        "role": "admin",
+        "login_attempts": 0,
+        "locked_until": null
+      },
+      "expected": {
+        "status": [200],
+        "hasToken": true,
+        "userRole": "user",
+        "description": "200 OK; extra fields are ignored, returned user.role and JWT role remain 'user'."
+      },
+      "dbPostCheck": {
+        "role": "user"
+      }
+    },
+    {
+      "id": "FR02-TC31",
+      "category": "Schema Validation",
+      "technique": "JSON Schema Validation (200 OK Contract)",
+      "requirementRef": "api_specification.md §1.2, SEC-01",
+      "title": "200 OK login response strictly matches API specification JSON Schema",
+      "dbSeed": {
+        "name": "FR02 TC31 Schema 200",
+        "email": "fr02_tc31@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc31@fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [200],
+        "schema": "loginSuccess200",
+        "description": "200 OK; Content-Type application/json; matches schema { token: JWT string, user: { id: int, name: string, email: string, role: 'user'|'admin' } } with no password field."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC32",
+      "category": "Schema Validation",
+      "technique": "JSON Schema Validation (401 Error Contract)",
+      "requirementRef": "api_specification.md §1.2, FR-02",
+      "title": "401 Unauthorized response matches error JSON Schema",
+      "dbSeed": {
+        "name": "FR02 TC32 Schema 401",
+        "email": "fr02_tc32@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc32@fr02test.local",
+        "password": "WrongPassword!"
+      },
+      "expected": {
+        "status": [401],
+        "schema": "loginError",
+        "description": "401; Content-Type application/json; matches { error: non-empty string }, no token/user/stack trace."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC33",
+      "category": "Schema Validation",
+      "technique": "JSON Schema Validation (403 Lockout Contract)",
+      "requirementRef": "api_specification.md §1.2, FR-02",
+      "title": "403 Forbidden lockout response matches error JSON Schema",
+      "dbSeed": {
+        "name": "FR02 TC33 Schema 403",
+        "email": "fr02_tc33@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 3,
+        "lockedUntilOffsetSec": 25,
+        "reset_token": null
+      },
+      "request": {
+        "email": "fr02_tc33@fr02test.local",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [403],
+        "schema": "loginError",
+        "description": "403; Content-Type application/json; matches { error: non-empty string }, no token/user/internal timestamp."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC34",
+      "category": "Schema Validation",
+      "technique": "Request Schema (Invalid Field Types)",
+      "requirementRef": "api_specification.md §1.2",
+      "title": "Request with non-string types (number email, array password) handled cleanly",
+      "dbSeed": null,
+      "request": {
+        "email": 12345,
+        "password": ["Password123!"]
+      },
+      "expected": {
+        "status": [400, 401],
+        "schema": "loginError",
+        "description": "400 Bad Request (or 401); returns valid JSON error schema, must NOT return 500 Internal Server Error."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC35",
+      "category": "Schema Validation",
+      "technique": "Request Schema (Empty JSON Object)",
+      "requirementRef": "api_specification.md §1.2",
+      "title": "Request with empty JSON body {} handled cleanly",
+      "dbSeed": null,
+      "request": {},
+      "expected": {
+        "status": [400, 401],
+        "schema": "loginError",
+        "description": "400 Bad Request (or 401); returns valid JSON error schema, must NOT crash server with 500."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC36",
+      "category": "Extended (State Transition + Security)",
+      "technique": "Lockout Bypass via Email Case/Whitespace Normalization",
+      "requirementRef": "FR-02, SEC-05",
+      "title": "Locked account cannot bypass lockout using uppercase or leading/trailing whitespace in email",
+      "dbSeed": {
+        "name": "FR02 TC36 Case Bypass",
+        "email": "fr02_tc36@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 3,
+        "lockedUntilOffsetSec": 25,
+        "reset_token": null
+      },
+      "request": {
+        "email": "  FR02_TC36@FR02TEST.LOCAL  ",
+        "password": "Password123!"
+      },
+      "expected": {
+        "status": [403],
+        "hasToken": false,
+        "description": "403 Forbidden; backend must normalize email (LOWER(TRIM(email))) so uppercase/whitespace variants cannot bypass S3 lockout or leak account non-existence via 401."
+      },
+      "dbPostCheck": {
+        "login_attempts": 3,
+        "mustRemainLocked": true
+      }
+    },
+    {
+      "id": "FR02-TC37",
+      "category": "Extended (State Transition — Cross-Account Isolation)",
+      "technique": "Multi-User Lockout Isolation",
+      "requirementRef": "FR-02",
+      "title": "Locking Account A must NOT affect authentication or lockout state of Account B",
+      "dbSeed": [
+        {
+          "name": "FR02 TC37 Locked User A",
+          "email": "fr02_tc37_a@fr02test.local",
+          "password": "Password123!",
+          "role": "user",
+          "login_attempts": 3,
+          "lockedUntilOffsetSec": 25,
+          "reset_token": null
+        },
+        {
+          "name": "FR02 TC37 Active User B",
+          "email": "fr02_tc37_b@fr02test.local",
+          "password": "Password123!",
+          "role": "user",
+          "login_attempts": 0,
+          "lockedUntilOffsetSec": null,
+          "reset_token": null
+        }
+      ],
+      "request": {
+        "steps": [
+          {
+            "label": "Account A (locked)",
+            "email": "fr02_tc37_a@fr02test.local",
+            "password": "Password123!",
+            "expectedStatus": [403]
+          },
+          {
+            "label": "Account B (unlocked)",
+            "email": "fr02_tc37_b@fr02test.local",
+            "password": "Password123!",
+            "expectedStatus": [200]
+          }
+        ]
+      },
+      "expected": {
+        "status": [403, 200],
+        "hasToken": true,
+        "description": "User A receives 403 Forbidden (remains locked), while User B logs in successfully with 200 OK and valid JWT without any cross-account lockout spillover."
+      },
+      "dbPostCheck": {
+        "byEmail": {
+          "fr02_tc37_a@fr02test.local": {
+            "login_attempts": 3,
+            "mustRemainLocked": true
+          },
+          "fr02_tc37_b@fr02test.local": {
+            "login_attempts": 0,
+            "locked_until": null
+          }
+        }
+      }
+    },
+    {
+      "id": "FR02-TC38",
+      "category": "Extended (Security + State Transition)",
+      "technique": "Concurrency / Race Condition (TOCTOU) on login_attempts",
+      "requirementRef": "FR-02",
+      "title": "Concurrent wrong-password requests must atomically increment login_attempts and trigger lockout without Lost Update",
+      "dbSeed": {
+        "name": "FR02 TC38 Race TOCTOU",
+        "email": "fr02_tc38@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "concurrency": 5,
+        "email": "fr02_tc38@fr02test.local",
+        "password": "WrongPassword1!"
+      },
+      "expected": {
+        "status": [401, 403],
+        "hasToken": false,
+        "description": "5 parallel failed logins must NOT cause 500/SQLITE_BUSY or Lost Update; DB login_attempts reaches >= 3 and locked_until is set (~30s), with post-threshold requests returning 403."
+      },
+      "dbPostCheck": {
+        "min_login_attempts": 3,
+        "mustRemainLocked": true
+      }
+    },
+    {
+      "id": "FR02-TC39",
+      "category": "Extended (Security + Protocol Robustness)",
+      "technique": "Malformed JSON & Invalid Content-Type Stack Trace Leak Check",
+      "requirementRef": "FR-02, api_specification.md §1.2",
+      "title": "Malformed JSON or text/plain Content-Type must return clean JSON error without Express HTML stack trace or 500",
+      "dbSeed": null,
+      "request": {
+        "variants": [
+          {
+            "label": "Malformed JSON",
+            "headers": { "Content-Type": "application/json" },
+            "rawBody": "{\"email\":\"fr02_tc39@fr02test.local\",\"password\":"
+          },
+          {
+            "label": "Wrong Content-Type (text/plain)",
+            "headers": { "Content-Type": "text/plain" },
+            "rawBody": "{\"email\":\"fr02_tc39@fr02test.local\",\"password\":\"Password123!\"}"
+          }
+        ]
+      },
+      "expected": {
+        "status": [400, 415],
+        "schema": "loginError",
+        "contentType": "application/json",
+        "forbidStackTrace": true,
+        "description": "400 Bad Request (or 415); returns clean JSON matching loginError schema, never 500 Internal Server Error, HTML error page, or stack trace."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR02-TC40",
+      "category": "Extended (Security — Cross-Endpoint JWT Verification)",
+      "technique": "JWT Forgery (Tampered Payload & alg:none) on Authorization: Bearer Header",
+      "requirementRef": "SEC-02, SEC-03, FR-02",
+      "title": "Tampered JWT payload (role='admin') and alg:none forged token are rejected on authenticated endpoints",
+      "dbSeed": {
+        "name": "FR02 TC40 JWT Forgery",
+        "email": "fr02_tc40@fr02test.local",
+        "password": "Password123!",
+        "role": "user",
+        "login_attempts": 0,
+        "lockedUntilOffsetSec": null,
+        "reset_token": null
+      },
+      "request": {
+        "login": {
+          "email": "fr02_tc40@fr02test.local",
+          "password": "Password123!"
+        },
+        "followUpEndpoint": "GET /api/orders",
+        "forgedVariants": ["tampered_payload_role_admin", "alg_none_role_admin"]
+      },
+      "expected": {
+        "status": [401, 403],
+        "description": "After obtaining a real user JWT from POST /api/login, both forged tokens (tampered payload role='admin' with original signature, and alg:'none' unsigned token) must be rejected with 401/403 on protected endpoints."
+      },
+      "dbPostCheck": null
+    }
+  ]
+}
