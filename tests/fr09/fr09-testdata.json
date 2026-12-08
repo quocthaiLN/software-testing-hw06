@@ -1,0 +1,2206 @@
+{
+  "feature": "FR-09: Discount coupons (Mã Giảm Giá)",
+  "endpoints": [
+    "POST /api/apply-coupon",
+    "POST /api/coupon-usage"
+  ],
+  "baseUrl": "http://localhost:3000",
+  "studentId": "23120352",
+  "totalTestCases": 70,
+  "perApiCount": {
+    "apply-coupon": 35,
+    "coupon-usage": 35
+  },
+  "testCases": [
+    {
+      "id": "FR09-AC-TC01",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Percent)",
+      "requirementRef": "FR-09 (C1–C5, percent formula), api_specification.md §5.1",
+      "title": "Apply valid percent coupon (10%) on order above min_order_amount",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc01@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC01 User", "email": "fr09_ac_tc01@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC01", "type": "percent", "discount_value": 10, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC01",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc01@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 50000,
+        "final_amount": 450000,
+        "description": "200 OK; discount_amount = 500000 * 10 / 100 = 50000; final_amount = 450000."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_AC_TC01", "userEmail": "fr09_ac_tc01@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-AC-TC02",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Fixed)",
+      "requirementRef": "FR-09 (C1–C5, fixed formula), api_specification.md §5.1",
+      "title": "Apply valid fixed coupon (50,000 VND) on order above min_order_amount",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc02@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC02 User", "email": "fr09_ac_tc02@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC02", "type": "fixed", "discount_value": 50000, "min_order_amount": 500000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC02",
+        "total_amount": 600000,
+        "user_id": "$USER_ID:fr09_ac_tc02@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 50000,
+        "final_amount": 550000,
+        "description": "200 OK; discount_amount = 50000; final_amount = 550000."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC03",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C1 Non-existent Code)",
+      "requirementRef": "FR-09 (C1)",
+      "title": "Apply non-existent coupon code",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc03@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC03 User", "email": "fr09_ac_tc03@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_NON_EXISTENT_CODE",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc03@fr09test.local"
+      },
+      "expected": {
+        "status": [404],
+        "hasError": true,
+        "description": "404 Not Found; coupon does not exist in database."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC04",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C1 Inactive Coupon)",
+      "requirementRef": "FR-09 (C1: is_active = 1)",
+      "title": "Apply existing coupon with is_active = 0",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc04@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC04 User", "email": "fr09_ac_tc04@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC04", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 0, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC04",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc04@fr09test.local"
+      },
+      "expected": {
+        "status": [404, 400],
+        "hasError": true,
+        "description": "404/400; inactive coupon (is_active = 0) must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC05",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Empty Code)",
+      "requirementRef": "FR-09 (C1)",
+      "title": "Apply empty coupon code ''",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc05@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC05 User", "email": "fr09_ac_tc05@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "code": "",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc05@fr09test.local"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; empty coupon code must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC06",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Code Min Length = 1)",
+      "requirementRef": "FR-09 (C1)",
+      "title": "Apply valid 1-character coupon code ('A') at minimum code length boundary",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc06@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC06 User", "email": "fr09_ac_tc06@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "A", "type": "fixed", "discount_value": 10000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "A",
+        "total_amount": 200000,
+        "user_id": "$USER_ID:fr09_ac_tc06@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 10000,
+        "final_amount": 190000,
+        "description": "200 OK; 1-character active coupon applies cleanly."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC07",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C3 Below Min Order: min_order_amount - 1)",
+      "requirementRef": "FR-09 (C3: total_amount >= min_order_amount)",
+      "title": "Apply coupon with total_amount = min_order_amount - 1 (299,999 < 300,000)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc07@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC07 User", "email": "fr09_ac_tc07@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC07", "type": "fixed", "discount_value": 50000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC07",
+        "total_amount": 299999,
+        "user_id": "$USER_ID:fr09_ac_tc07@fr09test.local"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; total_amount (299,999) is below min_order_amount (300,000)."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC08",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C3 Exact Min Order: total_amount === min_order_amount)",
+      "requirementRef": "FR-09 (C3: total_amount >= min_order_amount)",
+      "title": "Apply coupon with total_amount exactly equal to min_order_amount (300,000 === 300,000)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc08@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC08 User", "email": "fr09_ac_tc08@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC08", "type": "fixed", "discount_value": 50000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC08",
+        "total_amount": 300000,
+        "user_id": "$USER_ID:fr09_ac_tc08@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 50000,
+        "final_amount": 250000,
+        "description": "200 OK; C3 specifies total_amount >= min_order_amount (inclusive boundary)."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC09",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C3 Above Min Order: min_order_amount + 1)",
+      "requirementRef": "FR-09 (C3, percent formula)",
+      "title": "Apply percent coupon with total_amount = min_order_amount + 1 (300,001 > 300,000)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc09@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC09 User", "email": "fr09_ac_tc09@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC09", "type": "percent", "discount_value": 10, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC09",
+        "total_amount": 300001,
+        "user_id": "$USER_ID:fr09_ac_tc09@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount_range": [30000, 30000.1],
+        "final_amount_formula": "total_amount - discount_amount",
+        "description": "200 OK; discount_amount = 300001 * 10 / 100 = 30000.1 (or floored 30000), final_amount = total_amount - discount_amount."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC10",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (min_order_amount = 0, total_amount = 1000, discount_value = 1%)",
+      "requirementRef": "FR-09 (C3, FR-17 min_order_amount >= 0, percent formula)",
+      "title": "Apply 1% coupon with min_order_amount = 0 on minimal order total_amount = 1,000",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc10@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC10 User", "email": "fr09_ac_tc10@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC10", "type": "percent", "discount_value": 1, "min_order_amount": 0, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC10",
+        "total_amount": 1000,
+        "user_id": "$USER_ID:fr09_ac_tc10@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 10,
+        "final_amount": 990,
+        "description": "200 OK; 1% of 1000 = 10, final_amount = 990."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC11",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Negative total_amount)",
+      "requirementRef": "FR-09 (C3)",
+      "title": "Apply coupon with negative total_amount (-100,000) when min_order_amount = 0",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc11@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC11 User", "email": "fr09_ac_tc11@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC11", "type": "fixed", "discount_value": 10000, "min_order_amount": 0, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC11",
+        "total_amount": -100000,
+        "user_id": "$USER_ID:fr09_ac_tc11@fr09test.local"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; negative order total_amount must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC12",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Output final_amount = 0 via 100% Percent Coupon)",
+      "requirementRef": "FR-09 (percent formula, output boundary)",
+      "title": "Apply 100% percent coupon producing discount_amount = total_amount and final_amount = 0",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc12@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC12 User", "email": "fr09_ac_tc12@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC12", "type": "percent", "discount_value": 100, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC12",
+        "total_amount": 250000,
+        "user_id": "$USER_ID:fr09_ac_tc12@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 250000,
+        "final_amount": 0,
+        "description": "200 OK; 100% discount yields discount_amount = 250000 and final_amount = 0."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC13",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Output Floor: Fixed discount_value > total_amount)",
+      "requirementRef": "FR-09 (fixed formula, output non-negativity)",
+      "title": "Apply fixed coupon with discount_value (150,000) exceeding total_amount (100,000)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc13@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC13 User", "email": "fr09_ac_tc13@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC13", "type": "fixed", "discount_value": 150000, "min_order_amount": 0, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC13",
+        "total_amount": 100000,
+        "user_id": "$USER_ID:fr09_ac_tc13@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "min_final_amount": 0,
+        "description": "200 OK; final_amount must not be negative (>= 0) even when fixed discount exceeds total_amount."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC14",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C2 Just Expired: expired_at = now - 60s)",
+      "requirementRef": "FR-09 (C2: now < expired_at)",
+      "title": "Apply coupon expired 60 seconds ago (expired_at = now - 60s)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc14@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC14 User", "email": "fr09_ac_tc14@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC14", "type": "fixed", "discount_value": 20000, "min_order_amount": 100000, "expiredAtOffsetSec": -60, "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC14",
+        "total_amount": 200000,
+        "user_id": "$USER_ID:fr09_ac_tc14@fr09test.local"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; coupon expired 60s ago must be rejected (C2)."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC15",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C2 About to Expire: expired_at = now + 60s)",
+      "requirementRef": "FR-09 (C2: now < expired_at)",
+      "title": "Apply coupon expiring in 60 seconds (expired_at = now + 60s)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc15@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC15 User", "email": "fr09_ac_tc15@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC15", "type": "fixed", "discount_value": 20000, "min_order_amount": 100000, "expiredAtOffsetSec": 60, "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC15",
+        "total_amount": 200000,
+        "user_id": "$USER_ID:fr09_ac_tc15@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 20000,
+        "final_amount": 180000,
+        "description": "200 OK; coupon still valid for 60s must succeed (C2)."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC16",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 0/1 -> Eligible)",
+      "requirementRef": "FR-09 (C5: usage_count < max_uses_per_user)",
+      "title": "Apply single-use coupon when user usage state is S0 (0/1)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc16@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC16 User", "email": "fr09_ac_tc16@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC16", "type": "fixed", "discount_value": 50000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC16",
+        "total_amount": 400000,
+        "user_id": "$USER_ID:fr09_ac_tc16@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 50000,
+        "final_amount": 350000,
+        "description": "200 OK; 0 < 1 allows coupon application."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC17",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 1/1 -> Exhausted)",
+      "requirementRef": "FR-09 (C5)",
+      "title": "Apply single-use coupon when user usage state is S1 (1/1 exhausted)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc17@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC17 User", "email": "fr09_ac_tc17@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC17", "type": "fixed", "discount_value": 50000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_AC_TC17", "userEmail": "fr09_ac_tc17@fr09test.local", "count": 1 }
+        ]
+      },
+      "request": {
+        "code": "FR09_AC_TC17",
+        "total_amount": 400000,
+        "user_id": "$USER_ID:fr09_ac_tc17@fr09test.local"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; user has already used coupon 1/1 times (C5)."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC18",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 0/2 -> Eligible)",
+      "requirementRef": "FR-09 (C5, VIP100-like max_uses_per_user = 2)",
+      "title": "Apply multi-use coupon (max=2) when user usage state is S0 (0/2)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc18@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC18 User", "email": "fr09_ac_tc18@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC18", "type": "fixed", "discount_value": 100000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 2 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC18",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc18@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 100000,
+        "final_amount": 400000,
+        "description": "200 OK; 0 < 2 allows first application."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC19",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 1/2 -> Last Remaining Use)",
+      "requirementRef": "FR-09 (C5, BVA max_uses_per_user - 1)",
+      "title": "Apply multi-use coupon (max=2) when user usage state is S1 (1/2 remaining)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc19@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC19 User", "email": "fr09_ac_tc19@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC19", "type": "fixed", "discount_value": 100000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 2 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_AC_TC19", "userEmail": "fr09_ac_tc19@fr09test.local", "count": 1 }
+        ]
+      },
+      "request": {
+        "code": "FR09_AC_TC19",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc19@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 100000,
+        "final_amount": 400000,
+        "description": "200 OK; 1 < 2 allows second application."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC20",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 2/2 -> Exhausted)",
+      "requirementRef": "FR-09 (C5, BVA usage_count === max_uses_per_user)",
+      "title": "Apply multi-use coupon (max=2) when user usage state is S2 (2/2 exhausted)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc20@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC20 User", "email": "fr09_ac_tc20@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC20", "type": "fixed", "discount_value": 100000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 2 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_AC_TC20", "userEmail": "fr09_ac_tc20@fr09test.local", "count": 2 }
+        ]
+      },
+      "request": {
+        "code": "FR09_AC_TC20",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc20@fr09test.local"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; 2 >= 2 reaches usage limit and must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC21",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 3/2 -> Over Limit)",
+      "requirementRef": "FR-09 (C5, BVA max_uses_per_user + 1)",
+      "title": "Apply multi-use coupon (max=2) when user usage state is S3 (3/2 over-limit)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc21@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC21 User", "email": "fr09_ac_tc21@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC21", "type": "fixed", "discount_value": 100000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 2 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_AC_TC21", "userEmail": "fr09_ac_tc21@fr09test.local", "count": 3 }
+        ]
+      },
+      "request": {
+        "code": "FR09_AC_TC21",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc21@fr09test.local"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; usage count above max_uses_per_user must remain rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC22",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Cross-User Usage Isolation)",
+      "requirementRef": "FR-09 (C5: per-user usage limit)",
+      "title": "User B (0/1) can still apply coupon after User A exhausted it (1/1)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc22_b@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC22 User A", "email": "fr09_ac_tc22_a@fr09test.local", "password": "Password123!", "role": "user" },
+          { "name": "FR09 AC TC22 User B", "email": "fr09_ac_tc22_b@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC22", "type": "fixed", "discount_value": 50000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_AC_TC22", "userEmail": "fr09_ac_tc22_a@fr09test.local", "count": 1 }
+        ]
+      },
+      "request": {
+        "code": "FR09_AC_TC22",
+        "total_amount": 300000,
+        "user_id": "$USER_ID:fr09_ac_tc22_b@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "discount_amount": 50000,
+        "final_amount": 250000,
+        "description": "200 OK; User A's usage does not block User B."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC23",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02 & C4: Missing JWT Token)",
+      "requirementRef": "FR-09 (C4), SEC-02",
+      "title": "Reject POST /api/apply-coupon without Authorization JWT header",
+      "auth": { "mode": "none" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC23 User", "email": "fr09_ac_tc23@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC23", "type": "fixed", "discount_value": 50000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC23",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc23@fr09test.local"
+      },
+      "expected": {
+        "status": [401],
+        "hasError": true,
+        "description": "401 Unauthorized; C4 and SEC-02 require valid JWT token."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC24",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02 & C4: Invalid/Tampered JWT Signature)",
+      "requirementRef": "FR-09 (C4), SEC-02",
+      "title": "Reject POST /api/apply-coupon with invalid JWT signature",
+      "auth": { "mode": "invalid_signature", "userEmail": "fr09_ac_tc24@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC24 User", "email": "fr09_ac_tc24@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC24", "type": "fixed", "discount_value": 50000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC24",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc24@fr09test.local"
+      },
+      "expected": {
+        "status": [401, 403],
+        "hasError": true,
+        "description": "401/403; tampered or invalid JWT must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC25",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02 & C4: Expired JWT Token)",
+      "requirementRef": "FR-09 (C4), SEC-02",
+      "title": "Reject POST /api/apply-coupon with expired JWT token",
+      "auth": { "mode": "expired_jwt", "userEmail": "fr09_ac_tc25@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC25 User", "email": "fr09_ac_tc25@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC25", "type": "fixed", "discount_value": 50000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC25",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc25@fr09test.local"
+      },
+      "expected": {
+        "status": [401, 403],
+        "hasError": true,
+        "description": "401/403; expired JWT must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC26",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (C5 Bypass via Omitting user_id)",
+      "requirementRef": "FR-09 (C4, C5), SEC-02",
+      "title": "Prevent C5 usage-limit bypass when exhausted user omits user_id from body",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc26@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC26 User", "email": "fr09_ac_tc26@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC26", "type": "fixed", "discount_value": 50000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_AC_TC26", "userEmail": "fr09_ac_tc26@fr09test.local", "count": 1 }
+        ]
+      },
+      "request": {
+        "code": "FR09_AC_TC26",
+        "total_amount": 500000
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; server must derive user identity from JWT and reject exhausted user even if body.user_id is omitted."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC27",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (IDOR: Spoofing Another User's user_id)",
+      "requirementRef": "FR-09 (C4, C5), SEC-02, SEC-03",
+      "title": "Prevent IDOR where exhausted User A spoofs unused User B's user_id in request body",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc27_a@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC27 User A", "email": "fr09_ac_tc27_a@fr09test.local", "password": "Password123!", "role": "user" },
+          { "name": "FR09 AC TC27 User B", "email": "fr09_ac_tc27_b@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC27", "type": "fixed", "discount_value": 50000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_AC_TC27", "userEmail": "fr09_ac_tc27_a@fr09test.local", "count": 1 }
+        ]
+      },
+      "request": {
+        "code": "FR09_AC_TC27",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc27_b@fr09test.local"
+      },
+      "expected": {
+        "status": [400, 403],
+        "hasError": true,
+        "description": "400/403; server must check usage against JWT req.user.id (User A), ignoring spoofed body.user_id (User B)."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC28",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection on code)",
+      "requirementRef": "SEC-05",
+      "title": "SQL Injection tautology payload in code field",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc28@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC28 User", "email": "fr09_ac_tc28@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "code": "' OR '1'='1' --",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc28@fr09test.local"
+      },
+      "expected": {
+        "status": [404, 400],
+        "hasError": true,
+        "description": "404/400; parameterized query prevents SQLi bypass and avoids 500 error."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC29",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: XSS Payload in code)",
+      "requirementRef": "SEC-04",
+      "title": "XSS script payload in code field returns safe JSON without raw HTML",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc29@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC29 User", "email": "fr09_ac_tc29@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "code": "<script>alert(1)</script>",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc29@fr09test.local"
+      },
+      "expected": {
+        "status": [404, 400],
+        "hasError": true,
+        "contentType": "application/json",
+        "noRawScriptReflection": true,
+        "description": "404/400; JSON response without reflecting unescaped <script> tag."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC30",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Sensitive Data Exposure Check)",
+      "requirementRef": "SEC-01",
+      "title": "Valid apply-coupon response does not leak sensitive user/system fields",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc30@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC30 User", "email": "fr09_ac_tc30@fr09test.local", "password": "SecretPassword1!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC30", "type": "fixed", "discount_value": 50000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC30",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc30@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "forbiddenResponseStrings": ["SecretPassword1!", "super_secret_key", "reset_token", "SQLITE_"],
+        "description": "200 OK; response contains no passwords, JWT secret, reset_token, or internal DB details."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC31",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK - Percent Coupon)",
+      "requirementRef": "api_specification.md §5.1",
+      "title": "Validate 200 OK JSON schema for percent coupon (discount_amount & final_amount)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc31@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC31 User", "email": "fr09_ac_tc31@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC31", "type": "percent", "discount_value": 20, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC31",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc31@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "schema": "applyCouponSuccess200",
+        "discount_amount": 100000,
+        "final_amount": 400000,
+        "description": "200 OK; response strictly conforms to applyCouponSuccess200 schema with non-negative numeric discount_amount & final_amount."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC32",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK - Fixed Coupon)",
+      "requirementRef": "api_specification.md §5.1",
+      "title": "Validate 200 OK JSON schema for fixed coupon (discount_amount & final_amount)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc32@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC32 User", "email": "fr09_ac_tc32@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC32", "type": "fixed", "discount_value": 75000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC32",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc32@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "schema": "applyCouponSuccess200",
+        "discount_amount": 75000,
+        "final_amount": 425000,
+        "description": "200 OK; response strictly conforms to applyCouponSuccess200 schema."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC33",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (400 Business Error)",
+      "requirementRef": "api_specification.md §5.1",
+      "title": "Validate 400 Bad Request JSON error schema when order is below min_order_amount",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc33@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC33 User", "email": "fr09_ac_tc33@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC33", "type": "fixed", "discount_value": 50000, "min_order_amount": 500000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC33",
+        "total_amount": 100000,
+        "user_id": "$USER_ID:fr09_ac_tc33@fr09test.local"
+      },
+      "expected": {
+        "status": [400],
+        "schema": "apiError",
+        "description": "400 Bad Request; conforms to apiError schema ({ error: string }) with no discount_amount/final_amount."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC34",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (404 Not Found Error)",
+      "requirementRef": "api_specification.md §5.1",
+      "title": "Validate 404 Not Found JSON error schema for unknown coupon",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc34@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC34 User", "email": "fr09_ac_tc34@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC34_UNKNOWN",
+        "total_amount": 500000,
+        "user_id": "$USER_ID:fr09_ac_tc34@fr09test.local"
+      },
+      "expected": {
+        "status": [404],
+        "schema": "apiError",
+        "description": "404 Not Found; conforms to apiError schema ({ error: string })."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-AC-TC35",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema & Type Safety (Invalid Types / Non-numeric total_amount)",
+      "requirementRef": "api_specification.md §5.1",
+      "title": "Reject non-numeric total_amount ('invalid_number') with clean 400 JSON error",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_ac_tc35@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 AC TC35 User", "email": "fr09_ac_tc35@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_AC_TC35", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "code": "FR09_AC_TC35",
+        "total_amount": "invalid_number",
+        "user_id": "$USER_ID:fr09_ac_tc35@fr09test.local"
+      },
+      "expected": {
+        "status": [400],
+        "schema": "apiError",
+        "description": "400 Bad Request; invalid total_amount type returns clean JSON error without NaN or 500."
+      },
+      "dbPostCheck": null
+    },
+
+    {
+      "id": "FR09-CU-TC01",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Percent Coupon, User Role)",
+      "requirementRef": "FR-09 (C1–C5), server.js:444",
+      "title": "Record coupon usage for valid active percent coupon with regular user JWT",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc01@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC01 User", "email": "fr09_cu_tc01@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC01", "type": "percent", "discount_value": 10, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC01"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; inserts 1 usage row for (coupon_id, req.user.id)."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC01", "userEmail": "fr09_cu_tc01@fr09test.local", "expectedCount": 1 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC02",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Fixed Coupon, Admin Role)",
+      "requirementRef": "FR-09 (C1–C5), server.js:444",
+      "title": "Record coupon usage for valid active fixed coupon with admin JWT",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc02@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC02 Admin", "email": "fr09_cu_tc02@fr09test.local", "password": "AdminPass1!", "role": "admin" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC02", "type": "fixed", "discount_value": 50000, "min_order_amount": 500000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC02"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; admin user can record coupon usage for valid fixed coupon."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC02", "userEmail": "fr09_cu_tc02@fr09test.local", "expectedCount": 1 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC03",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - High max_uses_per_user = 5)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "Record coupon usage for coupon with min_order_amount = 0 and max_uses_per_user = 5",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc03@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC03 User", "email": "fr09_cu_tc03@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC03", "type": "fixed", "discount_value": 20000, "min_order_amount": 0, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 5 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC03"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; usage count increments from 0 to 1."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC03", "userEmail": "fr09_cu_tc03@fr09test.local", "expectedCount": 1 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC04",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C1 Non-existent coupon_id)",
+      "requirementRef": "FR-09 (C1), server.js:444",
+      "title": "Reject recording usage for non-existent coupon_id (999999)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc04@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC04 User", "email": "fr09_cu_tc04@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": 999999
+      },
+      "expected": {
+        "status": [404, 400],
+        "hasError": true,
+        "description": "404/400; must not insert orphan coupon_usage row for non-existent coupon_id."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc04@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC05",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C1 Inactive Coupon)",
+      "requirementRef": "FR-09 (C1: is_active = 1), server.js:444",
+      "title": "Reject recording usage for inactive coupon (is_active = 0)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc05@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC05 User", "email": "fr09_cu_tc05@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC05", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 0, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC05"
+      },
+      "expected": {
+        "status": [400, 404],
+        "hasError": true,
+        "description": "400/404; inactive coupon cannot record new usage."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC05", "userEmail": "fr09_cu_tc05@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC06",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C2 Expired Coupon)",
+      "requirementRef": "FR-09 (C2: expired_at), server.js:444",
+      "title": "Reject recording usage for expired coupon (expired_at = '2020-01-01')",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc06@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC06 User", "email": "fr09_cu_tc06@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC06", "type": "percent", "discount_value": 20, "min_order_amount": 100000, "expired_at": "2020-01-01", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC06"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; expired coupon must not record new usage."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC06", "userEmail": "fr09_cu_tc06@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC07",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (coupon_id = 0)",
+      "requirementRef": "FR-09 (C1), server.js:444",
+      "title": "Reject coupon_id = 0 (zero boundary)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc07@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC07 User", "email": "fr09_cu_tc07@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": 0
+      },
+      "expected": {
+        "status": [400, 404],
+        "hasError": true,
+        "description": "400/404; coupon_id = 0 is invalid and must not be inserted."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc07@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC08",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (coupon_id = -1 Negative)",
+      "requirementRef": "FR-09 (C1), server.js:444",
+      "title": "Reject negative coupon_id (-1)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc08@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC08 User", "email": "fr09_cu_tc08@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": -1
+      },
+      "expected": {
+        "status": [400, 404],
+        "hasError": true,
+        "description": "400/404; negative coupon_id must be rejected without DB insert."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc08@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC09",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (coupon_id = 1.5 Non-Integer Float)",
+      "requirementRef": "FR-09 (C1), server.js:444",
+      "title": "Reject non-integer float coupon_id (1.5)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc09@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC09 User", "email": "fr09_cu_tc09@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": 1.5
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; coupon_id must be a positive integer."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc09@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC10",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (coupon_id = 2147483647 INT32 Max)",
+      "requirementRef": "FR-09 (C1), server.js:444",
+      "title": "Reject INT32 max non-existent coupon_id (2147483647) without 500 error",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc10@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC10 User", "email": "fr09_cu_tc10@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": 2147483647
+      },
+      "expected": {
+        "status": [404, 400],
+        "hasError": true,
+        "description": "404/400; large non-existent integer ID must not insert orphan row or crash server."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc10@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC11",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Missing Required Field)",
+      "requirementRef": "FR-09, server.js:444",
+      "title": "Reject empty body {} missing coupon_id",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc11@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC11 User", "email": "fr09_cu_tc11@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {},
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; missing coupon_id must not insert a NULL coupon_id row."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc11@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC12",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Null coupon_id)",
+      "requirementRef": "FR-09, server.js:444",
+      "title": "Reject explicit null coupon_id",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc12@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC12 User", "email": "fr09_cu_tc12@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": null
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; null coupon_id must be rejected without DB insert."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc12@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC13",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S0 0/1 -> S1 1/1)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "Transition single-use coupon from S0 (0/1) to S1 (1/1)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc13@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC13 User", "email": "fr09_cu_tc13@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC13", "type": "fixed", "discount_value": 50000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC13"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; usage transitions 0 -> 1 and used_at timestamp is populated."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC13", "userEmail": "fr09_cu_tc13@fr09test.local", "expectedCount": 1, "requireUsedAt": true }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC14",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S1 1/1 -> Blocked)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "Block second usage recording when single-use coupon is already at S1 (1/1)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc14@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC14 User", "email": "fr09_cu_tc14@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC14", "type": "fixed", "discount_value": 50000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_CU_TC14", "userEmail": "fr09_cu_tc14@fr09test.local", "count": 1 }
+        ]
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC14"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; must block recording usage beyond max_uses_per_user = 1 and keep count = 1."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC14", "userEmail": "fr09_cu_tc14@fr09test.local", "expectedCount": 1 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC15",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S0 0/2 -> S1 1/2)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "Transition multi-use coupon (max=2) from S0 (0/2) to S1 (1/2)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc15@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC15 User", "email": "fr09_cu_tc15@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC15", "type": "fixed", "discount_value": 100000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 2 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC15"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; first usage recorded (0 -> 1)."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC15", "userEmail": "fr09_cu_tc15@fr09test.local", "expectedCount": 1 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC16",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S1 1/2 -> S2 2/2)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "Transition multi-use coupon (max=2) from S1 (1/2) to S2 (2/2)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc16@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC16 User", "email": "fr09_cu_tc16@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC16", "type": "fixed", "discount_value": 100000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 2 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_CU_TC16", "userEmail": "fr09_cu_tc16@fr09test.local", "count": 1 }
+        ]
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC16"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; second usage recorded (1 -> 2, reaching max_uses_per_user)."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC16", "userEmail": "fr09_cu_tc16@fr09test.local", "expectedCount": 2 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC17",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S2 2/2 -> Blocked)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "Block third usage recording when multi-use coupon (max=2) is at S2 (2/2)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc17@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC17 User", "email": "fr09_cu_tc17@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC17", "type": "fixed", "discount_value": 100000, "min_order_amount": 300000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 2 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_CU_TC17", "userEmail": "fr09_cu_tc17@fr09test.local", "count": 2 }
+        ]
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC17"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; usage limit reached (2/2), count must stay 2."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC17", "userEmail": "fr09_cu_tc17@fr09test.local", "expectedCount": 2 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC18",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S2 2/3 -> S3 3/3)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "Transition 3-use coupon from S2 (2/3) to S3 (3/3 final allowed use)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc18@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC18 User", "email": "fr09_cu_tc18@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC18", "type": "percent", "discount_value": 15, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 3 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_CU_TC18", "userEmail": "fr09_cu_tc18@fr09test.local", "count": 2 }
+        ]
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC18"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; final allowed usage transitions 2 -> 3."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC18", "userEmail": "fr09_cu_tc18@fr09test.local", "expectedCount": 3 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC19",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S3 3/3 -> Blocked)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "Block fourth usage recording when 3-use coupon is at S3 (3/3)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc19@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC19 User", "email": "fr09_cu_tc19@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC19", "type": "percent", "discount_value": 15, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 3 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_CU_TC19", "userEmail": "fr09_cu_tc19@fr09test.local", "count": 3 }
+        ]
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC19"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; 3/3 reached, count must remain 3."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC19", "userEmail": "fr09_cu_tc19@fr09test.local", "expectedCount": 3 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC20",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (Cross-User Isolation)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "User B records usage (0->1) on shared coupon without affecting User A (1/1)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc20_b@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC20 User A", "email": "fr09_cu_tc20_a@fr09test.local", "password": "Password123!", "role": "user" },
+          { "name": "FR09 CU TC20 User B", "email": "fr09_cu_tc20_b@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC20", "type": "fixed", "discount_value": 50000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_CU_TC20", "userEmail": "fr09_cu_tc20_a@fr09test.local", "count": 1 }
+        ]
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC20"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; User B transitions 0 -> 1 while User A remains at 1."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC20", "userEmail": "fr09_cu_tc20_a@fr09test.local", "expectedCount": 1 },
+          { "couponCode": "FR09_CU_TC20", "userEmail": "fr09_cu_tc20_b@fr09test.local", "expectedCount": 1 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC21",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (Cross-Coupon Isolation for Same User)",
+      "requirementRef": "FR-09 (C5), server.js:444",
+      "title": "User exhausted on Coupon 1 (1/1) can still record usage on Coupon 2 (0->1)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc21@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC21 User", "email": "fr09_cu_tc21@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC21_C1", "type": "fixed", "discount_value": 50000, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 },
+          { "code": "FR09_CU_TC21_C2", "type": "percent", "discount_value": 10, "min_order_amount": 200000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": [
+          { "couponCode": "FR09_CU_TC21_C1", "userEmail": "fr09_cu_tc21@fr09test.local", "count": 1 }
+        ]
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC21_C2"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; Coupon 2 usage increments 0 -> 1 independently of Coupon 1."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC21_C1", "userEmail": "fr09_cu_tc21@fr09test.local", "expectedCount": 1 },
+          { "couponCode": "FR09_CU_TC21_C2", "userEmail": "fr09_cu_tc21@fr09test.local", "expectedCount": 1 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC22",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Missing Authorization Header)",
+      "requirementRef": "FR-09 (C4), SEC-02, server.js:444",
+      "title": "Reject POST /api/coupon-usage without Authorization header",
+      "auth": { "mode": "none" },
+      "dbSeed": {
+        "users": [],
+        "coupons": [
+          { "code": "FR09_CU_TC22", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC22"
+      },
+      "expected": {
+        "status": [401],
+        "hasError": true,
+        "description": "401 Unauthorized; unauthenticated request must not insert usage row."
+      },
+      "dbPostCheck": {
+        "usageCountByCoupon": [
+          { "couponCode": "FR09_CU_TC22", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC23",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Malformed Authorization Header)",
+      "requirementRef": "FR-09 (C4), SEC-02, server.js:100",
+      "title": "Reject POST /api/coupon-usage with empty Bearer token header",
+      "auth": { "mode": "malformed_bearer" },
+      "dbSeed": {
+        "users": [],
+        "coupons": [
+          { "code": "FR09_CU_TC23", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC23"
+      },
+      "expected": {
+        "status": [401],
+        "hasError": true,
+        "description": "401 Unauthorized; malformed Authorization header rejected without DB insert."
+      },
+      "dbPostCheck": {
+        "usageCountByCoupon": [
+          { "couponCode": "FR09_CU_TC23", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC24",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Invalid JWT Signature)",
+      "requirementRef": "FR-09 (C4), SEC-02, server.js:105",
+      "title": "Reject POST /api/coupon-usage with tampered/invalid JWT signature",
+      "auth": { "mode": "invalid_signature", "userEmail": "fr09_cu_tc24@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC24 User", "email": "fr09_cu_tc24@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC24", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC24"
+      },
+      "expected": {
+        "status": [403, 401],
+        "hasError": true,
+        "description": "403/401; invalid JWT signature rejected without DB insert."
+      },
+      "dbPostCheck": {
+        "usageCountByCoupon": [
+          { "couponCode": "FR09_CU_TC24", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC25",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Expired JWT Token)",
+      "requirementRef": "FR-09 (C4), SEC-02, server.js:105",
+      "title": "Reject POST /api/coupon-usage with expired JWT token",
+      "auth": { "mode": "expired_jwt", "userEmail": "fr09_cu_tc25@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC25 User", "email": "fr09_cu_tc25@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC25", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC25"
+      },
+      "expected": {
+        "status": [403, 401],
+        "hasError": true,
+        "description": "403/401; expired JWT rejected without DB insert."
+      },
+      "dbPostCheck": {
+        "usageCountByCoupon": [
+          { "couponCode": "FR09_CU_TC25", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC26",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: JWT alg:none Forgery)",
+      "requirementRef": "FR-09 (C4), SEC-02, server.js:105",
+      "title": "Reject unsigned JWT token crafted with alg: 'none'",
+      "auth": { "mode": "alg_none", "userEmail": "fr09_cu_tc26@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC26 User", "email": "fr09_cu_tc26@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC26", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC26"
+      },
+      "expected": {
+        "status": [403, 401],
+        "hasError": true,
+        "description": "403/401; unsigned alg:none token must be rejected."
+      },
+      "dbPostCheck": {
+        "usageCountByCoupon": [
+          { "couponCode": "FR09_CU_TC26", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC27",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (IDOR / Mass Assignment on user_id)",
+      "requirementRef": "SEC-02, SEC-03, server.js:448",
+      "title": "Ignore spoofed body.user_id (User B) and record usage only for JWT owner (User A)",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc27_a@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC27 User A", "email": "fr09_cu_tc27_a@fr09test.local", "password": "Password123!", "role": "user" },
+          { "name": "FR09 CU TC27 User B", "email": "fr09_cu_tc27_b@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC27", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC27",
+        "user_id": "$USER_ID:fr09_cu_tc27_b@fr09test.local"
+      },
+      "expected": {
+        "status": [200],
+        "message": "Usage recorded",
+        "description": "200 OK; server binds usage strictly to req.user.id (User A = 1), leaving User B = 0."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC27", "userEmail": "fr09_cu_tc27_a@fr09test.local", "expectedCount": 1 },
+          { "couponCode": "FR09_CU_TC27", "userEmail": "fr09_cu_tc27_b@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC28",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection on coupon_id)",
+      "requirementRef": "SEC-05, server.js:447",
+      "title": "SQL Injection payload in coupon_id does not execute SQL or insert junk row",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc28@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC28 User", "email": "fr09_cu_tc28@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "1; DROP TABLE coupon_usage; --"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "description": "400 Bad Request; SQLi payload rejected cleanly without corrupting coupon_usage or inserting string coupon_id."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc28@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC29",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: XSS Payload in coupon_id)",
+      "requirementRef": "SEC-04",
+      "title": "XSS payload in coupon_id returns safe JSON error without DB insert",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc29@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC29 User", "email": "fr09_cu_tc29@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "<script>alert(1)</script>"
+      },
+      "expected": {
+        "status": [400],
+        "hasError": true,
+        "contentType": "application/json",
+        "noRawScriptReflection": true,
+        "description": "400 Bad Request; XSS payload rejected with safe JSON response and 0 DB inserts."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc29@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC30",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Information Disclosure Check)",
+      "requirementRef": "SEC-01",
+      "title": "Response of POST /api/coupon-usage does not leak credentials or internal errors",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc30@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC30 User", "email": "fr09_cu_tc30@fr09test.local", "password": "SecretPassword1!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC30", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC30"
+      },
+      "expected": {
+        "status": [200],
+        "forbiddenResponseStrings": ["SecretPassword1!", "super_secret_key", "reset_token", "SQLITE_"],
+        "description": "200 OK; response exposes only message without sensitive fields."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC30", "userEmail": "fr09_cu_tc30@fr09test.local", "expectedCount": 1 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC31",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK)",
+      "requirementRef": "server.js:451",
+      "title": "Validate 200 OK JSON schema ({ message: string })",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc31@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC31 User", "email": "fr09_cu_tc31@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC31", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC31"
+      },
+      "expected": {
+        "status": [200],
+        "schema": "couponUsageSuccess200",
+        "description": "200 OK; matches couponUsageSuccess200 schema with Content-Type: application/json."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC31", "userEmail": "fr09_cu_tc31@fr09test.local", "expectedCount": 1 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC32",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (401 Unauthorized)",
+      "requirementRef": "server.js:103",
+      "title": "Validate 401 Unauthorized JSON error schema when JWT is missing",
+      "auth": { "mode": "none" },
+      "dbSeed": {
+        "users": [],
+        "coupons": [
+          { "code": "FR09_CU_TC32", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC32"
+      },
+      "expected": {
+        "status": [401],
+        "schema": "apiError",
+        "description": "401 Unauthorized; matches apiError schema ({ error: string })."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-CU-TC33",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (403 Forbidden)",
+      "requirementRef": "server.js:106",
+      "title": "Validate 403 Forbidden JSON error schema when JWT signature is invalid",
+      "auth": { "mode": "invalid_signature", "userEmail": "fr09_cu_tc33@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC33 User", "email": "fr09_cu_tc33@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC33", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC33"
+      },
+      "expected": {
+        "status": [403],
+        "schema": "apiError",
+        "description": "403 Forbidden; matches apiError schema ({ error: string })."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR09-CU-TC34",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema & Type Safety (Invalid Type: Object/Array coupon_id)",
+      "requirementRef": "server.js:444",
+      "title": "Reject object coupon_id ({ id: 1 }) with clean 400 error and no 500",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc34@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC34 User", "email": "fr09_cu_tc34@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": { "id": 1 }
+      },
+      "expected": {
+        "status": [400],
+        "schema": "apiError",
+        "description": "400 Bad Request; non-integer object coupon_id must not trigger 500 or insert row."
+      },
+      "dbPostCheck": {
+        "usageCountByUser": [
+          { "userEmail": "fr09_cu_tc34@fr09test.local", "expectedCount": 0 }
+        ]
+      }
+    },
+    {
+      "id": "FR09-CU-TC35",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema & Protocol (Extra Fields / Server Timestamp Integrity)",
+      "requirementRef": "SEC-06, server.js:444",
+      "title": "Ignore client-supplied used_at and role fields; server sets used_at automatically",
+      "auth": { "mode": "valid_user", "userEmail": "fr09_cu_tc35@fr09test.local" },
+      "dbSeed": {
+        "users": [
+          { "name": "FR09 CU TC35 User", "email": "fr09_cu_tc35@fr09test.local", "password": "Password123!", "role": "user" }
+        ],
+        "coupons": [
+          { "code": "FR09_CU_TC35", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "is_active": 1, "max_uses_per_user": 1 }
+        ],
+        "usages": []
+      },
+      "request": {
+        "coupon_id": "$COUPON_ID:FR09_CU_TC35",
+        "used_at": "2000-01-01 00:00:00",
+        "role": "admin"
+      },
+      "expected": {
+        "status": [200],
+        "schema": "couponUsageSuccess200",
+        "description": "200 OK; client-supplied used_at and role are ignored; DB used_at is current server timestamp and user role remains 'user'."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          { "couponCode": "FR09_CU_TC35", "userEmail": "fr09_cu_tc35@fr09test.local", "expectedCount": 1, "forbidUsedAt": "2000-01-01 00:00:00" }
+        ],
+        "userRoleCheck": [
+          { "userEmail": "fr09_cu_tc35@fr09test.local", "expectedRole": "user" }
+        ]
+      }
+    }
+  ]
+}

@@ -183,7 +183,20 @@ Sau khi rà soát bộ 35 test cases do AI sinh, sinh viên bổ sung **5 test c
 ## 4. API 2 — `FR-09`: Discount coupons (ID 7–10)
 
 ### 4.1 Bước 1: Generate với AI (ID 7)
-*(Chờ thực hiện — mục tiêu $\ge 35$ test cases cho `POST /api/apply-coupon`.)*
+
+Đã thiết kế **đúng 35 test cases cho mỗi API** thuộc `FR-09: Mã Giảm Giá (Coupon)` — tổng cộng **70 test cases độc lập** — đối chiếu chặt chẽ 5 điều kiện `C1`–`C5`, công thức giảm giá (`percent`/`fixed`), yêu cầu bảo mật `SEC-01`–`SEC-07` (`eshop-sut/README.md`) và đặc tả API (`eshop-sut/api_specification.md` §5.1, `eshop-sut/backend/server.js` dòng 363–454):
+
+- **Tài liệu đặc tả đầy đủ:** [`tests/fr09/fr09-testcases-spec.md`](tests/fr09/fr09-testcases-spec.md)
+- **Dữ liệu kiểm thử chuẩn hóa:** [`tests/fr09/fr09-testdata.json`](tests/fr09/fr09-testdata.json) (**70 TCs** = 35 `POST /api/apply-coupon` + 35 `POST /api/coupon-usage`)
+- **Script quản lý DB độc lập (Direct SQLite):** [`tests/fr09/fr09-db-manager.js`](tests/fr09/fr09-db-manager.js) (`seed`, `cleanup`, `verify`, `status` hỗ trợ `--tc` & `--api`; không dùng chuỗi HTTP request dựng điều kiện; bảo vệ tuyệt đối 2 tài khoản gốc và 4 mã gốc `SAVE10`, `BIGBUY`, `VIP100`, `EXPIRED`)
+
+| API Endpoint | Domain Partitioning & BVA | State Transitions (`C5`) | Security (`SEC-01`–`SEC-07`) | Schema & Protocol | Tổng |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **`POST /api/apply-coupon`** (`FR09-AC-TC01`–`TC35`) | 15 | 7 | 8 | 5 | **35** |
+| **`POST /api/coupon-usage`** (`FR09-CU-TC01`–`TC35`) | 12 | 9 | 9 | 5 | **35** |
+| **Tổng cộng (`FR-09`)** | **27** | **16** | **17** | **10** | **70** |
+
+**Kiểm chứng dữ liệu độc lập:** Chạy thực tế `seed` → `status` → `verify` → `cleanup` → `status` bằng `fr09-db-manager.js` trên `eshop-sut/backend/database.sqlite` xác nhận dựng đủ **71 users duy nhất** (`0` trùng lặp), **56 coupons duy nhất** (`0` trùng lặp), **21 bản ghi `coupon_usage`** tiền điều kiện, bảo toàn `2/2` users gốc & `4/4` coupons gốc, và dọn sạch về `0/71`, `0/56`, `0` sau khi chạy.
 
 ### 4.2 Bước 2: Audit — Human Review (ID 8)
 *(Chờ thực hiện — đối chiếu 5 điều kiện `C1`–`C5` và công thức giảm giá.)*

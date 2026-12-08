@@ -61,3 +61,20 @@
 - Known risk or unresolved issue:
   - 6 bugs của `FR-02` cần được tạo trên GitHub Issues (`https://github.com/quocthaiLN/software-testing-hw06/issues`) kèm ảnh chụp màn hình và cập nhật link vào `submission/issues/fr02-bugs.md` & `submission/Main-Report.md` §7.1.
 - Next best step: Chuyển sang **API 2 (`FR-09`: Discount coupons — `POST /api/apply-coupon` + `POST /api/coupon-usage`, `ID 7`–`ID 10`)**, bắt đầu từ Bước 1: Generate $\ge 35$ test cases từng bước với AI (`ID 7`).
+
+## Session 004
+- Date: 2026-12-08 (UTC+07:00)
+- Goal: Thiết kế **đúng 35 test cases cho mỗi API** của **API 2 (`FR-09`: Mã Giảm Giá — `POST /api/apply-coupon` và `POST /api/coupon-usage`, `ID 7`)** áp dụng Domain Partitioning, BVA (trên `total_amount`, `code`, giá trị kết quả, loại, giá trị giảm, ngưỡng tối thiểu, hạn dùng, số lần/người), State Transitions trên số lượt dùng (`C5`), Security Testing (`SEC-01`–`SEC-07`) và Schema Validation; đồng thời xây dựng script dựng/dọn dẹp test data độc lập trực tiếp tại SQLite database.
+- Completed:
+  - Tạo `submission/tests/fr09/fr09-testdata.json` gồm **70 test cases độc lập** (`35` cho `POST /api/apply-coupon`: `FR09-AC-TC01`–`FR09-AC-TC35`; `35` cho `POST /api/coupon-usage`: `FR09-CU-TC01`–`FR09-CU-TC35`).
+  - Tạo `submission/tests/fr09/fr09-db-manager.js` tương tác trực tiếp với `eshop-sut/backend/database.sqlite` (`seed`, `cleanup`, `verify`, `status` hỗ trợ `--tc`, `--api`, `--json`), dựng **71 users duy nhất**, **56 coupons duy nhất** (hỗ trợ biên `expiredAtOffsetSec = ±60s`) và **21 dòng `coupon_usage`** không cần gọi chuỗi HTTP request, đồng thời bảo vệ dữ liệu gốc SUT (`admin@eshop.com`, `test@eshop.com`, `SAVE10`, `BIGBUY`, `VIP100`, `EXPIRED`).
+  - Tạo đặc tả chi tiết `submission/tests/fr09/fr09-testcases-spec.md` gồm phân bổ kỹ thuật, sơ đồ State Transition (`C5`), bảng đầy đủ 70 test cases và JSON Schemas (`applyCouponSuccess200`, `couponUsageSuccess200`, `apiError`).
+  - Cập nhật `submission/Main-Report.md` (§4.1), `submission/requirements-list.json` (`ID 7` → `DONE`) và ghi log vào `submission/AI-Audit-Report.md`.
+- Verification run:
+  - Kiểm tra `fr09-testdata.json`: `total: 70`, `uniqueIds: 70`, `applyCoupon: 35`, `couponUsage: 35`, `uniqueUsers: 71` (`dupEmail: 0`), `uniqueCoupons: 56` (`dupCode: 0`).
+  - Chạy thực tế vòng đời `seed` → `status` (`71/71` users, `56/56` coupons, `21` usages) → `verify --tc FR09-AC-TC01` (`1/1 PASS`) → `cleanup` → `status` (`0/71`, `0/56`, `0` usages; protected defaults `users=2/2, coupons=4/4`) trên `eshop-sut/backend/database.sqlite` thành công.
+- Commits: Chờ sinh viên rà soát để commit bước `FR-09 Step 1 (ID 7)`.
+- Files or artifacts updated: `submission/tests/fr09/fr09-testdata.json`, `submission/tests/fr09/fr09-db-manager.js`, `submission/tests/fr09/fr09-testcases-spec.md`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/AI-Audit-Report.md`.
+- Known risk or unresolved issue:
+  - Khi thực thi ở Bước 4 (`ID 10`), cần chạy `fr09-db-manager.js seed` **sau** khi backend `server.js` khởi động vì `database.js` chạy `initDatabase()` khi khởi động.
+- Next best step: Thực hiện **Bước 2 (`ID 8` — Human Audit)** rà soát `VALID / INVALID / INCOMPLETE` cho 70 test cases của `FR-09` và **Bước 3 (`ID 9` — Extend)** bổ sung $\ge 5$ test cases mở rộng do sinh viên thiết kế.

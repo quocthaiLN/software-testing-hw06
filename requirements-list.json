@@ -128,8 +128,8 @@
       "source": "§6 Bước 1, §15 Mục 2, tr. 4, 8",
       "mandatory": true,
       "acceptance_criteria": "Số lượng >= 35 test cases cho FR-09; bao phủ đủ 4 nhóm: domain partitions trên mọi tham số (code, total_amount, user_id, loại percent/fixed, biên min_order_amount, hạn dùng), state transitions (trạng thái hiệu lực mã và chuyển trạng thái số lượt dùng 0 -> max_uses_per_user), security (SEC-01–SEC-07 như thiếu JWT ở điều kiện C4, IDOR/bỏ trống user_id lách C5, SQLi trên code) và schema validation (discount_amount, final_amount).",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr09/fr09-testcases-spec.md (70 TCs: 35 POST /api/apply-coupon FR09-AC-TC01..TC35 + 35 POST /api/coupon-usage FR09-CU-TC01..TC35), submission/tests/fr09/fr09-testdata.json, submission/tests/fr09/fr09-db-manager.js (direct SQLite seed/verify/cleanup verified: 71 unique users, 56 unique coupons, 21 usages, protected defaults 2/2 & 4/4 intact), submission/Main-Report.md §4.1."
     },
     {
       "id": 8,

@@ -265,3 +265,58 @@ tạo Git commit cho Session 3 + cập nhật AI-Audit-Report.md, viết Bug Rep
 2. **Viết Bug Report cho toàn bộ lỗi FR-02 (`ID 15`):** Tạo hồ sơ chi tiết **6 bugs thực tế** (`BUG-FR02-01`–`BUG-FR02-06`, gồm 4 bug từ AI+Audit và 2 bug từ Student-Extended) tại `submission/issues/fr02-bugs.md` kèm bước tái hiện, Expected vs Actual, trích dẫn root cause tại `eshop-sut/backend/server.js` và đề xuất sửa lỗi; đồng bộ bảng tổng hợp vào `submission/Main-Report.md` (§7).
 3. **Cập nhật nhật ký & theo dõi:** Ghi nguyên văn toàn bộ 4 prompts của Session 003 vào `submission/AI-Audit-Report.md`, cập nhật `submission/requirements-list.json` (`ID 15` & `ID 26` → `IN PROGRESS`, cập nhật evidence cho `ID 23`, `ID 25`) và cập nhật `submission/PROGRESS.md`.
 
+---
+
+### 10. Session 004 — Prompt 1
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 20:07 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 4: thực hiện API test trên API FR-09: Mã Giảm Giá (Coupon)
+Yêu cầu:
+- Thiết kế đúng 35 test case cho mỗi API POST /api/apply-coupon (đọc @[eshop-sut/api_specification.md]  )và POST /api/coupon-usage (đọc @[eshop-sut/backend/server.js])
+- Đặc tả tính năng:
+ - Endpoint và Body
+Endpoint: POST /api/apply-coupon
+Mô tả: Tính toán tổng tiền sau khi giảm. Trả về cấu trúc JSON chứa discount_amount và final_amount.
+Body (JSON):
+{
+  "code": "SAVE10",
+  "total_amount": 500000,
+  "user_id": 1
+}
+ - Nghiệp vụ
+FR-09: Mã Giảm Giá (Coupon)
+Tại bước Checkout, người dùng có thể nhập mã giảm giá. Hệ thống áp dụng giảm giá dựa trên 5 điều kiện sau, tất cả phải thỏa mãn:
+
+#	Điều kiện	Mô tả
+C1	Mã tồn tại	Mã phải có trong CSDL và đang hoạt động (is_active = 1)
+C2	Còn hạn sử dụng	Ngày hiện tại phải trước expired_at
+C3	Đủ ngưỡng đơn hàng	Tổng đơn hàng >= (lớn hơn hoặc bằng) min_order_amount
+C4	Đã đăng nhập	Người dùng phải có JWT Token hợp lệ
+C5	Chưa dùng hết lượt	Số lần đã dùng mã này của user < max_uses_per_user
+Công thức tính giảm giá:
+
+Loại percent: discount_amount = total × discount_value / 100
+Loại fixed: discount_amount = discount_value
+final_amount = total - discount_amount
+ - Áp dụng các kỹ thuật: Domain partitioning, BVA trên các trường total_amount, code và các giá trị kết quả của POST /api/apply-coupon, Loại, Giá trị, Ngưỡng tối thiểu, Hạn dùng, Số lần/người; state transitions trên số lượt dùng; Security Testing - đảm bảo các yêu cầu bảo mật tại Security Requirements của README.md của eshop-sut; Schema phải khớp với đặc tả API tại api_specification.md 
+ - Quan trọng đặc tả test data theo nguyên tắc mỗi testcase tự dựng dữ liệu nó cần, chạy độc lập, và dọn dẹp sau khi xong. 
+ - Cách thức triển khai test data: không gửi từng request để tạo điều kiện, sử dụng script để tạo test data độc lập tại database
+```
+
+- **The AI output:**
+
+Đã hoàn tất thiết kế **70 test cases độc lập** cho **API 2 (`FR-09`: Mã Giảm Giá — `ID 7`)**, gồm **đúng 35 test cases cho `POST /api/apply-coupon`** (`FR09-AC-TC01`–`FR09-AC-TC35`) và **đúng 35 test cases cho `POST /api/coupon-usage`** (`FR09-CU-TC01`–`FR09-CU-TC35`), kèm script quản lý test data trực tiếp trên SQLite:
+
+1. **Dữ liệu chuẩn hóa (`submission/tests/fr09/fr09-testdata.json`):**
+   - `POST /api/apply-coupon` (35 TCs): 15 Domain Partitioning & BVA (trên `code`, `type`, `discount_value`, `min_order_amount`, `total_amount`, `expired_at` `now ± 60s`, và giá trị kết quả `discount_amount`/`final_amount`), 7 State Transitions trên số lượt dùng (`0/1`, `1/1`, `0/2`, `1/2`, `2/2`, `3/2`, cô lập 2 user), 8 Security Testing (`SEC-01`–`SEC-07`: thiếu JWT/JWT sai/hết hạn ở `C4`, bypass `C5` khi bỏ `user_id`, IDOR mạo danh `user_id`, SQLi, XSS, Data Exposure), 5 Schema Validation (`applyCouponSuccess200`, `apiError`, type safety).
+   - `POST /api/coupon-usage` (35 TCs): 12 Domain Partitioning & BVA (valid `percent`/`fixed`, `coupon_id` không tồn tại, mã `is_active=0`, mã hết hạn, `0`, `-1`, `1.5`, `INT32_MAX`, `{}`, `null`), 9 State Transitions (`0/1->1/1`, `1/1->Blocked`, `0/2->1/2->2/2->Blocked`, `2/3->3/3->Blocked`, cô lập đa user và đa coupon), 9 Security Testing (thiếu JWT, `Bearer` rỗng, chữ ký sai, JWT hết hạn, `alg: none`, IDOR `user_id`, SQLi, XSS, lộ thông tin), 5 Schema Validation (`couponUsageSuccess200`, `401`, `403`, sai kiểu object, chống ghi đè `used_at`/`role`).
+2. **Script DB Test Data độc lập (`submission/tests/fr09/fr09-db-manager.js`):**
+   - Tương tác trực tiếp `eshop-sut/backend/database.sqlite` với 4 lệnh `seed`, `cleanup`, `verify`, `status` (hỗ trợ `--tc`, `--api`, `--json`), dựng **71 users duy nhất**, **56 coupons duy nhất** và **21 dòng `coupon_usage`** không cần chuỗi HTTP request; bảo vệ `2/2` user gốc và `4/4` mã gốc SUT.
+   - Đã chạy kiểm chứng thực tế vòng đời `seed` → `status` → `verify` → `cleanup` → `status` thành công (`0/71`, `0/56`, `0` usages sau dọn dẹp).
+3. **Đặc tả & Cập nhật tài liệu:** Tạo `submission/tests/fr09/fr09-testcases-spec.md`, cập nhật `submission/Main-Report.md` (§4.1), `submission/requirements-list.json` (`ID 7` → `DONE`) và `submission/PROGRESS.md` (Session 004).
+
+
