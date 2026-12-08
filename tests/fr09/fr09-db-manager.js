@@ -3,9 +3,9 @@
  * FR-09 Independent Database Test Data Manager (Direct SQLite)
  *
  * Principles:
- *  - Every test case (35 for POST /api/apply-coupon + 35 for POST /api/coupon-usage = 70 TCs)
- *    seeds its own isolated records (users, coupons, coupon_usage) directly in SQLite
- *    without chaining HTTP requests to build preconditions.
+ *  - Every test case (40 for POST /api/apply-coupon + 40 for POST /api/coupon-usage = 80 TCs:
+ *    70 AI-generated + 10 student-extended) seeds its own isolated records (users, coupons,
+ *    coupon_usage) directly in SQLite without chaining HTTP requests to build preconditions.
  *  - Never modifies default SUT seed accounts (admin@eshop.com, test@eshop.com)
  *    or default SUT seed coupons (SAVE10, BIGBUY, VIP100, EXPIRED).
  *  - Supports per-TC, per-API, or full-suite seed, cleanup, verify, and status commands.

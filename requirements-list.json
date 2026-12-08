@@ -139,8 +139,8 @@
       "source": "§2, §6 Bước 2, §15 Mục 2, tr. 1–2, 4, 8",
       "mandatory": true,
       "acceptance_criteria": "100% test cases AI sinh cho FR-09 có nhãn VALID, INVALID hoặc INCOMPLETE kèm lập luận đối chiếu C1–C5 và công thức tính discount_amount/final_amount; mọi case INVALID/INCOMPLETE được sửa chính xác.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr09/fr09-testcases-spec.md §7 (70/70 AI TCs audited: 35/35 POST /api/apply-coupon + 35/35 POST /api/coupon-usage = 100% VALID, 0 INCOMPLETE, 0 INVALID), submission/Main-Report.md §4.2."
     },
     {
       "id": 9,
@@ -150,8 +150,8 @@
       "source": "§6 Bước 3, §15 Mục 2, tr. 4, 8",
       "mandatory": true,
       "acceptance_criteria": "Có ít nhất 5 test cases mới không trùng với tập AI đã sinh cho FR-09, đi sâu vào lỗ hổng xác thực/IDOR, chuyển trạng thái coupon_usage và biên toán học; giải thích rõ nguyên nhân AI bỏ sót.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr09/fr09-testdata.json (80 total TCs: +5 FR09-AC-TC36..TC40 & +5 FR09-CU-TC36..TC40; verified SQLite seed/verify/cleanup 80 users, 65 coupons, 21 usages), submission/tests/fr09/fr09-testcases-spec.md §8 (10 extended TCs + Why AI Missed Them analysis), submission/Main-Report.md §4.3."
     },
     {
       "id": 10,

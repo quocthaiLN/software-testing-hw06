@@ -319,4 +319,43 @@ final_amount = total - discount_amount
    - Đã chạy kiểm chứng thực tế vòng đời `seed` → `status` → `verify` → `cleanup` → `status` thành công (`0/71`, `0/56`, `0` usages sau dọn dẹp).
 3. **Đặc tả & Cập nhật tài liệu:** Tạo `submission/tests/fr09/fr09-testcases-spec.md`, cập nhật `submission/Main-Report.md` (§4.1), `submission/requirements-list.json` (`ID 7` → `DONE`) và `submission/PROGRESS.md` (Session 004).
 
+---
+
+### 11. Session 004 — Prompt 2
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 20:30 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 4: 
+Sau khi review 35 testcase sẵn có tất cả đề VALID. tôi đề nghị bổ sung danh sách testcase sau cho mỗi API
+
+1. API POST /api/apply-coupon — 5 Test Cases bị bỏ sót
+#	Tên Test Case	Kỹ thuật / Nhóm	Mô tả đầu vào & Kỳ vọng	Lý do bị bỏ sót
+1	Chuẩn hóa code (chữ thường & khoảng trắng đầu/cuối)	Equivalence Partitioning (Normalization)	Gửi "code": " fr09_code " khi DB lưu "FR09_CODE". Kỳ vọng hệ thống chuẩn hóa (trim + không phân biệt hoa-thường) hoặc có quy ước lỗi rõ ràng, nhất quán.	Bộ 35 TC chỉ kiểm tra code khớp chính xác, rỗng "", hoặc không tồn tại; bỏ qua hành vi copy-paste thực tế của người dùng và tính phân biệt hoa-thường mặc định của SQLite (WHERE code = ?).
+2	Thiếu total_amount hoặc total_amount = 0 (min_order_amount = 0)	BVA & Required Field Validation	Gửi {"code":"...", "user_id": <id>} (thiếu total_amount) hoặc total_amount = 0 với mã min = 0. Kỳ vọng: thiếu trường phải trả 400 báo thiếu total_amount (không báo nhầm "chưa đủ ngưỡng"); đơn 0đ phải xử lý nhất quán (final_amount = 0).	Bộ 35 TC chỉ thử total_amount = -100000 (TC11) và chuỗi "invalid_number" (TC35), bỏ sót biên 0 và trường hợp thiếu field hoàn toàn.
+3	Vi phạm đồng thời nhiều điều kiện (C2 Hết hạn + C3 Chưa đủ ngưỡng)	Decision Table / Multi-condition Priority	Mã đã hết hạn (expired_at < now) và total_amount < min_order_amount. Kỳ vọng: ưu tiên báo lỗi C2 ("Mã giảm giá đã hết hạn") trước C3 để tránh lừa người dùng mua thêm hàng rồi mới báo hết hạn.	AI thường sinh test theo kiểu cô lập từng điều kiện (1-way testing). Trong server.js, code kiểm tra total_amount > min_order_amount trước expired_at nên trả sai thông báo.
+4	Tính Idempotent khi gọi lặp lại trước Checkout	State / Side-Effect Verification	Gọi POST /api/apply-coupon liên tiếp 2–3 lần cùng 1 user với mã max_uses_per_user = 1. Kỳ vọng: cả 3 lần đều trả 200 OK giống nhau và bảng coupon_usage vẫn có count = 0.	Bộ 35 TC chỉ gửi 1 request đơn lẻ cho mỗi TC, không kiểm chứng rằng thao tác xem trước (preview) nhiều lần khi chỉnh giỏ hàng không làm tiêu thụ lượt dùng C5.
+5	Malformed JSON / Sai Content-Type (text/plain)	Protocol & Error Handling (SEC-01)	Gửi body JSON vỡ cú pháp ({"code": "ABC",) hoặc header Content-Type: text/plain. Kỳ vọng: trả 400 Bad Request dạng JSON { "error": ... }, không crash 500 và không lộ HTML stack trace.	Nhóm Schema/Protocol (TC31–TC35) chỉ kiểm tra JSON hợp lệ về mặt cú pháp, bỏ sót lỗi ở tầng parser/middleware của Express.
+2. API POST /api/coupon-usage — 5 Test Cases bị bỏ sót
+#	Tên Test Case	Kỹ thuật / Nhóm	Mô tả đầu vào & Kỳ vọng	Lý do bị bỏ sót
+1	Race Condition (Gửi đồng thời 2+ request khi còn 1 lượt 0/1)	Concurrency / TOCTOU	Bắn song song 2–5 request POST /api/coupon-usage cùng lúc cho user ở trạng thái 0/1 (max_uses_per_user = 1). Kỳ vọng: chỉ đúng 1 request thành công 200 OK, các request còn lại bị chặn 400/409, DB chỉ có count = 1.	Toàn bộ nhóm State Transition (TC13–TC21) chỉ chạy tuần tự 1 request tại một thời điểm, bỏ sót lỗ hổng tranh chấp đồng thời cực kỳ phổ biến ở tính năng giới hạn lượt dùng.
+2	Ép kiểu ngầm trên coupon_id (true, "1", [1])	Type Coercion / Input Validation	Gửi {"coupon_id": true} hoặc {"coupon_id": [1]} hoặc {"coupon_id": "1"}. Kỳ vọng: từ chối 400 Bad Request với kiểu không phải integer (true, [1]), không để SQLite tự ép true -> 1 rồi chèn nhầm vào coupon có id = 1.	Bộ 35 TC chỉ kiểm tra số thực (1.5), null, chuỗi SQLi/XSS, và object {"id":1} (TC34), bỏ sót các kiểu dữ liệu hay bị JavaScript/SQLite ép kiểu ngầm (boolean, array, numeric string).
+3	Orphaned JWT (User đã bị xóa khỏi DB nhưng JWT vẫn còn hạn)	Security / Data Integrity (SEC-02)	Tạo JWT hợp lệ cho user, sau đó xóa user khỏi bảng users, rồi gọi POST /api/coupon-usage. Kỳ vọng: trả 401/403 và không chèn bản ghi mồ côi vào coupon_usage.	Các TC bảo mật (TC22–TC26) chỉ kiểm tra tính hợp lệ mật mã của JWT (thiếu, sai chữ ký, hết hạn, alg: none), bỏ sót trường hợp JWT hợp lệ nhưng thực thể user không còn tồn tại (do SQLite mặc định không bật foreign_keys).
+4	Sai Content-Type (text/plain) / Body rỗng gây req.body là undefined	Protocol & Crash Resistance (SEC-01)	Gửi POST /api/coupon-usage với JWT hợp lệ nhưng header Content-Type: text/plain (hoặc không gửi body). Kỳ vọng: trả 400 Bad Request JSON sạch, không crash 500.	Tại server.js, dòng const { coupon_id } = req.body; sẽ ném TypeError và trả 500 kèm stack trace nếu req.body là undefined. Bộ 35 TC chỉ test {} với application/json (TC11).
+5	Đồng bộ luồng liên API (apply-coupon → coupon-usage → apply-coupon)	Cross-Endpoint / E2E Consistency	Với mã max = 1: (1) apply-coupon trả 200 OK → (2) coupon-usage ghi nhận 200 OK → (3) gọi lại apply-coupon phải bị chặn 400 Bad Request (C5).	Do nguyên tắc cô lập từng API khi tạo 35 TC riêng biệt, chưa có TC nào xác minh 2 endpoint dùng chung một nguồn trạng thái coupon_usage nhất quán xuyên suốt chu trình checkout.
+```
+
+- **The AI output:**
+
+Đã ghi nhận kết quả **Human Audit (`ID 8`)** và bổ sung hoàn chỉnh **10 test cases mở rộng (`ID 9`)** cho **API 2 (`FR-09`)**, nâng tổng bộ test lên **80 test cases độc lập** (`40` `POST /api/apply-coupon` + `40` `POST /api/coupon-usage`):
+
+1. **Cập nhật dữ liệu & DB manager (`submission/tests/fr09/fr09-testdata.json`, `fr09-db-manager.js`):**
+   - Thêm 5 TCs cho `POST /api/apply-coupon`: `FR09-AC-TC36` (chuẩn hóa `code` hoa/thường & khoảng trắng), `FR09-AC-TC37` (thiếu `total_amount` & biên `total_amount = 0`), `FR09-AC-TC38` (ưu tiên lỗi `C2` + `C3`), `FR09-AC-TC39` (Idempotency 3 lần liên tiếp), `FR09-AC-TC40` (Malformed JSON & `Content-Type: text/plain`).
+   - Thêm 5 TCs cho `POST /api/coupon-usage`: `FR09-CU-TC36` (Race Condition 5 requests song song ở `0/1`), `FR09-CU-TC37` (ép kiểu ngầm `true`, `[1]`, `"1"`), `FR09-CU-TC38` (Orphaned JWT cho user không tồn tại), `FR09-CU-TC39` (`text/plain` / body rỗng gây `req.body === undefined`), `FR09-CU-TC40` (đồng bộ liên API `apply-coupon` → `coupon-usage` → `apply-coupon`).
+   - Kiểm chứng vòng đời SQLite `seed` → `status` (`80/80` users, `65/65` coupons, `21` usages) → `verify` (`FR09-AC-TC36`, `FR09-CU-TC38` PASS) → `cleanup` → `status` (`0/80`, `0/65`, `0` usages; protected defaults `2/2`, `4/4` nguyên vẹn).
+2. **Cập nhật tài liệu đặc tả & báo cáo:** Bổ sung Mục 7 (Human Audit `70/70 VALID`) và Mục 8 (10 Extended TCs + bảng *Why AI Missed Them*) vào `submission/tests/fr09/fr09-testcases-spec.md`; cập nhật `submission/Main-Report.md` (§4.2, §4.3), `submission/requirements-list.json` (`ID 8`, `ID 9` → `DONE`) và `submission/PROGRESS.md`.
+
+
 

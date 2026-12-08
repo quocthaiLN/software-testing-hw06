@@ -1,10 +1,10 @@
-# Đặc tả 70 Test Cases — API 2 (`FR-09`: Mã Giảm Giá / Discount Coupons)
+# Đặc tả 80 Test Cases — API 2 (`FR-09`: Mã Giảm Giá / Discount Coupons)
 
 | Thông tin | Giá trị |
 | --- | --- |
 | **Feature ID** | `FR-09` — Mã Giảm Giá (Discount Coupons) |
 | **Endpoints** | 1. `POST /api/apply-coupon` (`http://localhost:3000/api/apply-coupon`)<br>2. `POST /api/coupon-usage` (`http://localhost:3000/api/coupon-usage`) |
-| **Số lượng Test Cases** | **70** (**35** cho `POST /api/apply-coupon`: `FR09-AC-TC01` – `FR09-AC-TC35` + **35** cho `POST /api/coupon-usage`: `FR09-CU-TC01` – `FR09-CU-TC35`) |
+| **Số lượng Test Cases** | **80** (**40** cho `POST /api/apply-coupon`: `FR09-AC-TC01` – `FR09-AC-TC40` + **40** cho `POST /api/coupon-usage`: `FR09-CU-TC01` – `FR09-CU-TC40`; gồm **70 AI-generated** đã Audit `100% VALID` + **10 Sinh viên bổ sung**) |
 | **Nguồn đặc tả** | `eshop-sut/api_specification.md` §5.1; `eshop-sut/README.md` §4 (`FR-09`: C1–C5), §6 (`FR-17`) & §9 (`SEC-01` – `SEC-07`); `eshop-sut/backend/server.js` (dòng 363–454) |
 | **Dữ liệu chuẩn hóa** | [fr09-testdata.json](fr09-testdata.json) |
 | **Script DB Test Data** | [fr09-db-manager.js](fr09-db-manager.js) |
@@ -14,7 +14,7 @@
 
 ## 1. Tổng quan Phân bổ Kỹ thuật Kiểm thử
 
-### 1.1 API 2A — `POST /api/apply-coupon` (35 Test Cases)
+### 1.1 API 2A — `POST /api/apply-coupon` (40 Test Cases = 35 AI + 5 Extended)
 
 | # | Nhóm kỹ thuật | Số lượng | Mã Test Cases | Mục tiêu bao phủ |
 | :---: | --- | :---: | --- | --- |
@@ -22,9 +22,10 @@
 | 2 | **State Transitions (Số lượt dùng `C5`)** | **7** | `FR09-AC-TC16` – `FR09-AC-TC22` | Chuyển trạng thái số lượt dùng `usage_count` so với `max_uses_per_user`: `0/1`, `1/1`, `0/2`, `1/2`, `2/2`, `3/2`, và cô lập lượt dùng giữa 2 user khác nhau trên cùng 1 mã. |
 | 3 | **Security Testing (`SEC-01`–`SEC-07`)** | **8** | `FR09-AC-TC23` – `FR09-AC-TC30` | Kiểm tra `C4` & `SEC-02` (thiếu JWT, JWT sai chữ ký, JWT hết hạn), chống bypass `C5` khi bỏ `user_id`, chống IDOR mạo danh `user_id` người khác (`SEC-02`/`SEC-03`), SQL Injection trên `code` (`SEC-05`), XSS trên `code` (`SEC-04`), không lộ dữ liệu nhạy cảm (`SEC-01`). |
 | 4 | **Schema Validation & Protocol** | **5** | `FR09-AC-TC31` – `FR09-AC-TC35` | Kiểm tra JSON Schema khớp `api_specification.md` §5.1 cho `200 OK` (`percent` & `fixed`: `discount_amount`, `final_amount`), `400 Bad Request`, `404 Not Found`, và an toàn kiểu dữ liệu (`total_amount` chuỗi không phải số). |
-| | **Tổng `POST /api/apply-coupon`** | **35** | **`FR09-AC-TC01` – `FR09-AC-TC35`** | |
+| 5 | **Extended (Sinh viên bổ sung — `ID 9`)** | **5** | `FR09-AC-TC36` – `FR09-AC-TC40` | Chuẩn hóa `code` (hoa/thường & khoảng trắng), thiếu `total_amount` & biên `total_amount = 0`, ưu tiên lỗi đa điều kiện (`C2` + `C3`), tính Idempotent khi gọi lặp lại trước Checkout, Malformed JSON / sai `Content-Type` (`text/plain`). |
+| | **Tổng `POST /api/apply-coupon`** | **40** | **`FR09-AC-TC01` – `FR09-AC-TC40`** | |
 
-### 1.2 API 2B — `POST /api/coupon-usage` (35 Test Cases)
+### 1.2 API 2B — `POST /api/coupon-usage` (40 Test Cases = 35 AI + 5 Extended)
 
 | # | Nhóm kỹ thuật | Số lượng | Mã Test Cases | Mục tiêu bao phủ |
 | :---: | --- | :---: | --- | --- |
@@ -32,7 +33,8 @@
 | 2 | **State Transitions (Số lượt dùng `C5`)** | **9** | `FR09-CU-TC13` – `FR09-CU-TC21` | Chuyển trạng thái ghi nhận lượt dùng trực tiếp trên bảng `coupon_usage`: `0/1 -> 1/1`, `1/1 -> Blocked`, `0/2 -> 1/2 -> 2/2 -> Blocked`, `2/3 -> 3/3 -> Blocked`, cô lập đa user và cô lập đa coupon. |
 | 3 | **Security Testing (`SEC-01`–`SEC-07`)** | **9** | `FR09-CU-TC22` – `FR09-CU-TC30` | Kiểm tra `SEC-02` & `C4` (thiếu header, `Bearer` rỗng, JWT sai chữ ký, JWT hết hạn, giả mạo `alg: none`), chống IDOR/Mass Assignment `user_id` trong body (`SEC-02`/`SEC-03`), SQLi (`SEC-05`), XSS (`SEC-04`), chống lộ thông tin nhạy cảm (`SEC-01`). |
 | 4 | **Schema Validation & Protocol** | **5** | `FR09-CU-TC31` – `FR09-CU-TC35` | Kiểm tra JSON Schema cho `200 OK` (`{ message }`), `401 Unauthorized`, `403 Forbidden`, sai kiểu dữ liệu `coupon_id` (object), và tính toàn vẹn `used_at`/`role` trước extra fields (`SEC-06`). |
-| | **Tổng `POST /api/coupon-usage`** | **35** | **`FR09-CU-TC01` – `FR09-CU-TC35`** | |
+| 5 | **Extended (Sinh viên bổ sung — `ID 9`)** | **5** | `FR09-CU-TC36` – `FR09-CU-TC40` | Race Condition / TOCTOU (gửi song song 5 requests khi `0/1`), ép kiểu ngầm trên `coupon_id` (`true`, `[1]`, `"1"`), Orphaned JWT (user đã bị xóa), sai `Content-Type` (`text/plain`) / body rỗng gây `req.body === undefined`, đồng bộ luồng liên API (`apply-coupon` → `coupon-usage` → `apply-coupon`). |
+| | **Tổng `POST /api/coupon-usage`** | **40** | **`FR09-CU-TC01` – `FR09-CU-TC40`** | |
 
 ---
 
@@ -252,3 +254,70 @@ stateDiagram-v2
   "additionalProperties": false
 }
 ```
+
+---
+
+## 7. Kết quả Human Audit — Bước 2 (`ID 8`) cho 70 Test Cases AI sinh
+
+### 7.1 Tổng hợp nhãn Audit
+
+| API Endpoint | `VALID` | `INCOMPLETE` | `INVALID` | Tổng đã rà soát | Tỷ lệ `VALID` |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **`POST /api/apply-coupon`** (`FR09-AC-TC01` – `FR09-AC-TC35`) | **35** | 0 | 0 | **35** | **100%** |
+| **`POST /api/coupon-usage`** (`FR09-CU-TC01` – `FR09-CU-TC35`) | **35** | 0 | 0 | **35** | **100%** |
+| **Tổng cộng (`FR-09`)** | **70** | **0** | **0** | **70** | **100%** |
+
+### 7.2 Bảng Đối chiếu Audit theo Nhóm & Điều kiện `C1`–`C5`
+
+| Nhóm kiểm thử | Mã Test Cases | Nhãn Audit | Lập luận đối chiếu đặc tả (`FR-09`, `api_specification.md` §5.1, `SEC-01`–`SEC-07`) |
+| --- | --- | :---: | --- |
+| **AC — Domain Partitioning & BVA** | `FR09-AC-TC01` – `TC15` (15 TCs) | **`VALID`** (15/15) | Đối chiếu đúng cả 2 công thức `percent` (`total * discount_value / 100`) và `fixed` (`discount_value`), `final_amount = total - discount_amount`, đủ biên `C1` (`is_active`, rỗng, độ dài 1), `C2` (`now-60s`, `now+60s`), `C3` (`min-1`, `=min`, `min+1`, `min=0`), `total_amount` âm, và biên kết quả `final_amount = 0` / không âm. |
+| **AC — State Transitions (`C5`)** | `FR09-AC-TC16` – `TC22` (7 TCs) | **`VALID`** (7/7) | Bao phủ đúng bất đẳng thức `usage_count < max_uses_per_user` tại các ngưỡng `0/1`, `1/1`, `0/2`, `1/2`, `2/2`, `3/2` và cô lập giữa 2 người dùng độc lập; dữ liệu tiền điều kiện dựng trực tiếp trong SQLite. |
+| **AC — Security (`SEC-01`–`SEC-07`)** | `FR09-AC-TC23` – `TC30` (8 TCs) | **`VALID`** (8/8) | Khớp yêu cầu `C4` & `SEC-02` (thiếu JWT, sai chữ ký, hết hạn), chặn bypass `C5` khi thiếu `user_id`, chống IDOR (`SEC-03`), SQLi (`SEC-05`), XSS (`SEC-04`), không lộ thông tin nhạy cảm (`SEC-01`). |
+| **AC — Schema & Protocol** | `FR09-AC-TC31` – `TC35` (5 TCs) | **`VALID`** (5/5) | Khớp `api_specification.md` §5.1 (`discount_amount`, `final_amount`, `apiError`) và kiểm tra an toàn kiểu trên `total_amount`. |
+| **CU — Domain Partitioning & BVA** | `FR09-CU-TC01` – `TC12` (12 TCs) | **`VALID`** (12/12) | Khớp `server.js:444` & `FR-09`: phân vùng hợp lệ (`percent`/`fixed`, role `user`/`admin`, `max=5`) và các đầu vào không hợp lệ/biên trên `coupon_id` (`999999`, inactive, expired, `0`, `-1`, `1.5`, `INT32_MAX`, `{}`, `null`), đều có hậu kiểm `coupon_usage`. |
+| **CU — State Transitions (`C5`)** | `FR09-CU-TC13` – `TC21` (9 TCs) | **`VALID`** (9/9) | Bao phủ đầy đủ chuyển trạng thái ghi lượt dùng `0/1->1/1->Blocked`, `0/2->1/2->2/2->Blocked`, `2/3->3/3->Blocked`, cô lập đa user và đa coupon kèm `dbPostCheck`. |
+| **CU — Security (`SEC-01`–`SEC-07`)** | `FR09-CU-TC22` – `TC30` (9 TCs) | **`VALID`** (9/9) | Khớp `SEC-02` (thiếu JWT, `Bearer ` rỗng, sai chữ ký, hết hạn, `alg: none`), chống IDOR/Mass Assignment `user_id` (`SEC-03`), SQLi (`SEC-05`), XSS (`SEC-04`), không lộ thông tin nhạy cảm (`SEC-01`). |
+| **CU — Schema & Protocol** | `FR09-CU-TC31` – `TC35` (5 TCs) | **`VALID`** (5/5) | Khớp schema `200 OK` (`{ message }`), `401`, `403`, từ chối `coupon_id` dạng object, và bảo vệ `used_at`/`role` trước extra fields (`SEC-06`). |
+
+> **Kết luận Human Audit (`ID 8`):** Toàn bộ **70/70 test cases** (`35` cho `POST /api/apply-coupon` và `35` cho `POST /api/coupon-usage`) đều đạt nhãn **`VALID`** — đúng đặc tả nghiệp vụ `FR-09`, đúng công thức toán học, có dữ liệu độc lập & cleanup hoàn chỉnh. Tuy nhiên, quá trình rà soát phát hiện **10 khoảng trống kiểm thử quan trọng (5 cho mỗi API)** mà AI đã bỏ sót và được bổ sung ở Mục 8 bên dưới.
+
+---
+
+## 8. 10 Test Cases Sinh viên Bổ sung — Bước 3 (`ID 9`)
+
+### 8.1 API 2A — `POST /api/apply-coupon`: 5 Test Cases Bổ sung (`FR09-AC-TC36` – `FR09-AC-TC40`)
+
+| TC ID | Kỹ thuật / Nhóm | Mục tiêu kiểm thử | DB Seed (Độc lập) | Request (`POST /api/apply-coupon`) | Expected Result (API + DB) | Cleanup |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FR09-AC-TC36` | Equivalence Partitioning (Normalization) | Chuẩn hóa `code` (chữ thường & khoảng trắng đầu/cuối) | User `ac_tc36`; Coupon `FR09_AC_TC36` (`fixed=50000`, `min=300000`) | JWT `ac_tc36`; `{"code":" fr09_ac_tc36 ","total_amount":500000,"user_id":<id>}` | `200 OK`, `discount_amount=50000`, `final_amount=450000` (chuẩn hóa trim + không phân biệt hoa-thường); DB `usage=0` | Xóa user, coupon |
+| `FR09-AC-TC37` | BVA & Required Field Validation | Thiếu `total_amount` & biên `total_amount = 0` (`min_order_amount = 0`) | User `ac_tc37`; Coupon `FR09_AC_TC37` (`percent=10`, `min=0`) | **Variant A:** `{"code":"FR09_AC_TC37","user_id":<id>}` (thiếu `total_amount`)<br>**Variant B:** `{"code":"FR09_AC_TC37","total_amount":0,"user_id":<id>}` | **Variant A:** `400 Bad Request` báo thiếu `total_amount` (không báo nhầm chưa đủ ngưỡng).<br>**Variant B:** `200 OK`, `discount_amount=0`, `final_amount=0`. DB `usage=0` | Xóa user, coupon |
+| `FR09-AC-TC38` | Decision Table / Multi-condition Priority | Vi phạm đồng thời `C2` (Hết hạn) + `C3` (Chưa đủ ngưỡng) | User `ac_tc38`; Coupon `FR09_AC_TC38` (`fixed=50000`, `min=500000`, `expired_at=2020-01-01`) | JWT `ac_tc38`; `{"code":"FR09_AC_TC38","total_amount":200000,"user_id":<id>}` | `400 Bad Request`; ưu tiên thông báo lỗi `C2` (*"hết hạn"* / *"expired"*) trước `C3` để không lừa người dùng mua thêm hàng; DB `usage=0` | Xóa user, coupon |
+| `FR09-AC-TC39` | State / Side-Effect Verification (Idempotency) | Tính Idempotent khi gọi lặp lại 3 lần trước Checkout | User `ac_tc39`; Coupon `FR09_AC_TC39` (`fixed=50000`, `min=300000`, `max=1`) | Gửi liên tiếp **3 requests** giống nhau: JWT `ac_tc39`; `{"code":"FR09_AC_TC39","total_amount":500000,"user_id":<id>}` | Cả 3 lần đều trả `200 OK` giống nhau (`discount=50000`, `final=450000`); DB `coupon_usage` giữ nguyên `count = 0` | Xóa user, coupon |
+| `FR09-AC-TC40` | Protocol & Error Handling (`SEC-01`) | Malformed JSON / Sai `Content-Type` (`text/plain`) | User `ac_tc40` | **Variant A:** `Content-Type: application/json`, raw `{"code": "FR09_AC_TC40",`<br>**Variant B:** `Content-Type: text/plain`, raw `{"code":"FR09_AC_TC40","total_amount":500000}` | `400`/`415`, `Content-Type: application/json`, body `{ "error": ... }`; **không** crash `500` và **không** lộ HTML stack trace | Xóa user |
+
+### 8.2 API 2B — `POST /api/coupon-usage`: 5 Test Cases Bổ sung (`FR09-CU-TC36` – `FR09-CU-TC40`)
+
+| TC ID | Kỹ thuật / Nhóm | Mục tiêu kiểm thử | DB Seed (Độc lập) | Request (`POST /api/coupon-usage`) | Expected Result (API + DB) | Cleanup |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FR09-CU-TC36` | Concurrency / TOCTOU (Race Condition) | Gửi đồng thời 5 request song song khi còn đúng 1 lượt (`0/1`) | User `cu_tc36`; Coupon `FR09_CU_TC36` (`max=1`); `usage=0` | Gửi **5 requests song song** (`Promise.all`) với JWT `cu_tc36`; `{"coupon_id":<id>}` | Đúng **1** request trả `200 OK`, **4** request còn lại bị chặn `400`/`409`; DB `coupon_usage` có đúng `count === 1` | Xóa usage, user, coupon |
+| `FR09-CU-TC37` | Type Coercion / Input Validation | Ép kiểu ngầm trên `coupon_id` (`true`, `[1]`, `"1"`) | User `cu_tc37`; Coupon `FR09_CU_TC37` (`max=1`) | JWT `cu_tc37`; 3 biến thể: (A) `{"coupon_id":true}`, (B) `{"coupon_id":[1]}`, (C) `{"coupon_id":"1"}` | Cả 3 biến thể đều bị từ chối `400 Bad Request` (không để SQLite ép `true -> 1`); DB `usage_by_user === 0` | Xóa usage, user, coupon |
+| `FR09-CU-TC38` | Security / Data Integrity (`SEC-02`) | Orphaned JWT (User đã bị xóa khỏi DB nhưng JWT vẫn còn hạn) | Coupon `FR09_CU_TC38` (`max=1`); **không có user** `id=999999` trong bảng `users` | JWT hợp lệ ký cho `id=999999` (user không tồn tại); `{"coupon_id":<id>}` | `401`/`403`; không chèn bản ghi mồ côi vào `coupon_usage` (`usage_by_coupon === 0`) | Xóa usage, coupon |
+| `FR09-CU-TC39` | Protocol & Crash Resistance (`SEC-01`) | Sai `Content-Type` (`text/plain`) / Body rỗng gây `req.body === undefined` | User `cu_tc39`; Coupon `FR09_CU_TC39` (`max=1`) | JWT `cu_tc39`; **Variant A:** `Content-Type: text/plain`, body JSON string; **Variant B:** `Content-Type: text/plain`, body rỗng `""` | `400`/`415` JSON sạch `{ "error": ... }`, **không** crash `500 TypeError` và không lộ HTML stack trace; DB `usage === 0` | Xóa usage, user, coupon |
+| `FR09-CU-TC40` | Cross-Endpoint / E2E Consistency | Đồng bộ luồng liên API (`apply-coupon` → `coupon-usage` → `apply-coupon`) | User `cu_tc40`; Coupon `FR09_CU_TC40` (`fixed=50000`, `min=300000`, `max=1`); `usage=0` | **Bước 1:** `POST /api/apply-coupon` (`total=500000`)<br>**Bước 2:** `POST /api/coupon-usage` (`coupon_id=<id>`)<br>**Bước 3:** `POST /api/apply-coupon` (`total=500000`) | Bước 1: `200 OK`; Bước 2: `200 OK`; Bước 3: bị chặn `400 Bad Request` (`C5`); DB `usage === 1` | Xóa usage, user, coupon |
+
+### 8.3 Phân tích nguyên nhân AI bỏ sót 10 Test Cases mở rộng (Why AI Missed Them)
+
+| TC ID | Tình huống kiểm thử bổ sung | Nhóm nguyên nhân | Giải thích chi tiết vì sao AI bỏ sót |
+| --- | --- | --- | --- |
+| `FR09-AC-TC36` | Chuẩn hóa `code` (chữ thường & khoảng trắng đầu/cuối) | **Model limitations** & **Characteristics of the API** | Bộ 35 TC của AI chỉ kiểm tra `code` khớp chính xác, rỗng `""`, hoặc không tồn tại; bỏ qua hành vi copy-paste thực tế của người dùng và tính phân biệt hoa-thường mặc định của SQLite (`WHERE code = ?`). |
+| `FR09-AC-TC37` | Thiếu `total_amount` hoặc `total_amount = 0` (`min_order_amount = 0`) | **Model limitations** | Bộ 35 TC chỉ thử `total_amount = -100000` (`TC11`) và chuỗi `"invalid_number"` (`TC35`), bỏ sót giá trị biên `0` và trường hợp thiếu trường `total_amount` hoàn toàn trong payload. |
+| `FR09-AC-TC38` | Vi phạm đồng thời nhiều điều kiện (`C2` Hết hạn + `C3` Chưa đủ ngưỡng) | **Model limitations** & **Prompt quality** | AI thường sinh test theo kiểu cô lập từng điều kiện đơn lẻ (1-way testing). Trong `server.js`, code kiểm tra `total_amount > min_order_amount` trước `expired_at` nên trả sai thông báo ưu tiên. |
+| `FR09-AC-TC39` | Tính Idempotent khi gọi lặp lại trước Checkout | **Prompt quality** & **Model limitations** | Bộ 35 TC chỉ gửi 1 request đơn lẻ cho mỗi TC, không kiểm chứng rằng thao tác xem trước (preview) nhiều lần khi chỉnh giỏ hàng không làm tiêu thụ lượt dùng `C5`. |
+| `FR09-AC-TC40` | Malformed JSON / Sai `Content-Type` (`text/plain`) | **Prompt quality** & **Characteristics of the API** | Nhóm Schema/Protocol (`TC31`–`TC35`) chỉ kiểm tra JSON hợp lệ về mặt cú pháp, bỏ sót lỗi ở tầng parser/middleware của Express (`body-parser` dễ trả HTML stack trace). |
+| `FR09-CU-TC36` | Race Condition (Gửi đồng thời 5 requests khi còn 1 lượt `0/1`) | **Model limitations** & **Characteristics of the API** | Toàn bộ nhóm State Transition (`TC13`–`TC21`) chỉ chạy tuần tự 1 request tại một thời điểm, bỏ sót lỗ hổng tranh chấp đồng thời (TOCTOU) cực kỳ phổ biến ở tính năng giới hạn lượt dùng. |
+| `FR09-CU-TC37` | Ép kiểu ngầm trên `coupon_id` (`true`, `[1]`, `"1"`) | **Model limitations** & **Characteristics of the API** | Bộ 35 TC chỉ kiểm tra số thực (`1.5`), `null`, chuỗi SQLi/XSS, và object `{"id":1}` (`TC34`), bỏ sót các kiểu dữ liệu hay bị JavaScript/SQLite ép kiểu ngầm (boolean `true -> 1`, array, numeric string). |
+| `FR09-CU-TC38` | Orphaned JWT (User đã bị xóa khỏi DB nhưng JWT vẫn còn hạn) | **Model limitations** & **Characteristics of the API** | Các TC bảo mật (`TC22`–`TC26`) chỉ kiểm tra tính hợp lệ mật mã của JWT (thiếu, sai chữ ký, hết hạn, `alg: none`), bỏ sót trường hợp JWT hợp lệ nhưng thực thể user không còn tồn tại (do SQLite mặc định không bật `PRAGMA foreign_keys`). |
+| `FR09-CU-TC39` | Sai `Content-Type` (`text/plain`) / Body rỗng gây `req.body` là `undefined` | **Characteristics of the API** & **Prompt quality** | Tại `server.js:445`, dòng `const { coupon_id } = req.body;` sẽ ném `TypeError` và trả `500` kèm stack trace nếu `req.body` là `undefined`. Bộ 35 TC chỉ test `{}` với `application/json` (`TC11`). |
+| `FR09-CU-TC40` | Đồng bộ luồng liên API (`apply-coupon` → `coupon-usage` → `apply-coupon`) | **Prompt quality** | Do nguyên tắc cô lập từng API khi yêu cầu tạo 35 TC riêng biệt cho từng endpoint, AI chưa sinh TC nào xác minh 2 endpoint dùng chung một nguồn trạng thái `coupon_usage` nhất quán xuyên suốt chu trình checkout. |
+
