@@ -5,7 +5,7 @@
 - **Test Execution Evidence:**
   - Aggregated JSON: [`submission/tests/fr02/results/fr02-testcases-results.json`](../tests/fr02/results/fr02-testcases-results.json)
   - Raw Newman JSON: [`submission/tests/fr02/results/fr02-newman-raw.json`](../tests/fr02/results/fr02-newman-raw.json)
-  - Postman GUI Result Screenshot: [`submission/evidences/fr02-result-postman.png`](../evidences/fr02-result-postman.png)
+  - Postman GUI Evidence Screenshots: [`fr02-collection-postman.png`](../evidences/fr02-collection-postman.png), [`fr02-env-postman.png`](../evidences/fr02-env-postman.png), [`postman-script.png`](../evidences/postman-script.png), [`postman-payload.png`](../evidences/postman-payload.png), [`fr02-result-postman.png`](../evidences/fr02-result-postman.png)
 - **GitHub Issues Tracker:** `https://github.com/quocthaiLN/software-testing-hw06/issues`
 
 ---

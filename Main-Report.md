@@ -95,6 +95,12 @@ Sau khi rà soát bộ 35 test cases do AI sinh, sinh viên bổ sung **5 test c
   - Bản xuất Postman Runner GUI: [tests/fr02/postman/FR-02- Login and account lockout.postman_test_run.json](tests/fr02/postman/FR-02-%20Login%20and%20account%20lockout.postman_test_run.json)
 - **Ảnh chụp bằng chứng Postman GUI:** [evidences/fr02-collection-postman.png](evidences/fr02-collection-postman.png), [evidences/fr02-env-postman.png](evidences/fr02-env-postman.png), [evidences/postman-script.png](evidences/postman-script.png), [evidences/postman-payload.png](evidences/postman-payload.png), [evidences/fr02-result-postman.png](evidences/fr02-result-postman.png).
 
+![FR-02 Postman Collection](evidences/fr02-collection-postman.png)
+![FR-02 Postman Environment](evidences/fr02-env-postman.png)
+![FR-02 Postman Scripts](evidences/postman-script.png)
+![FR-02 Postman Payload](evidences/postman-payload.png)
+![FR-02 Postman Runner Result](evidences/fr02-result-postman.png)
+
 #### 3.4.2 Các bước chạy kiểm thử (Execution Steps)
 
 1. **Khởi động SUT cục bộ (`http://localhost:3000`):**

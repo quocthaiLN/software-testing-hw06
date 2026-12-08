@@ -426,3 +426,19 @@ SESSION 4:
 
 Đã tích hợp đầy đủ 3 ảnh chụp bằng chứng chạy Postman GUI cho `FR-09` (`evidences/fr09-collection-postman.png`, `evidences/fr09-env-postman.png`, `evidences/fr09-result-postman.png`) vào `submission/Main-Report.md` (§4.4) và `submission/issues/fr09-bugs.md`, đồng bộ `submission/PROGRESS.md`, và tạo Git commit cho bộ Bug Report `FR-09` (11 bugs) kèm bằng chứng Postman GUI trong `submission/`.
 
+---
+
+### 15. Session 004 — Prompt 6
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 21:49 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 4:
+- Tương tự cũng bổ sung evidence này cho fr02 @[submission/evidences] và sau đó commit
+```
+
+- **The AI output:**
+
+Đã nhúng trực tiếp đầy đủ 5 ảnh chụp bằng chứng chạy Postman GUI cho `FR-02` (`evidences/fr02-collection-postman.png`, `evidences/fr02-env-postman.png`, `evidences/postman-script.png`, `evidences/postman-payload.png`, `evidences/fr02-result-postman.png`) vào `submission/Main-Report.md` (§3.4.1) và cập nhật danh sách đầy đủ vào `submission/issues/fr02-bugs.md` đồng bộ với định dạng `FR-09`, sau đó tạo Git commit trong `submission/`.
