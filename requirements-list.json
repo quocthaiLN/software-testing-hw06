@@ -205,8 +205,8 @@
       "source": "§6 Bước 4, §11, §15 Mục 3, tr. 4, 6, 8",
       "mandatory": true,
       "acceptance_criteria": "Mọi request của FR-17 đính kèm header X-Student-Id: 23120352; assertions kiểm tra đúng phân quyền, ràng buộc đầu vào, hiệu ứng trạng thái CRUD và JSON schema; chạy thực tế qua Newman trên localhost/127.0.0.1.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr17/postman/FR17-Coupon-Management.postman_collection.json (141 requests covering 120 TCs across 3 API folders x 5 sub-folders, 100% Collection+Per-request Pre-request Scripts & Ajv Tests), submission/tests/fr17/postman/EShop-Local.postman_environment.json, submission/tests/fr17/run-fr17-newman.js, submission/tests/fr17/results/fr17-newman-raw.json, submission/tests/fr17/results/fr17-testcases-results.json (141/141 requests with X-Student-Id: 23120352, 0 req errors; 290/408 assertions PASS; 76/120 API PASS, 57/79 DB PASS, 75/120 Overall PASS / 45 FAIL — 100% genuine SUT defects across 9 bug groups; DB clean 0/131 users, 0/123 coupons, 0 usages), submission/evidences/fr17-*.png, submission/Main-Report.md §5.4."
     },
     {
       "id": 15,

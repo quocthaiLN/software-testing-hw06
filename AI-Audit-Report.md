@@ -582,5 +582,27 @@ SESSION 5:
 - Chuẩn hóa Collection giống `FR02`: khóa cấp gốc `["info", "event", "item"]`, bổ sung Collection-level Pre-request Script gắn `X-Student-Id`, `X-Request-Id`, `X-Request-Timestamp`, `X-Request-Signature`; per-request Pre-request Script gắn thêm `X-TC-Id`, `X-TC-Signature`; đánh số thư mục `01 - GET /api/coupons`, `02 - POST /api/admin/coupons`, `03 - DELETE /api/admin/coupons/:id` và các sub-folder `01 - Domain Partitioning & BVA (TC01-TC12)`..`05 - Extended Cases - Student Designed (TC36-TC40)`.
 - Kiểm chứng lại 141/141 requests (120/120 TCs), `0` lỗi cú pháp, và chạy thành công `fr17-db-manager.js seed --export-env submission/tests/fr17/postman/EShop-Local.postman_environment.json` → `cleanup` → `status`.
 
+---
+
+### 20. Session 005 — Prompt 5
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 23:06 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 5:
+- Tạo commit
+- tạo run-fr17-newman.js và chạy thực tế toàn bộ 141 requests qua Newman trên http://localhost:3000 (hoàn tất ID 14 & điền Main-Report.md §5.4)
+```
+
+- **The AI output:**
+
+Đã tạo commit `55b99df` cho bộ Postman Collection, Environment và 3 ảnh bằng chứng Postman GUI, sau đó xây dựng `submission/tests/fr17/run-fr17-newman.js` và chạy thực tế toàn bộ **141 requests** (120 TCs) qua Newman (`6.2.3`) trên `http://localhost:3000`:
+- Nâng cấp `submission/tests/fr17/fr17-db-manager.js` chuẩn hóa kiểm tra hậu điều kiện DB cho cả 79 TCs có `dbPostCheck` (bao gồm `noNullCodeInserted` và `usageCountByUser` phát hiện bản ghi mồ côi `coupon_usage`).
+- Kết quả chạy thực tế (`submission/tests/fr17/results/fr17-newman-raw.json`, `submission/tests/fr17/results/fr17-testcases-results.json`): **141/141 requests** mang `X-Student-Id: 23120352` (`0` req errors), **282** pre-request scripts, **141** test scripts, **290/408 assertions PASS** (`118` FAIL), **75/120 TCs PASS | 45 FAIL** (`GET`: `36/40`, `POST`: `15/40`, `DELETE`: `24/40`; DB verify: `57/79 PASS / 22 FAIL`); 100% FAIL là lỗi thật của SUT (9 nhóm lỗi); sau `cleanup` DB sạch `0/131` users, `0/123` coupons, `0` usages (bảo toàn `2/2`, `4/4`).
+- Cập nhật đầy đủ `submission/Main-Report.md` §5.4 (kèm 3 ảnh bằng chứng Postman GUI), đánh dấu `ID 14` → `DONE` trong `submission/requirements-list.json` và cập nhật `submission/PROGRESS.md`.
+
+
 
 

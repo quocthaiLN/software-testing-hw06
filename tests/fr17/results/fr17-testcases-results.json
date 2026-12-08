@@ -1,0 +1,2797 @@
+{
+  "generatedAt": "2026-12-08T16:09:19.160Z",
+  "feature": "FR-17: Coupon management (CRUD)",
+  "studentId": "23120352",
+  "baseUrl": "http://localhost:3000",
+  "collection": "submission/tests/fr17/postman/FR17-Coupon-Management.postman_collection.json",
+  "environment": "submission/tests/fr17/postman/EShop-Local.postman_environment.json",
+  "newmanStats": {
+    "requestsTotal": 141,
+    "requestsFailed": 0,
+    "requestsWithStudentId": 141,
+    "prerequestScriptsTotal": 282,
+    "testScriptsTotal": 141,
+    "assertionsTotal": 408,
+    "assertionsFailed": 118,
+    "assertionsPassed": 290
+  },
+  "summary": {
+    "all": {
+      "total": 120,
+      "apiPassed": 76,
+      "apiFailed": 44,
+      "dbChecked": 79,
+      "dbPassed": 57,
+      "dbFailed": 22,
+      "overallPassed": 75,
+      "overallFailed": 45
+    },
+    "getCoupons": {
+      "total": 40,
+      "apiPassed": 36,
+      "apiFailed": 4,
+      "dbChecked": 9,
+      "dbPassed": 9,
+      "dbFailed": 0,
+      "overallPassed": 36,
+      "overallFailed": 4
+    },
+    "createCoupon": {
+      "total": 40,
+      "apiPassed": 15,
+      "apiFailed": 25,
+      "dbChecked": 39,
+      "dbPassed": 20,
+      "dbFailed": 19,
+      "overallPassed": 15,
+      "overallFailed": 25
+    },
+    "deleteCoupon": {
+      "total": 40,
+      "apiPassed": 25,
+      "apiFailed": 15,
+      "dbChecked": 31,
+      "dbPassed": 28,
+      "dbFailed": 3,
+      "overallPassed": 24,
+      "overallFailed": 16
+    }
+  },
+  "testCases": [
+    {
+      "id": "FR17-GET-TC01",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Percent Coupon)",
+      "title": "Admin retrieves coupon list containing a valid active percent coupon (10%, min=300000, max=1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC02",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Fixed Coupon)",
+      "title": "Admin retrieves coupon list containing a valid active fixed coupon (50000, min=500000, max=1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC03",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Inactive Coupon: is_active = 0)",
+      "title": "Admin retrieves coupon list including inactive coupon (is_active = 0)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC04",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Expired Coupon: expired_at = 2020-01-01)",
+      "title": "Admin retrieves coupon list including expired coupon (expired_at = 2020-01-01)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC05",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (expired_at = now + 60s)",
+      "title": "Admin retrieves coupon near expiry boundary (expired_at = now + 60s)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC06",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (min_order_amount = 0)",
+      "title": "Admin retrieves coupon at lower boundary min_order_amount = 0",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC07",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (discount_value = 1 minimum positive)",
+      "title": "Admin retrieves coupon at minimum positive boundary discount_value = 1",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC08",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (discount_value = 100 percent upper boundary)",
+      "title": "Admin retrieves percent coupon at upper boundary discount_value = 100",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC09",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (max_uses_per_user = 1 minimum)",
+      "title": "Admin retrieves coupon at minimum boundary max_uses_per_user = 1",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC10",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (max_uses_per_user = 999999 large upper boundary)",
+      "title": "Admin retrieves coupon at large upper boundary max_uses_per_user = 999999",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC11",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (code length = 1 minimum)",
+      "title": "Admin retrieves coupon with minimum 1-character code (\"G\")",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC12",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Unexpected Query Params)",
+      "title": "Unexpected query parameters (?search=FR17&limit=1) are handled gracefully with 200 OK array",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC13",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S0: 0/1 Unused)",
+      "title": "Admin retrieves coupon in state S0 (0/1 unused)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC14",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S1: 1/1 Exhausted)",
+      "title": "Admin retrieves coupon in state S1 (1/1 exhausted)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC15",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S1: 1/2 Partially Used)",
+      "title": "Admin retrieves coupon in state S1 (1/2 partially used)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC16",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S2: 2/2 Exhausted Multi-Use)",
+      "title": "Admin retrieves coupon in state S2 (2/2 exhausted multi-use)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC17",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S3: 3/2 Over-Limit)",
+      "title": "Admin retrieves coupon in anomalous over-limit state S3 (3/2)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC18",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Multi-User Usage: User A 1/2, User B 2/2)",
+      "title": "Admin retrieves coupon used by multiple users (User A: 1/2, User B: 2/2) without row duplication",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC19",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Idempotency - Read-Only)",
+      "title": "GET /api/coupons is strictly read-only and does not mutate coupon_usage (remains 1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC20",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Post-Delete State)",
+      "title": "Post-delete state: deleted/absent coupon code FR17_GET_TC20_DELETED does not appear in list",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC21",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Multi-State Batch: Active + Inactive + Expired)",
+      "title": "Multi-state batch: 3 isolated coupons (active, inactive, expired) all appear accurately in admin list",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC22",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Missing Authorization Header)",
+      "title": "Reject GET /api/coupons when Authorization header is missing",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC23",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Empty Bearer Token)",
+      "title": "Reject GET /api/coupons with malformed empty Bearer token (Authorization: Bearer )",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC24",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Invalid JWT Signature)",
+      "title": "Reject GET /api/coupons with tampered/invalid JWT signature",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC25",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Expired JWT Token)",
+      "title": "Reject GET /api/coupons with expired JWT token",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC26",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Forged alg:none JWT)",
+      "title": "Reject GET /api/coupons with forged unsigned JWT (alg: 'none')",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC27",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (FR-12, SEC-03: Vertical Privilege Escalation - Role 'user')",
+      "title": "Reject valid non-admin user (role='user') calling admin-only GET /api/coupons with 403 Forbidden",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-GET-TC27] Status code is in [403]: Actual status: 200, body: [{\"id\":1,\"code\":\"SAVE10\",\"type\":\"percent\",\"discount_value\":10,\"min_order_amount\":300000,\"expired_at\":\"2099-12-31\",\"is_active\":1,\"max_uses_per_user\":1},{\"id\":2,\"code\":\"BIGBUY\",\"type\":\"fixed\",\"discount_value\":50000,\"min_order_amount\":500000,\"expired_at\":\"2099-12-31\",\"is_active\":1,\"max_uses_per_user\":1: expected [ 403 ] to include 200",
+        "[API] [FR17-GET-TC27] Response JSON contains non-empty error field: expected [ …(83) ] to be an object"
+      ]
+    },
+    {
+      "id": "FR17-GET-TC28",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection in Query Parameter)",
+      "title": "SQL Injection payload in query param (?search=' OR '1'='1' --) causes no 500/SQL error and leaves coupons table intact",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC29",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: Stored XSS Payload in Coupon Code)",
+      "title": "XSS payload in coupon code is serialized safely as application/json (not HTML)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC30",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Sensitive Data Exposure Check)",
+      "title": "Response of GET /api/coupons does not leak password, SECRET_KEY, reset_token, or SQLITE_ internals",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC31",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK Array Schema)",
+      "title": "Validate 200 OK JSON array schema matching api_specification.md §5.2 and coupons table columns",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC32",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (Strict Field Data Types)",
+      "title": "Validate strict data types of every coupon field (integer/string/enum/number/0|1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC33",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (401 Unauthorized Error Schema)",
+      "title": "Validate 401 Unauthorized JSON error schema ({ error: string }) when token is missing",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC34",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (403 Forbidden Error Schema)",
+      "title": "Validate 403 Forbidden JSON error schema ({ error: string }) with invalid JWT signature",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC35",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Protocol & Data Integrity (Content-Type + SUT Default Coupons Intact)",
+      "title": "Verify Content-Type: application/json header and SUT default coupons (SAVE10, BIGBUY, VIP100, EXPIRED) remain intact",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC36",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Security Testing — Auth Scheme Enforcement",
+      "title": "Sai Auth Scheme: Authorization: Basic <valid_jwt> và raw <valid_jwt> không có tiền tố Bearer",
+      "httpStatuses": [
+        200,
+        401
+      ],
+      "requestCount": 2,
+      "apiAssertions": {
+        "total": 6,
+        "passed": 4,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-GET-TC36a (Basic scheme)] Status code is in [401,403]: Actual status: 200, body: [{\"id\":1,\"code\":\"SAVE10\",\"type\":\"percent\",\"discount_value\":10,\"min_order_amount\":300000,\"expired_at\":\"2099-12-31\",\"is_active\":1,\"max_uses_per_user\":1},{\"id\":2,\"code\":\"BIGBUY\",\"type\":\"fixed\",\"discount_value\":50000,\"min_order_amount\":500000,\"expired_at\":\"2099-12-31\",\"is_active\":1,\"max_uses_per_user\":1: expected [ 401, 403 ] to include 200",
+        "[API] [FR17-GET-TC36a (Basic scheme)] Response matches JSON Schema 'apiError': Schema errors: data should be object: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR17-GET-TC37",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Security Testing — Stale / Orphan Admin JWT",
+      "title": "JWT chữ ký hợp lệ nhưng thuộc tài khoản Admin đã bị xóa hoặc bị hạ quyền xuống role='user' trong DB",
+      "httpStatuses": [
+        200,
+        200
+      ],
+      "requestCount": 2,
+      "apiAssertions": {
+        "total": 6,
+        "passed": 2,
+        "failed": 4
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-GET-TC37a (Deleted Admin ID=999991)] Status code is in [401,403]: Actual status: 200, body: [{\"id\":1,\"code\":\"SAVE10\",\"type\":\"percent\",\"discount_value\":10,\"min_order_amount\":300000,\"expired_at\":\"2099-12-31\",\"is_active\":1,\"max_uses_per_user\":1},{\"id\":2,\"code\":\"BIGBUY\",\"type\":\"fixed\",\"discount_value\":50000,\"min_order_amount\":500000,\"expired_at\":\"2099-12-31\",\"is_active\":1,\"max_uses_per_user\":1: expected [ 401, 403 ] to include 200",
+        "[API] [FR17-GET-TC37a (Deleted Admin ID=999991)] Response matches JSON Schema 'apiError': Schema errors: data should be object: expected false to be true",
+        "[API] [FR17-GET-TC37b (Downgraded Admin -> DB role='user')] Status code is in [401,403]: Actual status: 200, body: [{\"id\":1,\"code\":\"SAVE10\",\"type\":\"percent\",\"discount_value\":10,\"min_order_amount\":300000,\"expired_at\":\"2099-12-31\",\"is_active\":1,\"max_uses_per_user\":1},{\"id\":2,\"code\":\"BIGBUY\",\"type\":\"fixed\",\"discount_value\":50000,\"min_order_amount\":500000,\"expired_at\":\"2099-12-31\",\"is_active\":1,\"max_uses_per_user\":1: expected [ 401, 403 ] to include 200",
+        "[API] [FR17-GET-TC37b (Downgraded Admin -> DB role='user')] Response matches JSON Schema 'apiError': Schema errors: data should be object: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR17-GET-TC38",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Boundary Value Analysis (BVA)",
+      "title": "Biên ngay sau hết hạn (expired_at = now - 1s) & cận trên discount_value fixed (999999999) và số thập phân (12.5)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC39",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Domain Partitioning & BVA (String Length & UTF-8)",
+      "title": "Cận trên độ dài code (255 ký tự) & ký tự Unicode/tiếng Việt có dấu (GIẢM_50%_TẾT)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-GET-TC40",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Security Headers (SEC-07) & HTTP Protocol Validation",
+      "title": "Kiểm tra Security/Cache Headers (Cache-Control: no-store, X-Content-Type-Options: nosniff) & HTTP Method không hợp lệ (PUT /api/coupons)",
+      "httpStatuses": [
+        200,
+        404
+      ],
+      "requestCount": 2,
+      "apiAssertions": {
+        "total": 6,
+        "passed": 3,
+        "failed": 3
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-GET-TC40a (Security/Cache Headers on GET)] Security headers Cache-Control: no-store and X-Content-Type-Options: nosniff are set: Missing or invalid Cache-Control header: expected '' to include 'no-store'",
+        "[API] [FR17-GET-TC40b (Invalid HTTP Method PUT /api/coupons)] Content-Type includes application/json: expected 'text/html; charset=utf-8' to include 'application/json'",
+        "[API] [FR17-GET-TC40b (Invalid HTTP Method PUT /api/coupons)] Response is clean JSON with error field (not HTML): Expected JSON Content-Type: expected 'text/html; charset=utf-8' to include 'application/json'"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC01",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Percent Coupon)",
+      "title": "Create valid percent coupon (15%, min=200000, max=1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC02",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Fixed Coupon)",
+      "title": "Create valid fixed coupon (50000 VND, min=300000, max=2)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC03",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Missing code)",
+      "title": "Reject creation when mandatory code field is missing",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC03 - Reject creation when mandatory code field is missing] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":204}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC03 - Reject creation when mandatory code field is missing] Error response contains non-empty error string: expected { message: 'Coupon created', id: 204 } to have property 'error'",
+        "[DB] noNullCodeInserted: expected=0, actual=4"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC04",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Empty code)",
+      "title": "Reject creation when code is empty string ''",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC04 - Reject creation when code is empty string ''] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":205}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC04 - Reject creation when code is empty string ''] Error response contains non-empty error string: expected { message: 'Coupon created', id: 205 } to have property 'error'",
+        "[DB] couponExists: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC05",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (code min length = 1)",
+      "title": "Create coupon with minimum valid 1-character code 'P'",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC06",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Unknown type)",
+      "title": "Reject creation when type is invalid ('cashback')",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC06 - Reject creation when type is invalid ('cashback')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":207}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC06 - Reject creation when type is invalid ('cashback')] Error response contains non-empty error string: expected { message: 'Coupon created', id: 207 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC06: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC07",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Missing type)",
+      "title": "Reject creation when mandatory type field is missing",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC07 - Reject creation when mandatory type field is missing] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":208}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC07 - Reject creation when mandatory type field is missing] Error response contains non-empty error string: expected { message: 'Coupon created', id: 208 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC07: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC08",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (discount_value = 0)",
+      "title": "Reject creation when discount_value is 0 (non-positive boundary)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC08 - Reject creation when discount_value is 0 (non-positive boundary)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":209}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC08 - Reject creation when discount_value is 0 (non-positive boundary)] Error response contains non-empty error string: expected { message: 'Coupon created', id: 209 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC08: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC09",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Negative discount_value)",
+      "title": "Reject creation when discount_value is negative (-10)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC09 - Reject creation when discount_value is negative (-10)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":210}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC09 - Reject creation when discount_value is negative (-10)] Error response contains non-empty error string: expected { message: 'Coupon created', id: 210 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC09: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC10",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (discount_value = 1, minimum positive)",
+      "title": "Create coupon at minimum valid positive discount_value = 1",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC11",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (percent discount_value = 100, upper bound)",
+      "title": "Create percent coupon at maximum valid discount_value = 100",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC12",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (percent discount_value = 101, above upper bound)",
+      "title": "Reject percent coupon when discount_value = 101 exceeds 100%",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC12 - Reject percent coupon when discount_value = 101 exceeds 100%] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":213}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC12 - Reject percent coupon when discount_value = 101 exceeds 100%] Error response contains non-empty error string: expected { message: 'Coupon created', id: 213 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC12: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC13",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (min_order_amount = 0, lower bound)",
+      "title": "Create coupon with minimum valid min_order_amount = 0",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC14",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (min_order_amount = -1, below lower bound)",
+      "title": "Reject creation when min_order_amount = -1 is below 0",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC14 - Reject creation when min_order_amount = -1 is below 0] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":215}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC14 - Reject creation when min_order_amount = -1 is below 0] Error response contains non-empty error string: expected { message: 'Coupon created', id: 215 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC14: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC15",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Malformed expired_at)",
+      "title": "Reject creation when expired_at is not a valid date string",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC15 - Reject creation when expired_at is not a valid date string] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":216}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC15 - Reject creation when expired_at is not a valid date string] Error response contains non-empty error string: expected { message: 'Coupon created', id: 216 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC15: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC16",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (max_uses_per_user = 0, below min 1)",
+      "title": "Reject creation when max_uses_per_user = 0 (exposes '|| 1' bug)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC16 - Reject creation when max_uses_per_user = 0 (exposes '|| 1' bug)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":217}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC16 - Reject creation when max_uses_per_user = 0 (exposes '|| 1' bug)] Error response contains non-empty error string: expected { message: 'Coupon created', id: 217 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC16: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC17",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (NonExistent -> Active 0/1)",
+      "title": "Transition coupon from NonExistent to Active (0/1) with zero initial usage",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC18",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (NonExistent -> Active 0/5)",
+      "title": "Transition multi-use coupon from NonExistent to Active (0/5)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC19",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Duplicate code in Active 0/1 state)",
+      "title": "Reject duplicate code when existing coupon is Active (0/1) and preserve original fields",
+      "httpStatuses": [
+        500
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC19 - Reject duplicate code when existing coupon is Active (0/1) and preserve original fields] Status code is in [409, 400]: Actual status: 500 | Body: {\"error\":\"SQLITE_CONSTRAINT: UNIQUE constraint failed: coupons.code\"}: expected [ 409, 400 ] to include 500"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC20",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Duplicate code in Exhausted 1/1 state)",
+      "title": "Reject duplicate code when existing coupon is Exhausted (1/1) and preserve coupon_usage",
+      "httpStatuses": [
+        500
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC20 - Reject duplicate code when existing coupon is Exhausted (1/1) and preserve coupon_usage] Status code is in [409, 400]: Actual status: 500 | Body: {\"error\":\"SQLITE_CONSTRAINT: UNIQUE constraint failed: coupons.code\"}: expected [ 409, 400 ] to include 500"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC21",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Duplicate code when existing is_active = 0)",
+      "title": "Reject duplicate code when existing coupon is inactive (is_active = 0)",
+      "httpStatuses": [
+        500
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC21 - Reject duplicate code when existing coupon is inactive (is_active = 0)] Status code is in [409, 400]: Actual status: 500 | Body: {\"error\":\"SQLITE_CONSTRAINT: UNIQUE constraint failed: coupons.code\"}: expected [ 409, 400 ] to include 500"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC22",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (NonExistent -> Already Expired Rejected)",
+      "title": "Reject creation of coupon with past expired_at ('2020-01-01')",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC22 - Reject creation of coupon with past expired_at ('2020-01-01')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":220}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC22 - Reject creation of coupon with past expired_at ('2020-01-01')] Error response contains non-empty error string: expected { message: 'Coupon created', id: 220 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC22: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC23",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Missing Authorization Header)",
+      "title": "Reject POST /api/admin/coupons without Authorization header",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC24",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Invalid JWT Signature)",
+      "title": "Reject POST /api/admin/coupons with tampered/invalid JWT signature",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC25",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Expired JWT Token)",
+      "title": "Reject POST /api/admin/coupons with expired JWT token",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC26",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (FR-12 & SEC-03: Role Escalation by Normal User)",
+      "title": "Reject POST /api/admin/coupons when called by valid non-admin user (role='user')",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC26 - Reject POST /api/admin/coupons when called by valid non-admin user (role='user')] Status code is in [403]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":221}: expected [ 403 ] to include 200",
+        "[API] [FR17-POST-TC26 - Reject POST /api/admin/coupons when called by valid non-admin user (role='user')] Error response contains non-empty error string: expected { message: 'Coupon created', id: 221 } to have property 'error'",
+        "[DB] couponExists:FR17_POST_TC26: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC27",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection in code)",
+      "title": "Prevent SQL Injection DROP TABLE payload in coupon code",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC28",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: XSS Payload in code)",
+      "title": "Prevent XSS script payload in coupon code",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 2,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC28 - Prevent XSS script payload in coupon code] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":223}: expected [ 400 ] to include 200",
+        "[DB] couponExists:FR17_POST_TC28<script>alert(1)</script>: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC29",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-06: Mass Assignment of Forbidden Fields)",
+      "title": "Ignore extra forbidden fields (id=99999, is_active=0, role='admin') in request body",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC30",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Sensitive Data & Internal SQLite Error Exposure)",
+      "title": "Duplicate code error must not leak SQLITE_CONSTRAINT, password, or SECRET_KEY and must not return 500",
+      "httpStatuses": [
+        500
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 1,
+        "failed": 3
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC30 - Duplicate code error must not leak SQLITE_CONSTRAINT, password, or SECRET_KEY and must not return 500] Status code is in [400, 409]: Actual status: 500 | Body: {\"error\":\"SQLITE_CONSTRAINT: UNIQUE constraint failed: coupons.code\"}: expected [ 400, 409 ] to include 500",
+        "[API] [FR17-POST-TC30 - Duplicate code error must not leak SQLITE_CONSTRAINT, password, or SECRET_KEY and must not return 500] Status code is NOT in [500]: Unexpected forbidden status: 500: expected [ 500 ] to not include 500",
+        "[API] [FR17-POST-TC30 - Duplicate code error must not leak SQLITE_CONSTRAINT, password, or SECRET_KEY and must not return 500] Response does not leak sensitive or internal strings: Leaked forbidden string: SQLITE_CONSTRAINT: expected '{\"error\":\"sqlite_constraint: unique c…' to not include 'sqlite_constraint'"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC31",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200/201 Success Response)",
+      "title": "Validate 200/201 JSON schema { message: string, id: integer > 0 }",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC32",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (400/409 Error Response)",
+      "title": "Validate 400/409 JSON error schema { error: string } on duplicate code",
+      "httpStatuses": [
+        500
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 2,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC32 - Validate 400/409 JSON error schema { error: string } on duplicate code] Status code is in [400, 409]: Actual status: 500 | Body: {\"error\":\"SQLITE_CONSTRAINT: UNIQUE constraint failed: coupons.code\"}: expected [ 400, 409 ] to include 500"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC33",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (401/403 Unauthorized Error Response)",
+      "title": "Validate 401/403 JSON error schema { error: string } on unauthorized request",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-POST-TC34",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (Type Safety - Non-numeric discount_value & min_order_amount)",
+      "title": "Reject non-numeric strings for discount_value and min_order_amount",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC34 - Reject non-numeric strings for discount_value and min_order_amount] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":226}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC34 - Reject non-numeric strings for discount_value and min_order_amount] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[DB] couponExists:FR17_POST_TC34: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC35",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (Empty JSON Body {})",
+      "title": "Reject empty JSON object {} with 400 error schema",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC35 - Reject empty JSON object {} with 400 error schema] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":227}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC35 - Reject empty JSON object {} with 400 error schema] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[DB] noNullCodeInserted: expected=0, actual=4"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC36",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Domain Partitioning — Missing Required Fields / Null",
+      "title": "Thiếu riêng lẻ các trường bắt buộc còn lại (discount_value, expired_at, min_order_amount, max_uses_per_user) hoặc truyền max_uses_per_user: null",
+      "httpStatuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "requestCount": 5,
+      "apiAssertions": {
+        "total": 10,
+        "passed": 0,
+        "failed": 10
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC36a (Missing discount_value)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":228}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36a (Missing discount_value)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR17-POST-TC36b (Missing expired_at)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":229}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36b (Missing expired_at)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR17-POST-TC36c (Missing min_order_amount)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":230}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36c (Missing min_order_amount)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR17-POST-TC36d (Missing max_uses_per_user)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":231}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36d (Missing max_uses_per_user)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR17-POST-TC36e (max_uses_per_user: null)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":232}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36e (max_uses_per_user: null)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[DB] couponExists:FR17_POST_TC36_A: expected=false, actual=true",
+        "[DB] couponExists:FR17_POST_TC36_B: expected=false, actual=true",
+        "[DB] couponExists:FR17_POST_TC36_C: expected=false, actual=true",
+        "[DB] couponExists:FR17_POST_TC36_D: expected=false, actual=true",
+        "[DB] couponExists:FR17_POST_TC36_E: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC37",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "BVA & Type Safety — max_uses_per_user",
+      "title": "BVA âm (-1, truthy trong JS) và số thập phân (1.5) cho max_uses_per_user",
+      "httpStatuses": [
+        200,
+        200
+      ],
+      "requestCount": 2,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 0,
+        "failed": 4
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC37a (max_uses_per_user = -1)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":233}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC37a (max_uses_per_user = -1)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR17-POST-TC37b (max_uses_per_user = 1.5)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":234}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC37b (max_uses_per_user = 1.5)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[DB] couponExists:FR17_POST_TC37_NEG: expected=false, actual=true",
+        "[DB] couponExists:FR17_POST_TC37_FLT: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC38",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Domain Partitioning / Normalization",
+      "title": "code chỉ gồm khoảng trắng ('   ') & trùng code khác hoa/thường hoặc có khoảng trắng thừa",
+      "httpStatuses": [
+        200,
+        200,
+        200
+      ],
+      "requestCount": 3,
+      "apiAssertions": {
+        "total": 6,
+        "passed": 0,
+        "failed": 6
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC38a (Whitespace-only code '   ')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":235}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC38a (Whitespace-only code '   ')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR17-POST-TC38b (Case-insensitive duplicate 'fr17_post_tc38_dup')] Status code is in [400, 409]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":236}: expected [ 400, 409 ] to include 200",
+        "[API] [FR17-POST-TC38b (Case-insensitive duplicate 'fr17_post_tc38_dup')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR17-POST-TC38c (Padded duplicate ' FR17_POST_TC38_DUP ')] Status code is in [400, 409]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":237}: expected [ 400, 409 ] to include 200",
+        "[API] [FR17-POST-TC38c (Padded duplicate ' FR17_POST_TC38_DUP ')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[DB] couponExists:   : expected=false, actual=true",
+        "[DB] couponExists:fr17_post_tc38_dup: expected=false, actual=true",
+        "[DB] couponExists: FR17_POST_TC38_DUP : expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC39",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "BVA (Payload Size / DoS) & Enum Case-Sensitivity",
+      "title": "Cận trên độ dài code cực lớn (10.000 ký tự) & type viết hoa sai quy chuẩn ('PERCENT', 'Fixed')",
+      "httpStatuses": [
+        200,
+        200,
+        200
+      ],
+      "requestCount": 3,
+      "apiAssertions": {
+        "total": 6,
+        "passed": 0,
+        "failed": 6
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC39a (10,000-char code)] Status code is in [400, 413]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":238}: expected [ 400, 413 ] to include 200",
+        "[API] [FR17-POST-TC39a (10,000-char code)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR17-POST-TC39b (type = 'PERCENT')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":239}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC39b (type = 'PERCENT')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR17-POST-TC39c (type = 'Fixed')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":240}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC39c (type = 'Fixed')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[DB] couponExists:FR17_POST_TC39_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX: expected=false, actual=true",
+        "[DB] couponExists:FR17_POST_TC39_UPPER: expected=false, actual=true",
+        "[DB] couponExists:FR17_POST_TC39_MIXED: expected=false, actual=true"
+      ]
+    },
+    {
+      "id": "FR17-POST-TC40",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Protocol Error Handling & JWT Edge Cases",
+      "title": "Malformed JSON, sai Content-Type (text/plain) và JWT edge cases (alg: none, Bearer rỗng)",
+      "httpStatuses": [
+        400,
+        500,
+        403,
+        401
+      ],
+      "requestCount": 4,
+      "apiAssertions": {
+        "total": 12,
+        "passed": 7,
+        "failed": 5
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-POST-TC40a (Malformed JSON)] Clean JSON error response (no HTML stack trace): Content-Type must include application/json: expected 'text/html; charset=utf-8' to include 'application/json'",
+        "[API] [FR17-POST-TC40a (Malformed JSON)] Response matches Ajv Draft-07 schema (apiError): Response must be valid JSON for schema validation: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>SyntaxError: Unexpected end of JSON input<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/eshop-sut/backend: expected JSONError: Unexpected token '<' at 1:1\n<!… { row: 1 } to be null",
+        "[API] [FR17-POST-TC40b (Content-Type: text/plain)] Status code is in [400, 415]: Actual status: 500 | Body: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;code&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/eshop-sut/backend/ser: expected [ 400, 415 ] to include 500",
+        "[API] [FR17-POST-TC40b (Content-Type: text/plain)] Clean JSON error response (no HTML stack trace): Content-Type must include application/json: expected 'text/html; charset=utf-8' to include 'application/json'",
+        "[API] [FR17-POST-TC40b (Content-Type: text/plain)] Response matches Ajv Draft-07 schema (apiError): Response must be valid JSON for schema validation: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;code&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/eshop-sut/backend/ser: expected JSONError: Unexpected token '<' at 1:1\n<!… { row: 1 } to be null"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC01",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Active Percent Coupon)",
+      "title": "Delete existing valid active percent coupon by ID",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC02",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Active Fixed Coupon)",
+      "title": "Delete existing valid active fixed coupon by ID",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC03",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Inactive Coupon is_active=0)",
+      "title": "Delete existing inactive coupon (is_active = 0)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC04",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Expired Coupon)",
+      "title": "Delete existing expired coupon (expired_at = 2020-01-01)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC05",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Minimum Attribute Boundaries: min_order=0, max_uses=1, discount=1)",
+      "title": "Delete coupon with minimum boundary attributes (min_order_amount=0, max_uses_per_user=1, discount_value=1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC06",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Non-existent ID)",
+      "title": "Delete non-existent coupon ID (999999) returns 404 Not Found",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC06 - Delete non-existent coupon ID (999999) returns 404 Not Found] HTTP status is in [404]: expected [ 404 ] to include 200",
+        "[API] [FR17-DEL-TC06 - Delete non-existent coupon ID (999999) returns 404 Not Found] Response contains non-empty error string: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC07",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Zero Path Param id=0)",
+      "title": "Delete with boundary coupon ID = 0 returns 400 or 404",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC07 - Delete with boundary coupon ID = 0 returns 400 or 404] HTTP status is in [400, 404]: expected [ 400, 404 ] to include 200",
+        "[API] [FR17-DEL-TC07 - Delete with boundary coupon ID = 0 returns 400 or 404] Response contains non-empty error string: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC08",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Negative Path Param id=-1)",
+      "title": "Delete with negative coupon ID = -1 returns 400 or 404",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC08 - Delete with negative coupon ID = -1 returns 400 or 404] HTTP status is in [400, 404]: expected [ 400, 404 ] to include 200",
+        "[API] [FR17-DEL-TC08 - Delete with negative coupon ID = -1 returns 400 or 404] Response contains non-empty error string: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC09",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Non-numeric ID 'abc')",
+      "title": "Delete with non-numeric coupon ID ('abc') returns 400 Bad Request",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC09 - Delete with non-numeric coupon ID ('abc') returns 400 Bad Request] HTTP status is in [400]: expected [ 400 ] to include 200",
+        "[API] [FR17-DEL-TC09 - Delete with non-numeric coupon ID ('abc') returns 400 Bad Request] Response contains non-empty error string: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC10",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Float ID '1.5')",
+      "title": "Delete with floating-point coupon ID ('1.5') returns 400 Bad Request",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC10 - Delete with floating-point coupon ID ('1.5') returns 400 Bad Request] HTTP status is in [400]: expected [ 400 ] to include 200",
+        "[API] [FR17-DEL-TC10 - Delete with floating-point coupon ID ('1.5') returns 400 Bad Request] Response contains non-empty error string: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC11",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Upper Boundary INT32_MAX = 2147483647)",
+      "title": "Delete with INT32_MAX coupon ID (2147483647, non-existent) returns 404 Not Found",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC11 - Delete with INT32_MAX coupon ID (2147483647, non-existent) returns 404 Not Found] HTTP status is in [404]: expected [ 404 ] to include 200",
+        "[API] [FR17-DEL-TC11 - Delete with INT32_MAX coupon ID (2147483647, non-existent) returns 404 Not Found] Response contains non-empty error string: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC12",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Targeted Deletion Isolation)",
+      "title": "Deleting coupon A removes only A and leaves sibling coupon B intact",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC13",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "State Transitions",
+      "technique": "State Transition (S0 0/1 Unused -> Deleted)",
+      "title": "Delete unused single-use coupon in S0 (0/1) state",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC14",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "State Transitions",
+      "technique": "State Transition (S1 1/1 Exhausted -> Deleted)",
+      "title": "Delete exhausted single-use coupon in S1 (1/1) state with 1 seeded usage",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC15",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "State Transitions",
+      "technique": "State Transition (S1 1/2 Partially Used -> Deleted)",
+      "title": "Delete partially used multi-use coupon in S1 (1/2) state",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC16",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "State Transitions",
+      "technique": "State Transition (S2 2/2 Exhausted Multi-Use -> Deleted)",
+      "title": "Delete exhausted multi-use coupon in S2 (2/2) state",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC17",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "State Transitions",
+      "technique": "State Transition (S3 3/2 Over-Limit -> Deleted)",
+      "title": "Delete coupon in S3 (3/2) over-limit usage state",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC18",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "State Transitions",
+      "technique": "State Transition (Multi-User Usage A:1/2, B:2/2 -> Deleted)",
+      "title": "Delete coupon used by multiple users (User A: 1/2, User B: 2/2)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC19",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage Isolation Across Coupons)",
+      "title": "Deleting coupon A (with 1 usage) preserves coupon B and coupon B's usage (count = 1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC20",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "State Transitions",
+      "technique": "State Transition (Deleted -> Delete Again / Idempotency)",
+      "title": "Deleting an already-deleted / absent coupon ID (888888) returns 404 Not Found",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC20 - Deleting an already-deleted / absent coupon ID (888888) returns 404 Not Found] HTTP status is in [404]: expected [ 404 ] to include 200",
+        "[API] [FR17-DEL-TC20 - Deleting an already-deleted / absent coupon ID (888888) returns 404 Not Found] Response contains non-empty error string: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC21",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "State Transitions",
+      "technique": "State Transition (S0 0/5 -> Deleted & DB Consistency)",
+      "title": "Delete multi-use coupon (max_uses_per_user=5, 0 usages) and verify table integrity",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC22",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Missing Authorization Header)",
+      "title": "Reject DELETE /api/admin/coupons/:id without Authorization header (401)",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC23",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Empty Bearer Token Header)",
+      "title": "Reject DELETE /api/admin/coupons/:id with empty Bearer token ('Authorization: Bearer ')",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC24",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Invalid JWT Signature)",
+      "title": "Reject DELETE /api/admin/coupons/:id with tampered/invalid JWT signature",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC25",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Expired JWT Token)",
+      "title": "Reject DELETE /api/admin/coupons/:id with expired JWT token",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC26",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Forged alg:none JWT)",
+      "title": "Reject DELETE /api/admin/coupons/:id with unsigned JWT crafted with alg: 'none'",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC27",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Security Testing",
+      "technique": "Security (FR-12, SEC-03: Privilege / Role Escalation - Regular User)",
+      "title": "Reject DELETE /api/admin/coupons/:id from valid non-admin user (role='user') with 403 Forbidden",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC27 - Reject DELETE /api/admin/coupons/:id from valid non-admin user (role='user') with 403 Forbidden] HTTP status is in [403]: expected [ 403 ] to include 200",
+        "[API] [FR17-DEL-TC27 - Reject DELETE /api/admin/coupons/:id from valid non-admin user (role='user') with 403 Forbidden] Response contains non-empty error string: expected undefined to be a string",
+        "[DB] couponExists:FR17_DEL_TC27: expected=true, actual=false"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC28",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection on Path Param :id)",
+      "title": "SQL Injection payload ('1 OR 1=1') in :id must not delete seeded or default coupons",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC28 - SQL Injection payload ('1 OR 1=1') in :id must not delete seeded or default coupons] HTTP status is in [400, 404]: expected [ 400, 404 ] to include 200",
+        "[API] [FR17-DEL-TC28 - SQL Injection payload ('1 OR 1=1') in :id must not delete seeded or default coupons] Response contains non-empty error string: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC29",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: XSS Payload on Path Param :id)",
+      "title": "XSS payload ('<script>alert(1)</script>') in :id returns safe JSON error without raw HTML",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 2,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC29 - XSS payload ('<script>alert(1)</script>') in :id returns safe JSON error without raw HTML] HTTP status is in [400, 404]: expected [ 400, 404 ] to include 200",
+        "[API] [FR17-DEL-TC29 - XSS payload ('<script>alert(1)</script>') in :id returns safe JSON error without raw HTML] Response contains non-empty error string: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC30",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Sensitive Data Exposure Check)",
+      "title": "DELETE /api/admin/coupons/:id response does not leak password, SECRET_KEY, reset_token, or SQLITE_ internals",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC31",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK Success Schema)",
+      "title": "Validate 200 OK JSON schema ({ message: string }) on successful coupon deletion",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC32",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (404 Not Found Error Schema)",
+      "title": "Validate 404 Not Found JSON error schema ({ error: string }) for non-existent coupon ID",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC32 - Validate 404 Not Found JSON error schema ({ error: string }) for non-existent coupon ID] HTTP status is in [404]: expected [ 404 ] to include 200",
+        "[API] [FR17-DEL-TC32 - Validate 404 Not Found JSON error schema ({ error: string }) for non-existent coupon ID] Response matches JSON Schema (apiError): data should NOT have additional properties, data should have required property 'error': expected false to deeply equal true"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC33",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (401 Unauthorized Error Schema)",
+      "title": "Validate 401 Unauthorized JSON error schema ({ error: string }) when JWT is missing",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC34",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (403 Forbidden Error Schema)",
+      "title": "Validate 403 Forbidden JSON error schema ({ error: string }) when JWT signature is invalid",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC35",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Schema Validation & Protocol",
+      "technique": "Protocol Tolerance (DELETE with Unexpected JSON Body)",
+      "title": "DELETE with unexpected JSON body ({ force: true }) is handled cleanly and deletes target coupon",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR17-DEL-TC36",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Extended (Student-Designed)",
+      "technique": "State Transition & DB Referential Integrity (Orphaned Records)",
+      "title": "Kiểm tra dữ liệu mồ côi (Orphaned Records) trong bảng coupon_usage sau khi xóa coupon đã được sử dụng",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[DB] usageCountByUser:fr17_del_tc36_u1@fr17test.local: expected=0, actual=2"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC37",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Extended (Student-Designed)",
+      "technique": "State Transition / Idempotency (Double-DELETE)",
+      "title": "Double-DELETE thực sự trên cùng một ID vừa tồn tại (Active -> Deleted -> Delete Again)",
+      "httpStatuses": [
+        200,
+        200
+      ],
+      "requestCount": 2,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 2,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC37b (2nd DELETE same ID: Deleted -> 404)] HTTP status is in [404]: expected [ 404 ] to include 200",
+        "[API] [FR17-DEL-TC37b (2nd DELETE same ID: Deleted -> 404)] Response matches JSON Schema (apiError): data should NOT have additional properties, data should have required property 'error': expected false to deeply equal true"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC38",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Extended (Student-Designed)",
+      "technique": "Boundary Value Analysis — Special Numeric Values on :id",
+      "title": "BVA giá trị số đặc biệt trên :id (INT64_MAX+1 / 99999999999999999999, 1e2, NaN, Infinity)",
+      "httpStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "requestCount": 4,
+      "apiAssertions": {
+        "total": 8,
+        "passed": 0,
+        "failed": 8
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC38a (:id = 99999999999999999999)] HTTP status is in [400, 404]: expected [ 400, 404 ] to include 200",
+        "[API] [FR17-DEL-TC38a (:id = 99999999999999999999)] Response matches JSON Schema (apiError): data should NOT have additional properties, data should have required property 'error': expected false to deeply equal true",
+        "[API] [FR17-DEL-TC38b (:id = 1e2)] HTTP status is in [400, 404]: expected [ 400, 404 ] to include 200",
+        "[API] [FR17-DEL-TC38b (:id = 1e2)] Response matches JSON Schema (apiError): data should NOT have additional properties, data should have required property 'error': expected false to deeply equal true",
+        "[API] [FR17-DEL-TC38c (:id = NaN)] HTTP status is in [400]: expected [ 400 ] to include 200",
+        "[API] [FR17-DEL-TC38c (:id = NaN)] Response matches JSON Schema (apiError): data should NOT have additional properties, data should have required property 'error': expected false to deeply equal true",
+        "[API] [FR17-DEL-TC38d (:id = Infinity)] HTTP status is in [400]: expected [ 400 ] to include 200",
+        "[API] [FR17-DEL-TC38d (:id = Infinity)] Response matches JSON Schema (apiError): data should NOT have additional properties, data should have required property 'error': expected false to deeply equal true"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC39",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Extended (Student-Designed)",
+      "technique": "Domain Partitioning — Parameter Confusion (code vs id)",
+      "title": "Truyền mã code của coupon đang tồn tại thay vì numeric :id vào path parameter",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC39 - Truyền mã code của coupon đang tồn tại thay vì numeric :id vào path parameter] HTTP status is in [400]: expected [ 400 ] to include 200",
+        "[API] [FR17-DEL-TC39 - Truyền mã code của coupon đang tồn tại thay vì numeric :id vào path parameter] Response matches JSON Schema (apiError): data should NOT have additional properties, data should have required property 'error': expected false to deeply equal true"
+      ]
+    },
+    {
+      "id": "FR17-DEL-TC40",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "category": "Extended (Student-Designed)",
+      "technique": "Protocol & Security (Missing :id, Stale Admin JWT, Basic Auth Scheme)",
+      "title": "Thiếu path parameter :id (DELETE /api/admin/coupons/), xóa bằng JWT Admin đã bị xóa khỏi DB & sai Auth Scheme (Basic)",
+      "httpStatuses": [
+        404,
+        200,
+        200
+      ],
+      "requestCount": 3,
+      "apiAssertions": {
+        "total": 9,
+        "passed": 3,
+        "failed": 6
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR17-DEL-TC40a (Missing :id -> DELETE /api/admin/coupons/)] Error response is valid JSON (not Express default HTML): Content-Type must include application/json: expected 'text/html; charset=utf-8' to include 'application/json'",
+        "[API] [FR17-DEL-TC40a (Missing :id -> DELETE /api/admin/coupons/)] Response matches JSON Schema (apiError): Response body must be valid JSON: expected 'Unexpected token \\'<\\' at 1:1\\n<!DOCT…' to deeply equal null",
+        "[API] [FR17-DEL-TC40b (Deleted Admin JWT ID=999992)] HTTP status is in [401, 403]: expected [ 401, 403 ] to include 200",
+        "[API] [FR17-DEL-TC40b (Deleted Admin JWT ID=999992)] Response matches JSON Schema (apiError): data should NOT have additional properties, data should have required property 'error': expected false to deeply equal true",
+        "[API] [FR17-DEL-TC40c (Wrong Auth Scheme: Basic <valid_jwt>)] HTTP status is in [401, 403]: expected [ 401, 403 ] to include 200",
+        "[API] [FR17-DEL-TC40c (Wrong Auth Scheme: Basic <valid_jwt>)] Response matches JSON Schema (apiError): data should NOT have additional properties, data should have required property 'error': expected false to deeply equal true",
+        "[DB] couponExists:FR17_DEL_TC40: expected=true, actual=false"
+      ]
+    }
+  ]
+}

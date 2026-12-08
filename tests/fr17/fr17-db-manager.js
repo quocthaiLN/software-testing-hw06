@@ -318,22 +318,63 @@ async function verifyCases(db, cases, jsonOutput) {
     const checks = [];
     const check = tc.dbPostCheck;
 
-    // 1. couponExists
-    for (const item of check.couponExists || []) {
-      const row = await dbGet(db, "SELECT id, code FROM coupons WHERE code = ?", [item.code]);
+    const toArr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+
+    // 1. couponExists (supports optional inline fields and idNotEqual)
+    for (const item of toArr(check.couponExists)) {
+      const row = await dbGet(db, "SELECT * FROM coupons WHERE code = ?", [item.code]);
       const actualExists = Boolean(row);
-      const ok = actualExists === item.expectedExists;
+      const expectedExists =
+        item.expectedExists !== undefined ? item.expectedExists : item.expected;
+      const ok = actualExists === expectedExists;
       checks.push({
         type: "couponExists",
         code: item.code,
-        expected: item.expectedExists,
+        expected: expectedExists,
         actual: actualExists,
         pass: ok,
+      });
+      if (row && item.fields) {
+        for (const [k, expectedVal] of Object.entries(item.fields)) {
+          const actualVal = row[k];
+          checks.push({
+            type: "couponFieldEquals",
+            code: item.code,
+            field: k,
+            expected: expectedVal,
+            actual: actualVal,
+            pass: actualVal === expectedVal,
+          });
+        }
+      }
+      if (row && item.idNotEqual !== undefined) {
+        checks.push({
+          type: "couponIdNotEqual",
+          code: item.code,
+          expected: `!== ${item.idNotEqual}`,
+          actual: row.id,
+          pass: row.id !== item.idNotEqual,
+        });
+      }
+    }
+
+    // 1b. noNullCodeInserted
+    if (check.noNullCodeInserted) {
+      const nullRow = await dbGet(
+        db,
+        "SELECT COUNT(*) AS cnt FROM coupons WHERE code IS NULL OR TRIM(code) = ''"
+      );
+      const cnt = nullRow ? nullRow.cnt : 0;
+      checks.push({
+        type: "noNullCodeInserted",
+        expected: 0,
+        actual: cnt,
+        pass: cnt === 0,
       });
     }
 
     // 2. couponFieldEquals
-    for (const item of check.couponFieldEquals || []) {
+    for (const item of toArr(check.couponFieldEquals)) {
       const row = await dbGet(db, "SELECT * FROM coupons WHERE code = ?", [item.code]);
       if (!row) {
         checks.push({
@@ -360,8 +401,9 @@ async function verifyCases(db, cases, jsonOutput) {
     }
 
     // 3. usageCountByPair
-    for (const item of check.usageCountByPair || []) {
-      const coupon = await dbGet(db, "SELECT id FROM coupons WHERE code = ?", [item.couponCode]);
+    for (const item of toArr(check.usageCountByPair)) {
+      const cCode = item.couponCode || item.code;
+      const coupon = await dbGet(db, "SELECT id FROM coupons WHERE code = ?", [cCode]);
       const user = await dbGet(db, "SELECT id FROM users WHERE email = ?", [item.userEmail]);
       let actualCount = 0;
       if (coupon && user) {
@@ -374,7 +416,7 @@ async function verifyCases(db, cases, jsonOutput) {
       }
       checks.push({
         type: "usageCountByPair",
-        couponCode: item.couponCode,
+        couponCode: cCode,
         userEmail: item.userEmail,
         expected: item.expectedCount,
         actual: actualCount,
@@ -383,8 +425,9 @@ async function verifyCases(db, cases, jsonOutput) {
     }
 
     // 4. usageCountByCoupon
-    for (const item of check.usageCountByCoupon || []) {
-      const coupon = await dbGet(db, "SELECT id FROM coupons WHERE code = ?", [item.couponCode]);
+    for (const item of toArr(check.usageCountByCoupon)) {
+      const cCode = item.couponCode || item.code;
+      const coupon = await dbGet(db, "SELECT id FROM coupons WHERE code = ?", [cCode]);
       let actualCount = 0;
       if (coupon) {
         const cnt = await dbGet(
@@ -396,7 +439,7 @@ async function verifyCases(db, cases, jsonOutput) {
       }
       checks.push({
         type: "usageCountByCoupon",
-        couponCode: item.couponCode,
+        couponCode: cCode,
         expected: item.expectedCount,
         actual: actualCount,
         pass: actualCount === item.expectedCount,
@@ -404,7 +447,7 @@ async function verifyCases(db, cases, jsonOutput) {
     }
 
     // 4b. usageCountByUser (detects orphaned coupon_usage rows even after coupon row is deleted)
-    for (const item of check.usageCountByUser || []) {
+    for (const item of toArr(check.usageCountByUser)) {
       const user = await dbGet(db, "SELECT id FROM users WHERE email = ?", [item.userEmail]);
       let actualCount = 0;
       if (user) {

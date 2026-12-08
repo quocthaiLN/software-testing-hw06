@@ -342,7 +342,65 @@ Sinh viên bổ sung **15 test cases mới (5 cho mỗi API)** — nâng tổng 
 | `FR17-DEL-TC40` | `delete-coupon` | Protocol & Security (`SEC-02`) | Thiếu `:id` (`DELETE /api/admin/coupons/`), xóa bằng Orphan Admin JWT & sai Auth Scheme (`Basic`) | **Prompt quality & API characteristics:** Chưa kiểm tra thiếu path param (tránh HTML 404 của Express) và nguy cơ xóa dữ liệu bằng token admin bị thu hồi/sai scheme. |
 
 ### 5.4 Bước 4: Execute với Postman + Newman (ID 14)
-*(Chờ thực hiện — đính kèm header `X-Student-Id: 23120352`, kết quả Newman CLI & HTML report.)*
+
+Đã xây dựng và thực thi hoàn chỉnh bộ **Postman Collection**, **Postman Environment** và **script Newman tổng hợp JSON** cho toàn bộ **120 test cases** (`40` `GET /api/coupons`, `40` `POST /api/admin/coupons`, `40` `DELETE /api/admin/coupons/:id`) của `FR-17` trên SUT cục bộ (`http://localhost:3000`):
+
+- **Postman Collection:** [`tests/fr17/postman/FR17-Coupon-Management.postman_collection.json`](tests/fr17/postman/FR17-Coupon-Management.postman_collection.json) (tên `FR-17: Coupon management (CRUD)`, Postman v2.1.0, cấu trúc nhất quán `FR-02`: **3 thư mục API × 5 sub-folder đánh số `01 - ...`..`05 - ...`**, **141 request items** bao phủ 120/120 TCs; Collection-level & Per-request Pre-request Scripts gắn `X-Student-Id: 23120352`, `X-Request-*`, `X-TC-Id`, `X-TC-Signature` HMAC-SHA256, sinh JWT động cho đủ 12 `auth.mode` & giải mã `$COUPON_ID:`; 100% có Post-response Tests dùng `pm.test()`, `pm.expect()`, `Ajv` JSON Schema Draft-07).
+- **Postman Environment:** [`tests/fr17/postman/EShop-Local.postman_environment.json`](tests/fr17/postman/EShop-Local.postman_environment.json) (`EShop Local - FR-17`, 10 biến gồm `baseUrl`, `studentId: 23120352`, `signingSecret`, `jwtSecret`, `userIdsJson`, `userRolesJson`, `couponIdsJson`, `lastRequestId`, `lastRequestTimestamp`, `lastRequestSignature`).
+- **Script tự động hóa & tổng hợp JSON:** [`tests/fr17/run-fr17-newman.js`](tests/fr17/run-fr17-newman.js).
+- **Kết quả JSON xuất ra:**
+  - Raw Newman JSON: [`tests/fr17/results/fr17-newman-raw.json`](tests/fr17/results/fr17-newman-raw.json)
+  - Tổng hợp theo từng testcase (120/120 TCs): [`tests/fr17/results/fr17-testcases-results.json`](tests/fr17/results/fr17-testcases-results.json)
+- **Ảnh chụp bằng chứng Postman GUI:** [`evidences/fr17-collection-postman.png`](evidences/fr17-collection-postman.png), [`evidences/fr17-env-postman.png`](evidences/fr17-env-postman.png), [`evidences/fr17-result-postman.png`](evidences/fr17-result-postman.png).
+
+![FR-17 Postman Collection](evidences/fr17-collection-postman.png)
+![FR-17 Postman Environment](evidences/fr17-env-postman.png)
+![FR-17 Postman Runner Result](evidences/fr17-result-postman.png)
+
+#### Quy trình chạy thực tế
+
+1. **Cách 1 — Tự động trọn gói (khuyến nghị):**
+   ```bash
+   # Terminal 1: Khởi động SUT backend tại http://localhost:3000
+   node eshop-sut/backend/server.js
+
+   # Terminal 2: Seed + Export ID động + Chạy Newman + Verify DB + Cleanup + Xuất JSON 120 TCs
+   node submission/tests/fr17/run-fr17-newman.js
+   ```
+2. **Cách 2 — Chạy trên Postman Desktop GUI:**
+   ```bash
+   # Bước 1: Seed SQLite và đồng bộ userIdsJson/couponIdsJson vào Environment
+   node submission/tests/fr17/fr17-db-manager.js seed --export-env submission/tests/fr17/postman/EShop-Local.postman_environment.json
+   # Bước 2: Import FR17-Coupon-Management.postman_collection.json & EShop-Local.postman_environment.json → Run Collection
+   # Bước 3: Kiểm tra DB và dọn sạch sau khi chạy
+   node submission/tests/fr17/fr17-db-manager.js verify && node submission/tests/fr17/fr17-db-manager.js cleanup
+   ```
+
+#### Chỉ số Tổng quan Thực thi (`fr17-testcases-results.json`)
+
+| Chỉ số | `GET /api/coupons` (40 TCs) | `POST /api/admin/coupons` (40 TCs) | `DELETE /api/admin/coupons/:id` (40 TCs) | Tổng `FR-17` (120 TCs) |
+| --- | :---: | :---: | :---: | :---: |
+| **HTTP Requests gửi đi (Newman)** | 43 | 52 | 46 | **141** (`141/141` mang `X-Student-Id: 23120352`, `0` req errors) |
+| **Pre-request / Test Scripts** | 86 / 43 | 104 / 52 | 92 / 46 | **282 pre-request / 141 test scripts** |
+| **Assertions (`pm.test()`)** | — | — | — | **290/408 PASS** (`118` FAIL — 100% do lỗi thật của SUT) |
+| **Kết quả tầng API (theo TC)** | **36/40 PASS** (`4` FAIL) | **15/40 PASS** (`25` FAIL) | **25/40 PASS** (`15` FAIL) | **76/120 PASS** (`44` FAIL) |
+| **Kết quả tầng DB (`verify`)** | **9/9 PASS** (`0` FAIL) | **20/39 PASS** (`19` FAIL) | **28/31 PASS** (`3` FAIL) | **57/79 PASS** (`22` FAIL) |
+| **Kết quả Tổng hợp (API + DB)** | **36/40 PASS** (**4 FAIL**) | **15/40 PASS** (**25 FAIL**) | **24/40 PASS** (**16 FAIL**) | **75/120 PASS** (**45 FAIL**) |
+| **Trạng thái CSDL sau `cleanup`** | `0/131` test users, `0/123` test coupons, `0` usages | Dữ liệu gốc SUT nguyên vẹn (`2/2` users, `4/4` coupons) | — | **CLEAN** |
+
+#### Phân nhóm 45 Test Cases FAIL (100% là Lỗi Thực Tế của SUT)
+
+| # | Nhóm lỗi thực tế phát hiện tại SUT (`eshop-sut/backend/server.js`) | API | Mã TCs FAIL (45 TCs) |
+| :---: | --- | --- | --- |
+| 1 | **Leo thang đặc quyền — thiếu kiểm tra `role === 'admin'` (`FR-12`, `SEC-03`):** Cả 3 endpoint chỉ gắn `authenticateToken` mà không kiểm tra vai trò, cho phép tài khoản `role='user'` xem, tạo mới và xóa vĩnh viễn mã giảm giá | Cả 3 API | `GET-TC27`, `POST-TC26`, `DEL-TC27` (3 TCs) |
+| 2 | **Middleware xác thực chấp nhận sai Auth Scheme (`Basic <valid_jwt>`) (`SEC-02`):** `authHeader.split(' ')[1]` không kiểm tra tiền tố `Bearer`, để lọt `Authorization: Basic <jwt>` | `GET`, `DELETE` | `GET-TC36`, `DEL-TC40` (2 TCs) |
+| 3 | **Chấp nhận JWT của Admin đã bị xóa khỏi DB hoặc hạ quyền (`Stale/Orphan Admin JWT`) (`SEC-02`, `SEC-03`):** Không truy vấn lại `users` để kiểm tra sự tồn tại và `role` hiện hành | `GET`, `DELETE` | `GET-TC37`, `DEL-TC40` (2 TCs — `DEL-TC40` gộp cùng mục 2) |
+| 4 | **Thiếu Security/Cache Headers (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`) & trả HTML 404 mặc định của Express (`SEC-01`, `SEC-07`):** `PUT /api/coupons` và `DELETE /api/admin/coupons/` trả `text/html` thay vì JSON lỗi sạch | `GET`, `DELETE` | `GET-TC40`, `DEL-TC40` (1 TC mới + `DEL-TC40`) |
+| 5 | **Thiếu toàn diện validation các trường bắt buộc & BVA trên `POST /api/admin/coupons` (`FR-17`):** Chấp nhận `200 OK` và ghi vào SQLite khi thiếu/rỗng `code`, `type`, `discount_value`, `expired_at`, `min_order_amount`, `max_uses_per_user`, `{}`, sai `type` (`"cashback"`, `"PERCENT"`, `"Fixed"`), `discount_value <= 0` hoặc `percent = 101`, `min_order_amount = -1`, `expired_at` không hợp lệ/quá khứ, `max_uses_per_user = 0` (bẫy `0 \|\| 1`), `-1` (truthy bị ghi thẳng `-1`), `1.5`, chuỗi không phải số (`"not_a_number"`), `code` toàn khoảng trắng `"   "`, `code` 10.000 ký tự, và lưu payload XSS `<script>` | `POST` | `POST-TC03`, `TC04`, `TC06`–`TC09`, `TC12`, `TC14`–`TC16`, `TC22`, `TC28`, `TC34`–`TC39` (18 TCs) |
+| 6 | **Trùng `code` trả HTTP `500` và rò rỉ thông báo lỗi nội bộ `SQLITE_CONSTRAINT` (`SEC-01`, `api_spec §6.4`):** Không bắt lỗi `UNIQUE` để trả `400`/`409` JSON sạch; đồng thời không chuẩn hóa trim/case-insensitive (`"fr17_dup"` vs `"FR17_DUP"`, `" CODE "`) | `POST` | `POST-TC19`–`TC21`, `TC30`, `TC32` (5 TCs; chuẩn hóa ở `POST-TC38`) |
+| 7 | **Malformed JSON & sai `Content-Type: text/plain` trên `POST` trả `400`/`500` kèm HTML stack trace (`SEC-01`):** Thiếu JSON error handler và destructuring `req.body` khi `undefined` | `POST` | `POST-TC40` (1 TC) |
+| 8 | **`DELETE /api/admin/coupons/:id` không kiểm tra `this.changes === 0` và không validate `:id`:** Luôn trả `200 OK` cho ID không tồn tại (`999999`, `2147483647`, `888888`), xóa lần 2 trên cùng ID (Double-DELETE), biên `0`, `-1`, `"abc"`, `"1.5"`, `99999999999999999999`, `1e2`, `NaN`, `Infinity`, truyền `code` thay vì `id`, và payload SQLi/XSS trên `:id` | `DELETE` | `DEL-TC06`–`TC11`, `TC20`, `TC28`, `TC29`, `TC32`, `TC37`, `TC38`, `TC39` (13 TCs) |
+| 9 | **Dữ liệu mồ côi (`Orphaned Records`) trong `coupon_usage` sau khi xóa coupon (`DB Integrity`):** SQLite tắt `FOREIGN KEY CASCADE` và `server.js` chỉ chạy `DELETE FROM coupons WHERE id = ?`, bỏ lại `2` bản ghi mồ côi trong `coupon_usage` (phát hiện bởi `dbPostCheck` ở **Student-Extended TC36**) | `DELETE` | `DEL-TC36` (1 TC) |
 
 ---
 
