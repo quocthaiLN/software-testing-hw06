@@ -73,15 +73,20 @@
     - Tạo `submission/tests/fr09/generate-fr09-postman.js` sinh `submission/tests/fr09/FR09-Discount-Coupons.postman_collection.json` (`FR-09: Discount coupons`, **89 request items** phủ đủ 80 TCs, 100% có Pre-request Script ký HMAC-SHA256 + gắn `X-Student-Id: 23120352` + sinh JWT theo `auth.mode` & Post-response Tests dùng `pm.test()`/`pm.expect()`/`Ajv`) và `submission/tests/fr09/EShop-Local-FR09.postman_environment.json`.
     - Tạo & chạy thực tế `submission/tests/fr09/run-fr09-newman.js` trên `http://localhost:3000`, xuất `results/fr09-newman-raw.json` và `results/fr09-testcases-results.json`.
     - Cập nhật `submission/Main-Report.md` (§4.4), `submission/requirements-list.json` (`ID 10` → `DONE`) và `submission/AI-Audit-Report.md` (Prompt 3).
+  - **Bug Report `FR-09` (`ID 15`) & Evidence Postman GUI:**
+    - Lập hồ sơ chi tiết **11 Bug Reports thực tế** (`BUG-FR09-01`–`BUG-FR09-11`, bao phủ 100% **35/80 TCs FAIL**) tại `submission/issues/fr09-bugs.md` kèm bước tái hiện, Expected vs Actual, root cause theo từng dòng trong `eshop-sut/backend/server.js` và đề xuất sửa lỗi (gồm 4 bugs AI+Audit, 3 bugs AI+Student-Extended mở rộng và **4 bugs chỉ Student-Extended phát hiện mà AI bỏ sót**).
+    - Tích hợp 3 ảnh chụp bằng chứng chạy Postman GUI cho `FR-09` (`evidences/fr09-collection-postman.png`, `evidences/fr09-env-postman.png`, `evidences/fr09-result-postman.png`) vào `submission/Main-Report.md` (§4.4) và `submission/issues/fr09-bugs.md`.
+    - Cập nhật bảng tổng hợp `FR-09` vào `submission/Main-Report.md` (§7.2) và ghi log vào `submission/AI-Audit-Report.md` (Prompt 4 & 5).
 - Verification run:
   - Chạy thực tế `node submission/tests/fr09/run-fr09-newman.js` (Newman `6.2.3`) trên `http://localhost:3000`: **93/93** requests mang `X-Student-Id: 23120352`, **178** pre-request scripts, **89** test scripts, **237/326** assertions PASS (`89` FAIL).
-  - Tổng hợp **80 TCs**: **45/80 PASS / 35 FAIL** (`apply-coupon`: `24/40 PASS / 16 FAIL`, `coupon-usage`: `21/40 PASS / 19 FAIL`; DB verify: `25/43 PASS / 18 FAIL`), 100% FAIL đều là lỗi thật của SUT (11 nhóm lỗi rõ ràng).
+  - Tổng hợp **80 TCs**: **45/80 PASS / 35 FAIL** (`apply-coupon`: `24/40 PASS / 16 FAIL`, `coupon-usage`: `21/40 PASS / 19 FAIL`; DB verify: `25/43 PASS / 18 FAIL`), 100% FAIL đều là lỗi thật của SUT (11 bugs độc lập, đối chiếu đủ 35/35 FAIL TCs không trùng/sót).
   - `fr09-db-manager.js status` sau cleanup xác nhận CSDL sạch `0/80` users, `0/65` coupons, `0` usages và dữ liệu gốc SUT nguyên vẹn (`users=2/2, coupons=4/4`).
 - Commits:
   - `a7364e9` — `HW06 Session 004: design 70 FR-09 test cases (35 apply-coupon + 35 coupon-usage) & SQLite test data manager (ID 7)`
   - `137ef50` — `HW06 Session 004: complete FR-09 Human Audit (70/70 VALID) & add 10 Extended TCs (5 apply-coupon + 5 coupon-usage) (ID 8, 9)`
-  - *(Chờ commit cho `ID 10`)*
-- Files or artifacts updated: `submission/tests/fr09/FR09-Discount-Coupons.postman_collection.json`, `submission/tests/fr09/EShop-Local-FR09.postman_environment.json`, `submission/tests/fr09/generate-fr09-postman.js`, `submission/tests/fr09/run-fr09-newman.js`, `submission/tests/fr09/fr09-db-manager.js`, `submission/tests/fr09/results/fr09-newman-raw.json`, `submission/tests/fr09/results/fr09-testcases-results.json`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/AI-Audit-Report.md`.
+  - `02ee396` — `HW06 Session 004: execute FR-09 (80 TCs) via Postman Collection, Environment & Newman JSON aggregator (ID 10)`
+  - Commit `FR-09` Bug Reports (11 bugs) & Postman GUI Evidences (`ID 15, 23`)
+- Files or artifacts updated: `submission/tests/fr09/FR09-Discount-Coupons.postman_collection.json`, `submission/tests/fr09/EShop-Local-FR09.postman_environment.json`, `submission/tests/fr09/generate-fr09-postman.js`, `submission/tests/fr09/run-fr09-newman.js`, `submission/tests/fr09/fr09-db-manager.js`, `submission/tests/fr09/results/fr09-newman-raw.json`, `submission/tests/fr09/results/fr09-testcases-results.json`, `submission/evidences/fr09-collection-postman.png`, `submission/evidences/fr09-env-postman.png`, `submission/evidences/fr09-result-postman.png`, `submission/issues/fr09-bugs.md`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/AI-Audit-Report.md`.
 - Known risk or unresolved issue:
-  - Chưa lập báo cáo lỗi chi tiết `submission/issues/fr09-bugs.md` (`ID 15`) cho 11 nhóm lỗi vừa phát hiện ở `FR-09`.
-- Next best step: Commit bước `ID 10`, viết báo cáo lỗi chi tiết cho `FR-09` tại `submission/issues/fr09-bugs.md` (cập nhật `Main-Report.md` §7.2), sau đó chuyển sang **API 3 (`FR-17`: Coupon management CRUD — `ID 11`–`14`)**.
+  - 11 bugs của `FR-09` (cùng 6 bugs của `FR-02`) cần được tạo trên GitHub Issues (`https://github.com/quocthaiLN/software-testing-hw06/issues`) kèm ảnh chụp màn hình và gắn link vào `submission/issues/fr09-bugs.md` & `submission/Main-Report.md` §7.2.
+- Next best step: Chuyển sang **API 3 (`FR-17`: Coupon management CRUD — `ID 11`–`14`)**.

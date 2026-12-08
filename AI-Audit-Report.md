@@ -386,6 +386,43 @@ Yêu cầu:
 3. **Thực thi thực tế bằng Newman (`submission/tests/fr09/run-fr09-newman.js`):** Chạy trọn gói trên `http://localhost:3000` (Newman `6.2.3`): **93/93** requests mang `X-Student-Id: 23120352`, **178** pre-request scripts, **89** test scripts, **237/326** assertions PASS (`89` FAIL); tổng hợp **80 TCs** vào `results/fr09-testcases-results.json` đạt **45/80 PASS / 35 FAIL** (`apply-coupon`: `24/40 PASS / 16 FAIL`; `coupon-usage`: `21/40 PASS / 19 FAIL`; DB verify: `25/43 PASS / 18 FAIL`), 100% FAIL đều là lỗi thật của SUT (11 nhóm lỗi); CSDL sau cleanup sạch `0/80` users, `0/65` coupons, `0` usages.
 4. **Cập nhật báo cáo & theo dõi:** Điền đầy đủ §4.4 trong `submission/Main-Report.md`, đánh dấu `ID 10` → `DONE` trong `submission/requirements-list.json` và cập nhật `submission/PROGRESS.md`.
 
+---
 
+### 13. Session 004 — Prompt 4
 
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 21:34 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 4: tạo bug report cho API testing trên API FR-09: Mã Giảm Giá (Coupon)
+```
+
+- **The AI output:**
+
+Đã lập hoàn chỉnh hồ sơ **Bug Reports cho API 2 (`FR-09`: Mã Giảm Giá — `POST /api/apply-coupon` & `POST /api/coupon-usage`)** dựa trên dữ liệu thực thi Newman (`submission/tests/fr09/results/fr09-testcases-results.json`) và đối chiếu trực tiếp mã nguồn SUT (`eshop-sut/backend/server.js`):
+
+1. **Tạo `submission/issues/fr09-bugs.md`:** Tài liệu hóa đầy đủ **11 bugs thực tế độc lập (`BUG-FR09-01`–`BUG-FR09-11`)** bao phủ 100% **35/80 test cases FAIL** (`16/40` ở `POST /api/apply-coupon` và `19/40` ở `POST /api/coupon-usage`), trình bày theo chuẩn báo cáo lỗi (Severity/Priority, đặc tả vi phạm, nguồn phát hiện, bước tái hiện, Expected vs Actual trích từ JSON kết quả thực tế, Root Cause theo đúng số dòng trong `server.js` và Suggested Fix).
+   - **4 bugs AI+Audit:** `BUG-FR09-01` (sai công thức `percent`), `BUG-FR09-03` (`final_amount` âm), `BUG-FR09-04` (thiếu `authenticateToken` / `C4`), `BUG-FR09-05` (IDOR & bypass `C5` qua `body.user_id`).
+   - **3 bugs AI + Student-Extended mở rộng:** `BUG-FR09-02` (toán tử `>` thay vì `>=` kèm biên `0=0`), `BUG-FR09-09` (không validate `coupon_id` kèm ép kiểu ngầm `true`/`[1]`/`"1"`), `BUG-FR09-10` (không kiểm soát `C5` tuần tự & Race Condition TOCTOU 5/5 song song).
+   - **4 bugs chỉ Student-Extended phát hiện (AI bỏ sót):** `BUG-FR09-06` (không chuẩn hóa `code`), `BUG-FR09-07` (sai thứ tự ưu tiên lỗi `C2` vs `C3`), `BUG-FR09-08` (Express crash `500` & lộ HTML Stack Trace khi Malformed JSON / `text/plain` / empty body), `BUG-FR09-11` (Orphaned JWT chèn bản ghi mồ côi).
+2. **Đồng bộ báo cáo & theo dõi:** Cập nhật bảng tổng hợp 11 bugs vào `submission/Main-Report.md` (§7.2, giữ §7.3 cho `FR-17`) và cập nhật `submission/PROGRESS.md`.
+
+---
+
+### 14. Session 004 — Prompt 5
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 21:46 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 4: 
+- Tôi vừa bổ sung evidence chạy postman cho fr09 tại @[submission/evidences] hãy include nó vào report
+- Tạo commit cho bộ Bug Report này
+```
+
+- **The AI output:**
+
+Đã tích hợp đầy đủ 3 ảnh chụp bằng chứng chạy Postman GUI cho `FR-09` (`evidences/fr09-collection-postman.png`, `evidences/fr09-env-postman.png`, `evidences/fr09-result-postman.png`) vào `submission/Main-Report.md` (§4.4) và `submission/issues/fr09-bugs.md`, đồng bộ `submission/PROGRESS.md`, và tạo Git commit cho bộ Bug Report `FR-09` (11 bugs) kèm bằng chứng Postman GUI trong `submission/`.
 

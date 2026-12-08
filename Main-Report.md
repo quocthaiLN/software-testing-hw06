@@ -235,6 +235,11 @@ Sinh viên bổ sung **10 test cases mới (5 cho mỗi API)** — nâng tổng 
 - **Kết quả JSON xuất ra:**
   - Raw Newman JSON: [`tests/fr09/results/fr09-newman-raw.json`](tests/fr09/results/fr09-newman-raw.json)
   - Tổng hợp theo từng testcase (80/80 TCs): [`tests/fr09/results/fr09-testcases-results.json`](tests/fr09/results/fr09-testcases-results.json)
+- **Ảnh chụp bằng chứng Postman GUI:** [`evidences/fr09-collection-postman.png`](evidences/fr09-collection-postman.png), [`evidences/fr09-env-postman.png`](evidences/fr09-env-postman.png), [`evidences/fr09-result-postman.png`](evidences/fr09-result-postman.png).
+
+![FR-09 Postman Collection](evidences/fr09-collection-postman.png)
+![FR-09 Postman Environment](evidences/fr09-env-postman.png)
+![FR-09 Postman Runner Result](evidences/fr09-result-postman.png)
 
 #### Quy trình chạy thực tế
 
@@ -332,8 +337,26 @@ Chi tiết đầy đủ xem tại [`issues/fr02-bugs.md`](issues/fr02-bugs.md). 
 | **`BUG-FR02-05`** | Không chuẩn hóa email (`LOWER(TRIM(email))`) khiến tài khoản đang bị khóa trả `401` thay vì `403` với email chữ hoa/khoảng trắng | **Medium** | `FR-02` | **Student-Extended** | `TC36` | Dòng 35 (`WHERE email = ?` phân biệt hoa/thường & khoảng trắng) | *(Chờ tạo Issue & gắn ảnh)* |
 | **`BUG-FR02-06`** | Gửi Malformed JSON hoặc `Content-Type: text/plain` trả `400`/`500` kèm `text/html` Express Stack Trace | **Medium** | `SEC-05` | **Student-Extended** | `TC39` (`TC39a`, `TC39b`) | Dòng 12 (thiếu JSON error middleware), dòng 33 (destructuring `req.body` khi `undefined`) | *(Chờ tạo Issue & gắn ảnh)* |
 
-### 7.2 Các lỗi phát hiện trên API 2 (`FR-09`) & API 3 (`FR-17`)
-*(Chờ cập nhật sau khi hoàn tất thực thi `FR-09` và `FR-17`.)*
+### 7.2 Các lỗi phát hiện trên API 2 — `FR-09: Discount coupons` (11 Bugs)
+
+Chi tiết đầy đủ xem tại [`issues/fr09-bugs.md`](issues/fr09-bugs.md). Toàn bộ **35/80 test cases FAIL** (`16/40` ở `POST /api/apply-coupon` và `19/40` ở `POST /api/coupon-usage`) đều là **lỗi thực tế của SUT**, được gom thành **11 bug độc lập** (4 bug từ bộ AI+Audit, 3 bug được **Student-Extended** mở rộng phát hiện thêm biến thể nghiêm trọng như biên `0=0`, ép kiểu ngầm và Race Condition TOCTOU, và **4 bug chỉ phát hiện nhờ bộ Student-Extended mà AI ban đầu bỏ sót**):
+
+| Bug ID | Mô tả lỗi | Endpoint | Mức độ | Đặc tả vi phạm | Nguồn phát hiện | Test Cases FAIL (35 TCs) | Root Cause (`eshop-sut/backend/server.js`) | GitHub Issue |
+| :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| **`BUG-FR09-01`** | Sai công thức giảm giá `percent` (`total * (1 - discount_value)` thay vì `total * discount_value / 100`), sinh `discount_amount` âm & phóng đại `final_amount` | `apply-coupon` | **Critical** | `FR-09`, `api_spec §5.1` | AI + Audit | `AC-TC01`, `TC09`, `TC10`, `TC12`, `TC31` (5) | Dòng 399–401, 419–421 (`Math.floor(total_amount * (1 - coupon.discount_value))`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-02`** | Sai toán tử điều kiện `C3` (`>` thay vì `>=`), từ chối đơn hàng đúng bằng ngưỡng (`300,000 = 300,000` và `0 = 0`) | `apply-coupon` | **High** | `FR-09 (C3)` | AI + **Student-Extended** | `AC-TC08`, `AC-TC37` (`TC37b`) (2) | Dòng 379 (`total_amount > coupon.min_order_amount`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-03`** | Cho phép `final_amount` âm (`-50,000 ₫`) khi mã `fixed` có `discount_value > total_amount` | `apply-coupon` | **High** | `FR-09`, `api_spec §5.1` | AI + Audit | `AC-TC13` (1) | Dòng 403–406, 423–425 (không chặn sàn `Math.max(0, ...)`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-04`** | Thiếu middleware `authenticateToken`, chấp nhận gọi `POST /api/apply-coupon` không có JWT / JWT sai chữ ký / JWT hết hạn | `apply-coupon` | **Critical** | `FR-09 (C4)`, `SEC-02` | AI + Audit | `AC-TC23`, `TC24`, `TC25` (3) | Dòng 363 (thiếu `authenticateToken`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-05`** | Lỗ hổng IDOR & Bypass `C5`: tin cậy `req.body.user_id` thay vì `req.user.id` và bỏ qua kiểm tra `C5` khi bỏ trống `user_id` | `apply-coupon` | **Critical** | `FR-09 (C4, C5)`, `SEC-02` | AI + Audit | `AC-TC26`, `TC27` (2) | Dòng 364, 386–433 (đọc `req.body.user_id`, nhánh `else` bỏ qua đếm `coupon_usage`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-06`** | Không chuẩn hóa `code` (chữ hoa/thường & khoảng trắng đầu/cuối) khiến `" fr09_ac_tc36 "` trả `404` | `apply-coupon` | **Low** | `FR-09 (C1)` | **Student-Extended** | `AC-TC36` (1) | Dòng 370 (`WHERE code = ?` không `UPPER(TRIM(...))`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-07`** | Sai thứ tự ưu tiên lỗi đa điều kiện (`C2` Hết hạn + `C3` Chưa đủ ngưỡng): kiểm tra `C3` trước `C2` | `apply-coupon` | **Medium** | `FR-09 (C2, C3)` | **Student-Extended** | `AC-TC38` (1) | Dòng 379–384 (`if (total_amount > min_order_amount)` bọc ngoài `expiry < now`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-08`** | Malformed JSON, `Content-Type: text/plain` hoặc body rỗng gây crash `500` và lộ `text/html` Express Stack Trace | Cả 2 API | **Medium** | `SEC-01`, REST Protocol | **Student-Extended** | `AC-TC40`, `CU-TC39` (2) | Dòng 12 (thiếu JSON error middleware), dòng 364 & 445 (destructuring `req.body` khi `undefined`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-09`** | `POST /api/coupon-usage` không validate `coupon_id` (không tồn tại, inactive, hết hạn, `0/-1/1.5`, `null`, SQLi, XSS, object, ép kiểu ngầm `true`/`[1]`/`"1"`), chèn dòng rác vào DB | `coupon-usage` | **Critical** | `FR-09 (C1, C2)`, `SEC-04/05` | AI + **Student-Extended** | `CU-TC04`–`TC12`, `TC28`, `TC29`, `TC34`, `TC37` (13) | Dòng 444–454 (`INSERT` thẳng không validate kiểu/tồn tại/trạng thái; tắt `foreign_keys`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-10`** | `POST /api/coupon-usage` không kiểm soát giới hạn `max_uses_per_user` (`C5`) cả tuần tự lẫn đồng thời (Race Condition TOCTOU 5/5 requests song song trả `200`, DB ghi 5 dòng) | `coupon-usage` | **Critical** | `FR-09 (C5)` | AI + **Student-Extended** | `CU-TC14`, `TC17`, `TC19`, `TC36` (4) | Dòng 444–454 (không đếm `usage_count`, không có transaction khóa ghi nguyên tử) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-11`** | `POST /api/coupon-usage` chấp nhận Orphaned JWT (user không tồn tại `id=999999`) và chèn bản ghi mồ côi vào DB | `coupon-usage` | **High** | `FR-09 (C4)`, `SEC-02` | **Student-Extended** | `CU-TC38` (1) | Dòng 100–110 (`authenticateToken` không kiểm tra user tồn tại trong DB; tắt `foreign_keys`) | *(Chờ tạo Issue & gắn ảnh)* |
+
+### 7.3 Các lỗi phát hiện trên API 3 — `FR-17: Coupon management (CRUD)`
+*(Chờ cập nhật sau khi hoàn tất thực thi `FR-17`.)*
 
 ---
 
