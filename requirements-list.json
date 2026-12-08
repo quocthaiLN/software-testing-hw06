@@ -217,7 +217,7 @@
       "mandatory": true,
       "acceptance_criteria": "Mỗi bug thực tế có mô tả bước tái hiện, expected vs actual, đối chiếu FR/SEC, ghi rõ do AI-generated test hay student-extended test phát hiện; được tạo trên GitHub Issues của repo kèm ảnh chụp màn hình đính kèm cho từng issue.",
       "status": "IN PROGRESS",
-      "evidence": "submission/issues/fr02-bugs.md & submission/Main-Report.md §7.1 (đã tổng hợp 6 bugs thực tế trên FR-02: BUG-FR02-01..BUG-FR02-06, gồm 4 bug AI+Audit và 2 bug Student-Extended); chờ tạo GitHub Issues kèm ảnh chụp màn hình và bổ sung bugs của FR-09, FR-17."
+      "evidence": "Đã tổng hợp đầy đủ hồ sơ 26 bugs thực tế trên cả 3 API tại submission/issues/{fr02,fr09,fr17}-bugs.md & submission/Main-Report.md §7.1–§7.3: FR-02 (6 bugs: BUG-FR02-01..06, 2 Student-Extended), FR-09 (11 bugs: BUG-FR09-01..11, 4 Student-Extended + 3 mở rộng), FR-17 (9 bugs: BUG-FR17-01..09, 5 Student-Extended + 3 mở rộng); còn bước tạo GitHub Issues & gắn ảnh chụp màn hình vào từng issue."
     },
     {
       "id": 16,

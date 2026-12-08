@@ -603,6 +603,38 @@ SESSION 5:
 - Kết quả chạy thực tế (`submission/tests/fr17/results/fr17-newman-raw.json`, `submission/tests/fr17/results/fr17-testcases-results.json`): **141/141 requests** mang `X-Student-Id: 23120352` (`0` req errors), **282** pre-request scripts, **141** test scripts, **290/408 assertions PASS** (`118` FAIL), **75/120 TCs PASS | 45 FAIL** (`GET`: `36/40`, `POST`: `15/40`, `DELETE`: `24/40`; DB verify: `57/79 PASS / 22 FAIL`); 100% FAIL là lỗi thật của SUT (9 nhóm lỗi); sau `cleanup` DB sạch `0/131` users, `0/123` coupons, `0` usages (bảo toàn `2/2`, `4/4`).
 - Cập nhật đầy đủ `submission/Main-Report.md` §5.4 (kèm 3 ảnh bằng chứng Postman GUI), đánh dấu `ID 14` → `DONE` trong `submission/requirements-list.json` và cập nhật `submission/PROGRESS.md`.
 
+---
 
+### 21. Session 005 — Prompt 6
 
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 23:11 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 5:
+tạo commit cho kết quả chạy Newman + §5.4 rồi tổng hợp Bug Reports cho FR-17 (ID 15) (submission/issues/fr17-bugs.md & Main-Report.md §7.3)
+```
+
+- **The AI output:**
+
+1. Đã tạo commit `6576790` (`HW06 Session 005: execute FR-17 Newman suite and update Main-Report §5.4 (ID 14)`) lưu kết quả chạy Newman (`141/141 requests`, `75/120 PASS / 45 FAIL`) và `submission/Main-Report.md` §5.4.
+2. Đã tổng hợp hồ sơ **9 Bug Reports thực tế** (`BUG-FR17-01`–`BUG-FR17-09`, bao phủ 100% **45/120 TCs FAIL**) tại `submission/issues/fr17-bugs.md` kèm bước tái hiện, Expected vs Actual, trích dẫn root cause tại `eshop-sut/backend/server.js` & `database.js` và đề xuất sửa lỗi (gồm 1 bug AI+Audit, 3 bugs AI+Student-Extended mở rộng và **5 bugs chỉ Student-Extended phát hiện mà AI bỏ sót**).
+3. Đã điền hoàn chỉnh `submission/Main-Report.md` §7.3 (kèm bảng tổng kết **26 bugs** trên cả 3 API `FR-02`, `FR-09`, `FR-17`), cập nhật `submission/requirements-list.json` (`ID 15` evidence) và `submission/PROGRESS.md`.
+
+---
+
+### 22. Session 005 — Prompt 7
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 23:16 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 5: tạo commit và kết thúc session
+```
+
+- **The AI output:**
+
+Đã ghi nhật ký cuối phiên vào `submission/AI-Audit-Report.md` & `submission/PROGRESS.md`, tạo commit chốt **FR-17 Bug Reports (`ID 15`) & Session 005 wrap-up (`ID 23`)**, xác nhận `git status` sạch và tổng kết toàn bộ kết quả đạt được trong Session 005.
 
