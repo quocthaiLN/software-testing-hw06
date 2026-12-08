@@ -479,3 +479,58 @@ Nhưng yêu cầu hãy gọi sub-agent sinh testcase độc lập cho từng API
 - Tạo `submission/tests/fr17/fr17-db-manager.js` thao tác trực tiếp SQLite (`seed`, `verify`, `cleanup`, `status`, `--export-env`) và chạy thử thành công toàn bộ vòng đời trên `eshop-sut/backend/database.sqlite` (`0/115` users, `0/95` coupons sau cleanup; bảo toàn `users=2/2`, `coupons=4/4`).
 - Tạo đặc tả đầy đủ `submission/tests/fr17/fr17-testcases-spec.md` (105/105 TC IDs, sơ đồ Mermaid State Machine, JSON Schemas Draft-07).
 - Cập nhật `submission/Main-Report.md` (§5.1), `submission/requirements-list.json` (`ID 11` → `DONE`) và `submission/PROGRESS.md` (Session 005).
+
+---
+
+### 17. Session 005 — Prompt 3
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 22:43 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 5:
+- Đồng ý với các testcase đã được sinh
+- Bổ sung các testcase sau
+1. API GET /api/coupons (5 test case bị bỏ sót)
+Sai Auth Scheme (Authorization: Basic <valid_jwt> hoặc raw <valid_jwt> không có tiền tố Bearer) — Security (SEC-02)
+Vì sao bị sót: Hiện chỉ test thiếu header (TC22) và Bearer rỗng (TC23), chưa test header có token hợp lệ nhưng sai prefix. Nếu middleware chỉ cắt chuỗi bằng split(' ')[1] mà không kiểm tra Bearer, request vẫn lọt qua xác thực.
+JWT hợp lệ về chữ ký nhưng thuộc về tài khoản Admin đã bị xóa hoặc hạ quyền trong DB (Stale/Orphan Admin Token) — Security (SEC-02, SEC-03)
+Vì sao bị sót: TC27 chỉ test role = 'user' đang tồn tại. Chưa test admin bị xóa khỏi bảng users hoặc đã đổi role = 'user' trong DB nhưng vẫn dùng JWT cũ còn hạn.
+Biên ngay sau thời điểm hết hạn (expired_at = now - 1s) & cận trên discount_value cho loại fixed / số thập phân (999999999, 12.5) — BVA
+Vì sao bị sót: TC05 mới test cận now + 60s (chưa hết hạn), TC04 test năm 2020 rất xa; còn TC08 chỉ test cận trên 100 cho percent, chưa có cận trên cho fixed.
+Cận trên độ dài code (ví dụ 255 ký tự) & ký tự Unicode/tiếng Việt có dấu ("GIẢM_50%_TẾT") — Domain Partitioning & BVA
+Vì sao bị sót: TC11 chỉ test cận dưới code 1 ký tự ("G"), bỏ sót cận trên độ dài chuỗi và kiểm tra encoding UTF-8 trong JSON trả về.
+Security/Cache Headers & HTTP Method không hợp lệ (PUT /api/coupons hoặc kiểm tra Cache-Control: no-store, X-Content-Type-Options: nosniff) — Security (SEC-07) & Protocol
+Vì sao bị sót: Nhóm Schema/Protocol (TC31–TC35) chỉ kiểm tra Content-Type: application/json, chưa kiểm tra việc chống cache dữ liệu admin và phản hồi khi gọi sai HTTP method.
+2. API POST /api/admin/coupons (5 test case bị bỏ sót)
+Thiếu riêng lẻ các trường bắt buộc còn lại (discount_value, expired_at, min_order_amount, max_uses_per_user) hoặc truyền null — Domain Partitioning
+Vì sao bị sót: Hiện chỉ test thiếu code (TC03), thiếu type (TC07) và body rỗng {} (TC35). Đặc biệt khi thiếu hoặc truyền max_uses_per_user: null, server.js tự ép thành 1 (max_uses_per_user || 1) thay vì trả 400.
+BVA âm & số thập phân cho max_uses_per_user (-1 và 1.5) — BVA & Type Safety
+Vì sao bị sót: TC16 chỉ test max_uses_per_user = 0 (chạm bẫy falsy 0 || 1). Chưa test -1 (là giá trị truthy trong JS nên bị ghi thẳng -1 vào SQLite!) và 1.5 (không phải số nguyên >= 1).
+code chỉ gồm khoảng trắng ("   ") & trùng code khác hoa/thường hoặc có khoảng trắng thừa ("fr17_dup" vs "FR17_DUP", " CODE ") — Domain Partitioning / Normalization
+Vì sao bị sót: TC04 chỉ test chuỗi rỗng "", còn TC19–TC21 chỉ test trùng chính xác ký tự; chưa kiểm tra chuẩn hóa trim/case-insensitive (SQLite UNIQUE mặc định phân biệt hoa/thường).
+Cận trên độ dài code cực lớn (ví dụ 10.000 ký tự — Payload/DoS) & type viết hoa sai quy chuẩn ("PERCENT", "Fixed") — BVA & Security
+Vì sao bị sót: TC06 chỉ test "cashback", chưa test case-sensitivity của enum type và chưa có test giới hạn kích thước trường code.
+Malformed JSON / sai Content-Type (text/plain) và JWT edge cases (alg: none, Bearer rỗng) — Protocol & Security (SEC-01, SEC-02)
+Vì sao bị sót: Khác với GET/DELETE, bộ POST thiếu alg: none và Bearer rỗng; đồng thời chưa test gửi JSON hỏng cú pháp ({"code":) hoặc sai Content-Type (dễ khiến Express trả HTML lỗi 500 thay vì JSON 400).
+3. API DELETE /api/admin/coupons/:id (5 test case bị bỏ sót)
+Kiểm tra dữ liệu mồ côi (Orphaned Records) trong bảng coupon_usage sau khi xóa coupon đã được sử dụng — State Transition & DB Integrity
+Vì sao bị sót: TC14–TC18 xóa coupon đang có bản ghi coupon_usage nhưng dbPostCheck chỉ kiểm tra coupons (couponExists: false), chưa kiểm tra các dòng coupon_usage tương ứng có bị bỏ lại mồ côi hay được dọn sạch (SQLite mặc định tắt FOREIGN KEY cascade).
+Double-DELETE thực sự trên cùng một ID vừa tồn tại (Active -> Deleted -> Delete Again) — State Transition / Idempotency
+Vì sao bị sót: TC20 chỉ gọi DELETE 1 lần vào ID giả 888888 chưa từng tồn tại, chưa kiểm tra chuỗi xóa thật 2 lần liên tiếp trên cùng coupon vừa seed (lần 1: 200 OK, lần 2: kỳ vọng 404 Not Found — sẽ phơi bày trực tiếp lỗi SUT trả 200 cả 2 lần).
+BVA giá trị số đặc biệt trên :id (INT64_MAX+1 / 99999999999999999999, 1e2, NaN, Infinity) — BVA
+Vì sao bị sót: Mới test 0, -1, "abc", "1.5", 2147483647; chưa test số vượt giới hạn 64-bit hoặc ký pháp khoa học dễ vượt qua kiểm tra isNaN/ép kiểu số.
+Truyền code thay vì id vào path parameter (DELETE /api/admin/coupons/<COUPON_CODE>) — Domain Partitioning / Parameter Confusion
+Vì sao bị sót: Chưa kiểm tra trường hợp client nhầm lẫn truyền mã code của một coupon đang tồn tại thay vì numeric id (kỳ vọng 400 Bad Request và coupon vẫn còn nguyên trong DB).
+Thiếu path parameter :id (DELETE /api/admin/coupons/) & xóa bằng JWT của Admin đã bị xóa khỏi DB / sai Auth scheme (Basic) — Protocol & Security (SEC-02)
+Vì sao bị sót: Chưa kiểm tra phản hồi khi thiếu :id (tránh trả HTML 404 mặc định của Express thay vì JSON) và chưa kiểm tra hành vi phá hủy dữ liệu khi dùng token admin đã bị thu hồi/xóa khỏi DB.
+```
+
+- **The AI output:**
+
+Đã ghi nhận kết quả **Human Audit (`ID 12`)** (`105/105 VALID`) và bổ sung hoàn chỉnh **15 test cases sinh viên tự thiết kế (5/API — `ID 13`)** cho **API 3 (`FR-17`)**, nâng tổng bộ test lên **120 test cases độc lập** (`40` `GET /api/coupons`, `40` `POST /api/admin/coupons`, `40` `DELETE /api/admin/coupons/:id`):
+- Cập nhật `submission/tests/fr17/fr17-testdata.json` (120 TCs: `FR17-GET-TC36..40`, `FR17-POST-TC36..40`, `FR17-DEL-TC36..40`; 131 unique users, 79 seeded coupons + 44 `cleanupCouponCodes`, 26 usages, 0 trùng lặp, 0 vi phạm dữ liệu gốc).
+- Nâng cấp `submission/tests/fr17/fr17-db-manager.js` bổ sung hậu kiểm `usageCountByUser` và đếm `coupon_usage` mồ côi trong `status`; xác thực thực tế vòng đời `seed` → `status` → `verify` → `cleanup` → `status` trên SQLite sạch `0/131` users, `0/123` coupons, `0` usages (bảo toàn `2/2` users & `4/4` coupons gốc).
+- Bổ sung §8 (Human Audit `ID 12`) và §9 (15 Extended TCs + phân tích *Why AI Missed Them* `ID 13`) vào `submission/tests/fr17/fr17-testcases-spec.md`; cập nhật `submission/Main-Report.md` (§5.2, §5.3), `submission/requirements-list.json` (`ID 12`, `ID 13` → `DONE`) và `submission/PROGRESS.md`.
+

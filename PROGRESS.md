@@ -109,4 +109,8 @@
 - Files or artifacts updated: `submission/tests/fr17/fr17-testdata.json`, `submission/tests/fr17/fr17-db-manager.js`, `submission/tests/fr17/fr17-testcases-spec.md`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/AI-Audit-Report.md`.
 - Known risk or unresolved issue:
   - Khi khởi động lại backend (`server.js`), `database.js` chạy `initDatabase()` reset bảng SQLite; do đó luôn chạy `fr17-db-manager.js seed` **sau** khi backend đã khởi động.
-- Next best step: Thực hiện **Bước 2 (`ID 12` — Human Audit 105 test cases)** và **Bước 3 (`ID 13` — Extend thêm test cases sinh viên tự thiết kế)** cho `FR-17`, sau đó chuyển sang **Bước 4 (`ID 14` — Postman + Newman Execution)**.
+- **Hoàn tất Bước 2 (`ID 12` — Human Audit) & Bước 3 (`ID 13` — Extend) cho `FR-17`:**
+  - Ghi nhận kết quả Human Audit `105/105 VALID` (`0 INCOMPLETE`, `0 INVALID`) và bổ sung **15 test cases sinh viên tự thiết kế (5/API)** nâng tổng bộ test `FR-17` lên **120 test cases** (**40 TCs/API**: `FR17-GET-TC36..40`, `FR17-POST-TC36..40`, `FR17-DEL-TC36..40`).
+  - Nâng cấp `submission/tests/fr17/fr17-db-manager.js` hỗ trợ `usageCountByUser` để phát hiện bản ghi mồ côi trong `coupon_usage` (`FR17-DEL-TC36`); chạy kiểm chứng thực tế trên SQLite (`131/131` users, `79` seeded coupons + `44` `cleanupCouponCodes`, `26` usages → sau `cleanup` sạch `0/131`, `0/123`, `0` usages; bảo toàn `2/2` users & `4/4` coupons gốc).
+  - Cập nhật `submission/tests/fr17/fr17-testcases-spec.md` (§8 Audit & §9 15 Extended TCs + *Why AI Missed Them*), `submission/Main-Report.md` (§5.2, §5.3), `submission/requirements-list.json` (`ID 12`, `ID 13` → `DONE`) và `submission/AI-Audit-Report.md` (mục `#17`).
+- Next best step: Thực hiện **Bước 4 (`ID 14` — Postman Collection/Environment + Newman Execution)** cho 120 test cases của `FR-17`, sau đó tổng hợp **Bug Reports (`ID 15`)**.

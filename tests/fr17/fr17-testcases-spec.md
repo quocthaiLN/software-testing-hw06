@@ -368,3 +368,92 @@ stateDiagram-v2
   "additionalProperties": false
 }
 ```
+
+---
+
+## 8. Kết quả Human Audit — Bước 2 (`ID 12`) cho 105 Test Cases AI sinh
+
+### 8.1 Tổng hợp nhãn Audit
+
+| API Endpoint | `VALID` | `INCOMPLETE` | `INVALID` | Tổng đã rà soát | Tỷ lệ `VALID` |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **`GET /api/coupons`** (`FR17-GET-TC01` – `FR17-GET-TC35`) | **35** | 0 | 0 | **35** | **100%** |
+| **`POST /api/admin/coupons`** (`FR17-POST-TC01` – `FR17-POST-TC35`) | **35** | 0 | 0 | **35** | **100%** |
+| **`DELETE /api/admin/coupons/:id`** (`FR17-DEL-TC01` – `FR17-DEL-TC35`) | **35** | 0 | 0 | **35** | **100%** |
+| **Tổng cộng (`FR-17`)** | **105** | **0** | **0** | **105** | **100%** |
+
+### 8.2 Bảng Đối chiếu Audit theo Nhóm & Đặc tả (`FR-17`, `FR-12`, `SEC-01`–`SEC-07`)
+
+| Nhóm kiểm thử | Mã Test Cases | Nhãn Audit | Lập luận đối chiếu đặc tả (`FR-17`, `FR-12`, `api_specification.md` §5.2 & §6.4, `SEC-01`–`SEC-07`) |
+| --- | --- | :---: | --- |
+| **GET — Domain Partitioning & BVA** | `FR17-GET-TC01` – `TC12` (12 TCs) | **`VALID`** (12/12) | Bao phủ đúng danh sách coupon cho Admin gồm `percent`, `fixed`, `is_active=0`, `expired_at` quá khứ & cận `now+60s`, `min_order_amount=0`, `discount_value=1/100`, `max_uses_per_user=1/999999`, `code` dài 1 ký tự và query params lạ. |
+| **GET — State Transitions** | `FR17-GET-TC13` – `TC21` (9 TCs) | **`VALID`** (9/9) | Đối chiếu chính xác các trạng thái lượt dùng (`0/1`, `1/1`, `1/2`, `2/2`, `3/2`, đa user), tính idempotent không biến đổi `coupon_usage`, trạng thái sau xóa và lô đa trạng thái. |
+| **GET — Security (`FR-12`, `SEC-01`–`05`)** | `FR17-GET-TC22` – `TC30` (9 TCs) | **`VALID`** (9/9) | Đúng chuẩn xác thực JWT (`401`/`403`), chặn leo thang đặc quyền `role='user'` (`FR-12`, `SEC-03`), SQLi trên query (`SEC-05`), XSS trong `code` trả JSON an toàn (`SEC-04`), không lộ dữ liệu nhạy cảm (`SEC-01`). |
+| **GET — Schema & Protocol** | `FR17-GET-TC31` – `TC35` (5 TCs) | **`VALID`** (5/5) | Khớp Draft-07 schema mảng coupon theo `api_specification.md` §5.2, kiểu dữ liệu từng cột, schema lỗi `401`/`403`, `Content-Type: application/json` và bảo toàn 4 mã gốc SUT. |
+| **POST — Domain Partitioning & BVA** | `FR17-POST-TC01` – `TC16` (16 TCs) | **`VALID`** (16/16) | Bao phủ 6 trường bắt buộc (`code`, `type`, `discount_value`, `expired_at`, `min_order_amount`, `max_uses_per_user`) gồm cả biên `discount_value=0/-10/1/100/101`, `min_order_amount=0/-1`, `max_uses_per_user=0` (phơi bày bẫy `|| 1`), kèm `cleanupCouponCodes` & `dbPostCheck`. |
+| **POST — State Transitions** | `FR17-POST-TC17` – `TC22` (6 TCs) | **`VALID`** (6/6) | Đúng chuyển trạng thái `NonExistent -> Active (0/1, 0/5)`, từ chối trùng `code` ở cả 3 trạng thái `Active (0/1)`, `Exhausted (1/1)` và `is_active=0`, từ chối tạo mã quá khứ. |
+| **POST — Security (`FR-12`, `SEC-01`–`06`)** | `FR17-POST-TC23` – `TC30` (8 TCs) | **`VALID`** (8/8) | Khớp kiểm soát xác thực, chặn `role='user'` ghi DB (`FR-12`, `SEC-03`), SQLi (`SEC-05`), XSS (`SEC-04`), Mass Assignment (`id`/`is_active`/`role` — `SEC-06`), chống rò rỉ lỗi `SQLITE_CONSTRAINT` (`SEC-01`). |
+| **POST — Schema & Protocol** | `FR17-POST-TC31` – `TC35` (5 TCs) | **`VALID`** (5/5) | Khớp schema `{ message, id }` (`api_specification.md` §6.4), schema lỗi `{ error }`, an toàn kiểu số và từ chối `{}`. |
+| **DELETE — Domain Partitioning & BVA** | `FR17-DEL-TC01` – `TC12` (12 TCs) | **`VALID`** (12/12) | Bao phủ xóa coupon `percent`/`fixed`/`inactive`/`expired`/biên, các biên `:id` không tồn tại/sai định dạng (`999999`, `0`, `-1`, `"abc"`, `"1.5"`, `INT32_MAX`) và cô lập xóa mục tiêu. |
+| **DELETE — State Transitions** | `FR17-DEL-TC13` – `TC21` (9 TCs) | **`VALID`** (9/9) | Bao phủ xóa mã trên đủ trạng thái lượt dùng (`0/1` → `3/2`, đa user), cô lập `coupon_usage` giữa 2 mã, trạng thái đã xóa và toàn vẹn bảng sau xóa. |
+| **DELETE — Security (`FR-12`, `SEC-01`–`05`)** | `FR17-DEL-TC22` – `TC30` (9 TCs) | **`VALID`** (9/9) | Khớp `SEC-02` (thiếu/rỗng/sai chữ ký/hết hạn/`alg: none`), chặn `role='user'` xóa dữ liệu (`FR-12`, `SEC-03`), SQLi (`1 OR 1=1`), XSS trên `:id`, không lộ dữ liệu nhạy cảm (`SEC-01`). |
+| **DELETE — Schema & Protocol** | `FR17-DEL-TC31` – `TC35` (5 TCs) | **`VALID`** (5/5) | Khớp schema `{ message }` (`api_specification.md` §6.4), schema lỗi `404`/`401`/`403` và xử lý sạch body thừa khi gọi `DELETE`. |
+
+> **Kết luận Human Audit (`ID 12`):** Toàn bộ **105/105 test cases** (`35` cho mỗi API) đều đạt nhãn **`VALID`** — bám sát đặc tả `FR-17`, `FR-12`, `SEC-01`–`SEC-07`, có dữ liệu độc lập và cơ chế cleanup hoàn chỉnh. Quá trình rà soát của sinh viên phát hiện **15 khoảng trống kiểm thử chuyên sâu (5 cho mỗi API)** mà AI đã bỏ sót, được bổ sung đầy đủ ở Mục 9 bên dưới.
+
+---
+
+## 9. 15 Test Cases Sinh viên Bổ sung — Bước 3 (`ID 13`)
+
+Tổng bộ test `FR-17` sau Bước 3 gồm **120 test cases** (**40 TCs/API**), với **131 users duy nhất**, **79 seeded coupons** (+ **44 `cleanupCouponCodes`** = 123 mã được quản lý), **26 dòng `coupon_usage`** tiền điều kiện.
+
+### 9.1 API 3A — `GET /api/coupons`: 5 Test Cases Bổ sung (`FR17-GET-TC36` – `FR17-GET-TC40`)
+
+| TC ID | Kỹ thuật / Nhóm | Mục tiêu kiểm thử | DB Seed (Độc lập) | Request (`GET /api/coupons`) | Expected Result (API + DB) | Cleanup |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FR17-GET-TC36` | Security (`SEC-02`) | Sai Auth Scheme (`Authorization: Basic <valid_jwt>` & raw `<valid_jwt>` không có tiền tố `Bearer`) | Admin `get_tc36`; Coupon `FR17_GET_TC36` | **Variant A:** `Authorization: Basic <valid_jwt>`<br>**Variant B:** `Authorization: <valid_jwt>` | `401`/`403` (`apiError`); middleware không được cắt chuỗi mù `split(' ')[1]` để cho qua sai scheme | Xóa user, coupon |
+| `FR17-GET-TC37` | Security (`SEC-02`, `SEC-03`) | Stale / Orphan Admin Token (Admin đã bị xóa khỏi DB & Admin đã hạ quyền xuống `role='user'`) | User `get_tc37_downgraded` (`role='user'`); Coupon `FR17_GET_TC37` | **Variant A:** JWT chữ ký đúng cho admin `id=999991` (không tồn tại trong DB)<br>**Variant B:** JWT cũ mang claim `role='admin'` của `get_tc37_downgraded` | `401`/`403` (`apiError`); hệ thống phải đối chiếu tồn tại & quyền hiện tại trong DB | Xóa user, coupon |
+| `FR17-GET-TC38` | BVA | Biên ngay sau hết hạn (`expired_at = now - 1s`) & cận trên / thập phân `discount_value` loại `fixed` (`999999999`, `12.5`) | Admin `get_tc38`; `FR17_GET_TC38_EXP` (`fixed=999999999`, `now-1s`), `FR17_GET_TC38_DEC` (`fixed=12.5`) | JWT `get_tc38`; `GET /api/coupons` | `200 OK` (`couponList200`); danh sách chứa đủ 2 mã với giá trị số chính xác (`999999999`, `12.5`) không bị tràn/làm tròn | Xóa user, 2 coupons |
+| `FR17-GET-TC39` | Domain Partitioning & BVA | Cận trên độ dài `code` (`255` ký tự) & ký tự Unicode/tiếng Việt có dấu (`FR17_GET_TC39_GIẢM_50%_TẾT`) | Admin `get_tc39`; Coupon 255 ký tự & Coupon `FR17_GET_TC39_GIẢM_50%_TẾT` | JWT `get_tc39`; `GET /api/coupons` | `200 OK` (`couponList200`); trả về nguyên vẹn chuỗi 255 ký tự và mã tiếng Việt UTF-8 không lỗi font/encoding | Xóa user, 2 coupons |
+| `FR17-GET-TC40` | Security (`SEC-07`) & Protocol | Security/Cache Headers (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`) & sai HTTP Method (`PUT /api/coupons`) | Admin `get_tc40` | **Variant A:** `GET /api/coupons` (kiểm tra headers)<br>**Variant B:** `PUT /api/coupons` với `{}` | Variant A: có `Cache-Control: no-store` & `X-Content-Type-Options: nosniff`; Variant B: trả `405`/`404` JSON sạch (không HTML) | Xóa user |
+
+### 9.2 API 3B — `POST /api/admin/coupons`: 5 Test Cases Bổ sung (`FR17-POST-TC36` – `FR17-POST-TC40`)
+
+| TC ID | Kỹ thuật / Nhóm | Mục tiêu kiểm thử | DB Seed (Độc lập) | Request (`POST /api/admin/coupons`) | Expected Result (API + DB) | Cleanup |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FR17-POST-TC36` | Domain Partitioning | Thiếu riêng lẻ từng trường bắt buộc còn lại (`discount_value`, `expired_at`, `min_order_amount`, `max_uses_per_user`) hoặc `max_uses_per_user: null` | Admin `post_tc36` | 5 biến thể (`A`–`E`): bỏ từng trường hoặc truyền `max_uses_per_user: null` | Cả 5 biến thể trả `400 Bad Request` (`apiError`), **không** tự ép `max_uses_per_user \|\| 1`; DB không chèn 5 mã `FR17_POST_TC36_A..E` | Xóa user + 5 `cleanupCouponCodes` |
+| `FR17-POST-TC37` | BVA & Type Safety | BVA âm (`-1`, truthy trong JS!) & số thập phân (`1.5`) cho `max_uses_per_user` | Admin `post_tc37` | **Variant A:** `max_uses_per_user: -1` (`FR17_POST_TC37_NEG`)<br>**Variant B:** `max_uses_per_user: 1.5` (`FR17_POST_TC37_FLT`) | `400 Bad Request` (`apiError`); DB không được ghi `-1` hoặc `1.5` vào `coupons` | Xóa user + 2 `cleanupCouponCodes` |
+| `FR17-POST-TC38` | Domain Partitioning / Normalization | `code` chỉ gồm khoảng trắng (`"   "`) & trùng `code` khác hoa/thường hoặc có khoảng trắng thừa | Admin `post_tc38`; Coupon `FR17_POST_TC38_DUP` | **A:** `"   "`, **B:** `"fr17_post_tc38_dup"`, **C:** `" FR17_POST_TC38_DUP "` | `400`/`409` (`apiError`); DB giữ nguyên `FR17_POST_TC38_DUP`, không chèn 3 biến thể trùng/rỗng | Xóa user, coupon gốc + 3 `cleanupCouponCodes` |
+| `FR17-POST-TC39` | BVA & Security | Cận trên độ dài `code` cực lớn (`10.000` ký tự — Payload/DoS) & `type` viết hoa sai quy chuẩn (`"PERCENT"`, `"Fixed"`) | Admin `post_tc39` | **A:** `code` dài 10.000 ký tự; **B:** `type: "PERCENT"`; **C:** `type: "Fixed"` | `400`/`413` (`apiError`); DB không chèn 3 mã | Xóa user + 3 `cleanupCouponCodes` |
+| `FR17-POST-TC40` | Protocol & Security (`SEC-01`, `SEC-02`) | Malformed JSON (`{"code":`), sai `Content-Type: text/plain`, JWT `alg: none` và `Bearer ` rỗng | Admin `post_tc40` | **A:** raw `'{"code":'` (`application/json`); **B:** `text/plain`; **C:** JWT `alg: none`; **D:** `Bearer ` rỗng | A/B: `400`/`415` JSON sạch (không `500`/HTML); C/D: `401`/`403`; DB không chèn 3 mã | Xóa user + 3 `cleanupCouponCodes` |
+
+### 9.3 API 3C — `DELETE /api/admin/coupons/:id`: 5 Test Cases Bổ sung (`FR17-DEL-TC36` – `FR17-DEL-TC40`)
+
+| TC ID | Kỹ thuật / Nhóm | Mục tiêu kiểm thử | DB Seed (Độc lập) | Request (`DELETE /api/admin/coupons/:id`) | Expected Result (API + DB) | Cleanup |
+| --- | --- | --- | --- | --- | --- | --- |
+| `FR17-DEL-TC36` | State Transition & DB Integrity | Kiểm tra bản ghi mồ côi (Orphaned Records) trong bảng `coupon_usage` sau khi xóa coupon đã có lượt dùng | Admin `del_tc36`; User `del_tc36_u1`; Coupon `FR17_DEL_TC36` (`max=2`); `2` dòng `coupon_usage` | JWT `del_tc36`; `DELETE /api/admin/coupons/$COUPON_ID:FR17_DEL_TC36` | `200 OK`; DB `couponExists = false` **VÀ** `usageCountByUser(del_tc36_u1) === 0` (không để lại 2 dòng mồ côi trong `coupon_usage`) | Xóa usage còn sót (nếu có), users, coupon |
+| `FR17-DEL-TC37` | State Transition / Idempotency | Double-DELETE thực sự trên cùng một ID vừa tồn tại (`Active -> Deleted -> Delete Again`) | Admin `del_tc37`; Coupon `FR17_DEL_TC37` | **Bước 1:** `DELETE` `$COUPON_ID:FR17_DEL_TC37`<br>**Bước 2:** `DELETE` lại đúng ID đó | Bước 1: `200 OK`; Bước 2: **`404 Not Found`** (`apiError`, phơi bày lỗi SUT trả `200` cả 2 lần); DB `couponExists = false` | Xóa user, coupon |
+| `FR17-DEL-TC38` | BVA | Giá trị số đặc biệt trên `:id` (`99999999999999999999` `INT64_MAX+1`, `1e2`, `NaN`, `Infinity`) | Admin `del_tc38`; Guard coupon `FR17_DEL_TC38_GUARD` | 4 biến thể `:id` = `99999999999999999999`, `1e2`, `NaN`, `Infinity` | Cả 4 biến thể trả `400`/`404` (`apiError`, không `200`); `FR17_DEL_TC38_GUARD` và 4 mã gốc SUT còn nguyên | Xóa user, guard coupon |
+| `FR17-DEL-TC39` | Domain Partitioning / Parameter Confusion | Truyền `code` của coupon đang tồn tại thay vì numeric `:id` | Admin `del_tc39`; Coupon `FR17_DEL_TC39` | JWT `del_tc39`; `DELETE /api/admin/coupons/FR17_DEL_TC39` | `400 Bad Request` (`apiError`); coupon `FR17_DEL_TC39` vẫn còn nguyên (`couponExists = true`) | Xóa user, coupon |
+| `FR17-DEL-TC40` | Protocol & Security (`SEC-02`) | Thiếu `:id` (`DELETE /api/admin/coupons/`), xóa bằng Orphan Admin JWT & sai Auth Scheme (`Basic`) | Admin `del_tc40`; Coupon `FR17_DEL_TC40` | **A:** `DELETE /api/admin/coupons/`; **B:** Orphan Admin JWT (`id=999992`); **C:** `Authorization: Basic <valid_jwt>` | A: `400`/`404`/`405` JSON sạch (không HTML 404 của Express); B/C: `401`/`403`; `FR17_DEL_TC40` còn nguyên (`couponExists = true`) | Xóa user, coupon |
+
+### 9.4 Phân tích nguyên nhân AI bỏ sót 15 Test Cases mở rộng (Why AI Missed Them)
+
+| TC ID | Tình huống kiểm thử bổ sung | Nhóm nguyên nhân | Giải thích chi tiết vì sao AI bỏ sót |
+| --- | --- | --- | --- |
+| `FR17-GET-TC36` | Sai Auth Scheme (`Basic <jwt>`, raw `<jwt>`) | **Model limitations** & **Characteristics of the API** | Bộ AI chỉ test thiếu header (`TC22`) và `Bearer ` rỗng (`TC23`), bỏ qua trường hợp token hợp lệ nhưng sai prefix khi middleware chỉ `split(' ')[1]`. |
+| `FR17-GET-TC37` | Stale / Orphan Admin JWT (đã xóa / hạ quyền trong DB) | **Model limitations** & **Characteristics of the API** | `TC27` chỉ test `role='user'` đang tồn tại; AI chỉ kiểm tra xác thực mật mã stateless JWT mà quên đối chiếu trạng thái quyền mới nhất trong DB. |
+| `FR17-GET-TC38` | Biên `expired_at = now - 1s` & cận trên/thập phân `fixed` (`999999999`, `12.5`) | **Model limitations** | `TC05` mới thử `now + 60s`, `TC04` dùng năm 2020 rất xa; `TC08` chỉ thử cận trên `100` cho `percent`, bỏ sót cận trên và số thực cho `fixed`. |
+| `FR17-GET-TC39` | Cận trên độ dài `code` (`255` ký tự) & Unicode tiếng Việt | **Model limitations** | `TC11` chỉ thử cận dưới độ dài 1 ký tự (`"G"`), bỏ sót cận trên chuỗi dài và xác minh UTF-8 trong JSON trả về. |
+| `FR17-GET-TC40` | Security/Cache Headers (`SEC-07`) & sai HTTP Method (`PUT`) | **Prompt quality** & **Model limitations** | Nhóm Schema/Protocol (`TC31`–`TC35`) chỉ kiểm tra `Content-Type: application/json`, bỏ sót chống cache dữ liệu admin và xử lý sai method HTTP. |
+| `FR17-POST-TC36` | Thiếu riêng lẻ 4 trường bắt buộc còn lại / `max_uses_per_user: null` | **Model limitations** & **Characteristics of the API** | Bộ AI chỉ test thiếu `code` (`TC03`), thiếu `type` (`TC07`) và `{}` (`TC35`), bỏ sót việc `server.js` tự ép `max_uses_per_user \|\| 1` khi thiếu hoặc truyền `null`. |
+| `FR17-POST-TC37` | BVA âm (`-1`) & thập phân (`1.5`) cho `max_uses_per_user` | **Model limitations** & **Characteristics of the API** | `TC16` chỉ chạm bẫy falsy `0 \|\| 1`; bỏ sót `-1` (là giá trị **truthy** trong JS nên bị ghi thẳng `-1` vào SQLite) và số thực `1.5`. |
+| `FR17-POST-TC38` | `code` toàn khoảng trắng (`"   "`) & trùng khác hoa-thường/khoảng trắng | **Model limitations** & **Characteristics of the API** | `TC04` chỉ thử `""` và `TC19`–`TC21` chỉ thử trùng khớp từng ký tự; bỏ sót chuẩn hóa trim/case-insensitive trong SQLite `UNIQUE`. |
+| `FR17-POST-TC39` | `code` cực lớn (`10.000` ký tự) & `type` viết hoa (`"PERCENT"`, `"Fixed"`) | **Model limitations** | `TC06` chỉ thử `"cashback"`, chưa kiểm tra phân biệt hoa/thường của enum `type` và giới hạn kích thước trường `code`. |
+| `FR17-POST-TC40` | Malformed JSON, `text/plain` & JWT `alg: none` / `Bearer ` rỗng | **Prompt quality** & **Characteristics of the API** | Sub-agent của POST thiếu `alg: none` và `Bearer ` rỗng so với GET/DELETE, đồng thời chưa kiểm tra tầng parser Express dễ trả HTML `500`. |
+| `FR17-DEL-TC36` | Bản ghi mồ côi (Orphaned Records) trong `coupon_usage` sau xóa | **Model limitations** & **Characteristics of the API** | `TC14`–`TC18` chỉ kiểm tra `couponExists: false` trên bảng `coupons`, bỏ sót kiểm tra toàn vẹn tham chiếu trên `coupon_usage` khi SQLite tắt `FOREIGN KEY CASCADE`. |
+| `FR17-DEL-TC37` | Double-DELETE thật trên cùng 1 ID (`Active -> Deleted -> Delete Again`) | **Prompt quality** & **Model limitations** | `TC20` chỉ gọi 1 lần vào ID giả `888888` chưa từng tồn tại, chưa kiểm chứng chuỗi xóa 2 lần liên tiếp trên cùng bản ghi vừa seed. |
+| `FR17-DEL-TC38` | BVA số đặc biệt trên `:id` (`INT64_MAX+1`, `1e2`, `NaN`, `Infinity`) | **Model limitations** | Bộ AI mới thử `0`, `-1`, `"abc"`, `"1.5"`, `INT32_MAX`; bỏ sót số vượt 64-bit và ký pháp khoa học dễ lọt kiểm tra `isNaN`. |
+| `FR17-DEL-TC39` | Truyền `code` thay vì `:id` vào path parameter | **Model limitations** | AI chỉ thử chuỗi ngẫu nhiên `"abc"`, bỏ sót kịch bản thực tế client nhầm lẫn truyền `code` của một coupon đang tồn tại. |
+| `FR17-DEL-TC40` | Thiếu `:id` (`DELETE /api/admin/coupons/`), Orphan Admin JWT & `Basic` | **Prompt quality** & **Characteristics of the API** | Chưa kiểm tra phản hồi khi thiếu path param (Express dễ trả HTML 404) và chưa kiểm tra nguy cơ xóa dữ liệu bằng token admin đã bị thu hồi hoặc sai scheme. |
+

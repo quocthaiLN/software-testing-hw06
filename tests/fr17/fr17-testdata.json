@@ -7,11 +7,11 @@
   ],
   "baseUrl": "http://localhost:3000",
   "studentId": "23120352",
-  "totalTestCases": 105,
+  "totalTestCases": 120,
   "perApiCount": {
-    "get-coupons": 35,
-    "create-coupon": 35,
-    "delete-coupon": 35
+    "get-coupons": 40,
+    "create-coupon": 40,
+    "delete-coupon": 40
   },
   "testCases": [
     {
@@ -2068,6 +2068,360 @@
       "dbPostCheck": {
         "tableIntact": true
       }
+    },
+    {
+      "id": "FR17-GET-TC36",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Security Testing — Auth Scheme Enforcement",
+      "requirementRef": "SEC-02, FR-12",
+      "title": "Sai Auth Scheme: Authorization: Basic <valid_jwt> và raw <valid_jwt> không có tiền tố Bearer",
+      "auth": {
+        "mode": "basic_scheme_jwt",
+        "userEmail": "fr17_get_tc36@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC36 Admin",
+            "email": "fr17_get_tc36@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC36",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null,
+        "variants": [
+          {
+            "label": "FR17-GET-TC36a (Basic scheme)",
+            "auth": {
+              "mode": "basic_scheme_jwt",
+              "userEmail": "fr17_get_tc36@fr17test.local"
+            },
+            "expectedStatus": [
+              401,
+              403
+            ]
+          },
+          {
+            "label": "FR17-GET-TC36b (Raw JWT no prefix)",
+            "auth": {
+              "mode": "raw_jwt_no_prefix",
+              "userEmail": "fr17_get_tc36@fr17test.local"
+            },
+            "expectedStatus": [
+              401,
+              403
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          401,
+          403
+        ],
+        "schema": "apiError",
+        "description": "Từ chối 401/403 khi Authorization header dùng sai scheme (Basic hoặc không có tiền tố Bearer) dù JWT bên trong hợp lệ."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC37",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Security Testing — Stale / Orphan Admin JWT",
+      "requirementRef": "SEC-02, SEC-03, FR-12",
+      "title": "JWT chữ ký hợp lệ nhưng thuộc tài khoản Admin đã bị xóa hoặc bị hạ quyền xuống role='user' trong DB",
+      "auth": {
+        "mode": "orphan_admin_jwt",
+        "forgedUserId": 999991,
+        "forgedEmail": "deleted_admin_tc37@fr17test.local",
+        "forgedRole": "admin"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC37 Downgraded User",
+            "email": "fr17_get_tc37_downgraded@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC37",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null,
+        "variants": [
+          {
+            "label": "FR17-GET-TC37a (Deleted Admin ID=999991)",
+            "auth": {
+              "mode": "orphan_admin_jwt",
+              "forgedUserId": 999991,
+              "forgedEmail": "deleted_admin_tc37@fr17test.local",
+              "forgedRole": "admin"
+            },
+            "expectedStatus": [
+              401,
+              403
+            ]
+          },
+          {
+            "label": "FR17-GET-TC37b (Downgraded Admin -> DB role='user')",
+            "auth": {
+              "mode": "downgraded_admin_jwt",
+              "userEmail": "fr17_get_tc37_downgraded@fr17test.local",
+              "forgedRole": "admin"
+            },
+            "expectedStatus": [
+              401,
+              403
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          401,
+          403
+        ],
+        "schema": "apiError",
+        "description": "Từ chối 401/403 đối với JWT của admin đã bị xóa khỏi bảng users hoặc đã bị hạ xuống role='user' trong CSDL."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC38",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Boundary Value Analysis (BVA)",
+      "requirementRef": "FR-17, api_specification.md §5.2",
+      "title": "Biên ngay sau hết hạn (expired_at = now - 1s) & cận trên discount_value fixed (999999999) và số thập phân (12.5)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc38@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC38 Admin",
+            "email": "fr17_get_tc38@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC38_EXP",
+            "type": "fixed",
+            "discount_value": 999999999,
+            "min_order_amount": 0,
+            "expiredAtOffsetSec": -1,
+            "is_active": 1,
+            "max_uses_per_user": 1
+          },
+          {
+            "code": "FR17_GET_TC38_DEC",
+            "type": "fixed",
+            "discount_value": 12.5,
+            "min_order_amount": 0,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "schema": "couponList200",
+        "containsCouponCodes": [
+          "FR17_GET_TC38_EXP",
+          "FR17_GET_TC38_DEC"
+        ],
+        "exactCouponValues": [
+          {
+            "code": "FR17_GET_TC38_EXP",
+            "type": "fixed",
+            "discount_value": 999999999
+          },
+          {
+            "code": "FR17_GET_TC38_DEC",
+            "type": "fixed",
+            "discount_value": 12.5
+          }
+        ],
+        "description": "200 OK; danh sách chứa chính xác coupon vừa hết hạn (now - 1s) với discount_value fixed 999999999 và coupon số thập phân 12.5 không bị làm tròn/tràn số."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC39",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Domain Partitioning & BVA (String Length & UTF-8)",
+      "requirementRef": "FR-17, api_specification.md §5.2",
+      "title": "Cận trên độ dài code (255 ký tự) & ký tự Unicode/tiếng Việt có dấu (GIẢM_50%_TẾT)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc39@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC39 Admin",
+            "email": "fr17_get_tc39@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC39_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "type": "percent",
+            "discount_value": 20,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          },
+          {
+            "code": "FR17_GET_TC39_GIẢM_50%_TẾT",
+            "type": "percent",
+            "discount_value": 50,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "schema": "couponList200",
+        "containsCouponCodes": [
+          "FR17_GET_TC39_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "FR17_GET_TC39_GIẢM_50%_TẾT"
+        ],
+        "description": "200 OK; trả về nguyên vẹn chuỗi code dài 255 ký tự (không bị cắt ngắn) và mã tiếng Việt UTF-8 không lỗi encoding."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC40",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Security Headers (SEC-07) & HTTP Protocol Validation",
+      "requirementRef": "SEC-07, REST Protocol",
+      "title": "Kiểm tra Security/Cache Headers (Cache-Control: no-store, X-Content-Type-Options: nosniff) & HTTP Method không hợp lệ (PUT /api/coupons)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc40@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC40 Admin",
+            "email": "fr17_get_tc40@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null,
+        "variants": [
+          {
+            "label": "FR17-GET-TC40a (Security/Cache Headers on GET)",
+            "method": "GET",
+            "path": "/api/coupons",
+            "expectedStatus": [
+              200
+            ],
+            "requireSecurityHeaders": true
+          },
+          {
+            "label": "FR17-GET-TC40b (Invalid HTTP Method PUT /api/coupons)",
+            "method": "PUT",
+            "path": "/api/coupons",
+            "body": {},
+            "expectedStatus": [
+              404,
+              405
+            ],
+            "requireJsonError": true
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "description": "Variant A: phản hồi GET /api/coupons có Cache-Control: no-store và X-Content-Type-Options: nosniff; Variant B: PUT /api/coupons trả 405/404 dạng JSON sạch (không trả HTML mặc định của Express)."
+      },
+      "dbPostCheck": null
     },
     {
       "id": "FR17-POST-TC01",
@@ -4140,6 +4494,608 @@
       }
     },
     {
+      "id": "FR17-POST-TC36",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Domain Partitioning — Missing Required Fields / Null",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Thiếu riêng lẻ các trường bắt buộc còn lại (discount_value, expired_at, min_order_amount, max_uses_per_user) hoặc truyền max_uses_per_user: null",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc36@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC36 Admin",
+            "email": "fr17_post_tc36@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC36_A",
+        "FR17_POST_TC36_B",
+        "FR17_POST_TC36_C",
+        "FR17_POST_TC36_D",
+        "FR17_POST_TC36_E"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC36_A",
+          "type": "percent",
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        },
+        "variants": [
+          {
+            "label": "FR17-POST-TC36a (Missing discount_value)",
+            "body": {
+              "code": "FR17_POST_TC36_A",
+              "type": "percent",
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              400
+            ]
+          },
+          {
+            "label": "FR17-POST-TC36b (Missing expired_at)",
+            "body": {
+              "code": "FR17_POST_TC36_B",
+              "type": "percent",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              400
+            ]
+          },
+          {
+            "label": "FR17-POST-TC36c (Missing min_order_amount)",
+            "body": {
+              "code": "FR17_POST_TC36_C",
+              "type": "percent",
+              "discount_value": 10,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              400
+            ]
+          },
+          {
+            "label": "FR17-POST-TC36d (Missing max_uses_per_user)",
+            "body": {
+              "code": "FR17_POST_TC36_D",
+              "type": "percent",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31"
+            },
+            "expectedStatus": [
+              400
+            ]
+          },
+          {
+            "label": "FR17-POST-TC36e (max_uses_per_user: null)",
+            "body": {
+              "code": "FR17_POST_TC36_E",
+              "type": "percent",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": null
+            },
+            "expectedStatus": [
+              400
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "schema": "apiError",
+        "description": "Cả 5 biến thể thiếu trường bắt buộc / truyền null đều phải bị từ chối 400 Bad Request (không tự ép max_uses_per_user || 1) và không chèn dòng nào vào DB."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_POST_TC36_A",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_POST_TC36_B",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_POST_TC36_C",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_POST_TC36_D",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_POST_TC36_E",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-POST-TC37",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "BVA & Type Safety — max_uses_per_user",
+      "requirementRef": "FR-17",
+      "title": "BVA âm (-1, truthy trong JS) và số thập phân (1.5) cho max_uses_per_user",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc37@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC37 Admin",
+            "email": "fr17_post_tc37@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC37_NEG",
+        "FR17_POST_TC37_FLT"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC37_NEG",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": -1
+        },
+        "variants": [
+          {
+            "label": "FR17-POST-TC37a (max_uses_per_user = -1)",
+            "body": {
+              "code": "FR17_POST_TC37_NEG",
+              "type": "percent",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": -1
+            },
+            "expectedStatus": [
+              400
+            ]
+          },
+          {
+            "label": "FR17-POST-TC37b (max_uses_per_user = 1.5)",
+            "body": {
+              "code": "FR17_POST_TC37_FLT",
+              "type": "percent",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1.5
+            },
+            "expectedStatus": [
+              400
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "schema": "apiError",
+        "description": "Từ chối 400 Bad Request với max_uses_per_user = -1 và 1.5; không chèn giá trị âm/thập phân vào SQLite."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_POST_TC37_NEG",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_POST_TC37_FLT",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-POST-TC38",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Domain Partitioning / Normalization",
+      "requirementRef": "FR-17",
+      "title": "code chỉ gồm khoảng trắng ('   ') & trùng code khác hoa/thường hoặc có khoảng trắng thừa",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc38@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC38 Admin",
+            "email": "fr17_post_tc38@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_POST_TC38_DUP",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "   ",
+        "fr17_post_tc38_dup",
+        " FR17_POST_TC38_DUP "
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "   ",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        },
+        "variants": [
+          {
+            "label": "FR17-POST-TC38a (Whitespace-only code '   ')",
+            "body": {
+              "code": "   ",
+              "type": "percent",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              400
+            ]
+          },
+          {
+            "label": "FR17-POST-TC38b (Case-insensitive duplicate 'fr17_post_tc38_dup')",
+            "body": {
+              "code": "fr17_post_tc38_dup",
+              "type": "percent",
+              "discount_value": 15,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              400,
+              409
+            ]
+          },
+          {
+            "label": "FR17-POST-TC38c (Padded duplicate ' FR17_POST_TC38_DUP ')",
+            "body": {
+              "code": " FR17_POST_TC38_DUP ",
+              "type": "percent",
+              "discount_value": 20,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              400,
+              409
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          400,
+          409
+        ],
+        "schema": "apiError",
+        "description": "Từ chối code toàn khoảng trắng (400) và từ chối trùng code khác hoa/thường hoặc có khoảng trắng thừa (400/409); DB chỉ giữ nguyên mã gốc FR17_POST_TC38_DUP."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_POST_TC38_DUP",
+            "expectedExists": true
+          },
+          {
+            "code": "   ",
+            "expectedExists": false
+          },
+          {
+            "code": "fr17_post_tc38_dup",
+            "expectedExists": false
+          },
+          {
+            "code": " FR17_POST_TC38_DUP ",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-POST-TC39",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "BVA (Payload Size / DoS) & Enum Case-Sensitivity",
+      "requirementRef": "FR-17, SEC-05",
+      "title": "Cận trên độ dài code cực lớn (10.000 ký tự) & type viết hoa sai quy chuẩn ('PERCENT', 'Fixed')",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc39@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC39 Admin",
+            "email": "fr17_post_tc39@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC39_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "FR17_POST_TC39_UPPER",
+        "FR17_POST_TC39_MIXED"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC39_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        },
+        "variants": [
+          {
+            "label": "FR17-POST-TC39a (10,000-char code)",
+            "body": {
+              "code": "FR17_POST_TC39_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+              "type": "percent",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              400,
+              413
+            ]
+          },
+          {
+            "label": "FR17-POST-TC39b (type = 'PERCENT')",
+            "body": {
+              "code": "FR17_POST_TC39_UPPER",
+              "type": "PERCENT",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              400
+            ]
+          },
+          {
+            "label": "FR17-POST-TC39c (type = 'Fixed')",
+            "body": {
+              "code": "FR17_POST_TC39_MIXED",
+              "type": "Fixed",
+              "discount_value": 50000,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              400
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          400,
+          413
+        ],
+        "schema": "apiError",
+        "description": "Từ chối code dài quá giới hạn (10.000 ký tự -> 400/413) và từ chối type sai quy chuẩn chữ thường ('PERCENT', 'Fixed' -> 400); DB không chèn dòng nào."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_POST_TC39_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_POST_TC39_UPPER",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_POST_TC39_MIXED",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-POST-TC40",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Extended (Student-Designed)",
+      "technique": "Protocol Error Handling & JWT Edge Cases",
+      "requirementRef": "SEC-01, SEC-02",
+      "title": "Malformed JSON, sai Content-Type (text/plain) và JWT edge cases (alg: none, Bearer rỗng)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc40@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC40 Admin",
+            "email": "fr17_post_tc40@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC40_TEXT",
+        "FR17_POST_TC40_ALGNONE",
+        "FR17_POST_TC40_EMPTYB"
+      ],
+      "request": {
+        "query": {},
+        "body": null,
+        "variants": [
+          {
+            "label": "FR17-POST-TC40a (Malformed JSON)",
+            "auth": {
+              "mode": "valid_admin",
+              "userEmail": "fr17_post_tc40@fr17test.local"
+            },
+            "contentType": "application/json",
+            "rawBody": "{\"code\":",
+            "expectedStatus": [
+              400
+            ],
+            "requireJsonError": true
+          },
+          {
+            "label": "FR17-POST-TC40b (Content-Type: text/plain)",
+            "auth": {
+              "mode": "valid_admin",
+              "userEmail": "fr17_post_tc40@fr17test.local"
+            },
+            "contentType": "text/plain",
+            "rawBody": "{\"code\":\"FR17_POST_TC40_TEXT\",\"type\":\"percent\",\"discount_value\":10,\"min_order_amount\":100000,\"expired_at\":\"2099-12-31\",\"max_uses_per_user\":1}",
+            "expectedStatus": [
+              400,
+              415
+            ],
+            "requireJsonError": true
+          },
+          {
+            "label": "FR17-POST-TC40c (JWT alg: none)",
+            "auth": {
+              "mode": "alg_none",
+              "userEmail": "fr17_post_tc40@fr17test.local"
+            },
+            "body": {
+              "code": "FR17_POST_TC40_ALGNONE",
+              "type": "percent",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              401,
+              403
+            ],
+            "requireJsonError": true
+          },
+          {
+            "label": "FR17-POST-TC40d (Empty Bearer token)",
+            "auth": {
+              "mode": "empty_bearer"
+            },
+            "body": {
+              "code": "FR17_POST_TC40_EMPTYB",
+              "type": "percent",
+              "discount_value": 10,
+              "min_order_amount": 100000,
+              "expired_at": "2099-12-31",
+              "max_uses_per_user": 1
+            },
+            "expectedStatus": [
+              401
+            ],
+            "requireJsonError": true
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          400,
+          401,
+          403,
+          415
+        ],
+        "schema": "apiError",
+        "description": "Malformed JSON / text/plain phải trả 400/415 JSON sạch (không 500 HTML stack trace); alg: none và Bearer rỗng trả 401/403; DB không chèn mã nào."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_POST_TC40_TEXT",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_POST_TC40_ALGNONE",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_POST_TC40_EMPTYB",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
       "id": "FR17-DEL-TC01",
       "api": "delete-coupon",
       "endpoint": "DELETE /api/admin/coupons/:id",
@@ -6099,6 +7055,409 @@
           {
             "code": "FR17_DEL_TC35",
             "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC36",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC36",
+      "category": "Extended (Student-Designed)",
+      "technique": "State Transition & DB Referential Integrity (Orphaned Records)",
+      "requirementRef": "FR-17, DB Integrity",
+      "title": "Kiểm tra dữ liệu mồ côi (Orphaned Records) trong bảng coupon_usage sau khi xóa coupon đã được sử dụng",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc36@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC36 Admin",
+            "email": "fr17_del_tc36@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 DEL TC36 Buyer",
+            "email": "fr17_del_tc36_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC36",
+            "type": "percent",
+            "discount_value": 15,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_DEL_TC36",
+            "userEmail": "fr17_del_tc36_u1@fr17test.local",
+            "count": 2
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "schema": "deleteCouponSuccess",
+        "description": "200 OK; coupon FR17_DEL_TC36 bị xóa khỏi bảng coupons VÀ 2 dòng coupon_usage tương ứng cũng phải được dọn sạch (không để lại bản ghi mồ côi trong coupon_usage)."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC36",
+            "expectedExists": false
+          }
+        ],
+        "usageCountByUser": [
+          {
+            "userEmail": "fr17_del_tc36_u1@fr17test.local",
+            "expectedCount": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC37",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC37",
+      "category": "Extended (Student-Designed)",
+      "technique": "State Transition / Idempotency (Double-DELETE)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Double-DELETE thực sự trên cùng một ID vừa tồn tại (Active -> Deleted -> Delete Again)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc37@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC37 Admin",
+            "email": "fr17_del_tc37@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC37",
+            "type": "fixed",
+            "discount_value": 30000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null,
+        "steps": [
+          {
+            "label": "FR17-DEL-TC37a (1st DELETE: Active -> Deleted)",
+            "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC37",
+            "expectedStatus": [
+              200
+            ],
+            "schema": "deleteCouponSuccess"
+          },
+          {
+            "label": "FR17-DEL-TC37b (2nd DELETE same ID: Deleted -> 404)",
+            "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC37",
+            "expectedStatus": [
+              404
+            ],
+            "schema": "apiError"
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          200,
+          404
+        ],
+        "description": "Lần 1 trả 200 OK và xóa coupon khỏi DB; lần 2 gọi DELETE lại đúng ID đó phải trả 404 Not Found (không trả 200 lần 2)."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC37",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC38",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/99999999999999999999",
+      "category": "Extended (Student-Designed)",
+      "technique": "Boundary Value Analysis — Special Numeric Values on :id",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "BVA giá trị số đặc biệt trên :id (INT64_MAX+1 / 99999999999999999999, 1e2, NaN, Infinity)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc38@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC38 Admin",
+            "email": "fr17_del_tc38@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC38_GUARD",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null,
+        "variants": [
+          {
+            "label": "FR17-DEL-TC38a (:id = 99999999999999999999)",
+            "path": "/api/admin/coupons/99999999999999999999",
+            "expectedStatus": [
+              400,
+              404
+            ]
+          },
+          {
+            "label": "FR17-DEL-TC38b (:id = 1e2)",
+            "path": "/api/admin/coupons/1e2",
+            "expectedStatus": [
+              400,
+              404
+            ]
+          },
+          {
+            "label": "FR17-DEL-TC38c (:id = NaN)",
+            "path": "/api/admin/coupons/NaN",
+            "expectedStatus": [
+              400
+            ]
+          },
+          {
+            "label": "FR17-DEL-TC38d (:id = Infinity)",
+            "path": "/api/admin/coupons/Infinity",
+            "expectedStatus": [
+              400
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          400,
+          404
+        ],
+        "schema": "apiError",
+        "description": "Tất cả 4 giá trị số đặc biệt trên :id đều phải bị từ chối 400/404 (không trả 200 OK); coupon bảo vệ và 4 mã gốc SUT còn nguyên."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC38_GUARD",
+            "expectedExists": true
+          }
+        ],
+        "tableIntact": true
+      }
+    },
+    {
+      "id": "FR17-DEL-TC39",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/FR17_DEL_TC39",
+      "category": "Extended (Student-Designed)",
+      "technique": "Domain Partitioning — Parameter Confusion (code vs id)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Truyền mã code của coupon đang tồn tại thay vì numeric :id vào path parameter",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc39@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC39 Admin",
+            "email": "fr17_del_tc39@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC39",
+            "type": "percent",
+            "discount_value": 25,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "schema": "apiError",
+        "description": "Từ chối 400 Bad Request khi client nhầm lẫn truyền code ('FR17_DEL_TC39') thay vì numeric :id; coupon vẫn còn nguyên trong DB."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC39",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC40",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/",
+      "category": "Extended (Student-Designed)",
+      "technique": "Protocol & Security (Missing :id, Stale Admin JWT, Basic Auth Scheme)",
+      "requirementRef": "SEC-02, REST Protocol",
+      "title": "Thiếu path parameter :id (DELETE /api/admin/coupons/), xóa bằng JWT Admin đã bị xóa khỏi DB & sai Auth Scheme (Basic)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc40@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC40 Admin",
+            "email": "fr17_del_tc40@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC40",
+            "type": "fixed",
+            "discount_value": 40000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null,
+        "variants": [
+          {
+            "label": "FR17-DEL-TC40a (Missing :id -> DELETE /api/admin/coupons/)",
+            "path": "/api/admin/coupons/",
+            "auth": {
+              "mode": "valid_admin",
+              "userEmail": "fr17_del_tc40@fr17test.local"
+            },
+            "expectedStatus": [
+              400,
+              404,
+              405
+            ],
+            "requireJsonError": true
+          },
+          {
+            "label": "FR17-DEL-TC40b (Deleted Admin JWT ID=999992)",
+            "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC40",
+            "auth": {
+              "mode": "orphan_admin_jwt",
+              "forgedUserId": 999992,
+              "forgedEmail": "deleted_admin_tc40@fr17test.local",
+              "forgedRole": "admin"
+            },
+            "expectedStatus": [
+              401,
+              403
+            ],
+            "requireJsonError": true
+          },
+          {
+            "label": "FR17-DEL-TC40c (Wrong Auth Scheme: Basic <valid_jwt>)",
+            "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC40",
+            "auth": {
+              "mode": "basic_scheme_jwt",
+              "userEmail": "fr17_del_tc40@fr17test.local"
+            },
+            "expectedStatus": [
+              401,
+              403
+            ],
+            "requireJsonError": true
+          }
+        ]
+      },
+      "expected": {
+        "status": [
+          400,
+          401,
+          403,
+          404,
+          405
+        ],
+        "schema": "apiError",
+        "description": "Variant A trả JSON lỗi 400/404/405 (không trả HTML 404 mặc định của Express); Variant B & C từ chối 401/403 và coupon FR17_DEL_TC40 phải còn nguyên trong DB."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC40",
+            "expectedExists": true
           }
         ]
       }

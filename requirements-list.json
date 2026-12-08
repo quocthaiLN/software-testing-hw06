@@ -183,8 +183,8 @@
       "source": "§2, §6 Bước 2, §15 Mục 3, tr. 1–2, 4, 8",
       "mandatory": true,
       "acceptance_criteria": "100% test cases AI sinh cho FR-17 có nhãn VALID, INVALID hoặc INCOMPLETE kèm lập luận cụ thể; mọi case INVALID/INCOMPLETE được sửa hoàn chỉnh trước khi thực thi.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr17/fr17-testcases-spec.md §8 (105/105 AI TCs audited: 35/35 GET /api/coupons + 35/35 POST /api/admin/coupons + 35/35 DELETE /api/admin/coupons/:id = 100% VALID, 0 INCOMPLETE, 0 INVALID), submission/Main-Report.md §5.2."
     },
     {
       "id": 13,
@@ -194,8 +194,8 @@
       "source": "§6 Bước 3, §15 Mục 3, tr. 4, 8",
       "mandatory": true,
       "acceptance_criteria": "Có ít nhất 5 test cases mới không trùng với tập AI đã sinh cho FR-17, khai thác sâu kiểm soát truy cập role='admin' và tính nhất quán trạng thái sau thêm/xóa; giải thích rõ nguyên nhân AI bỏ sót.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr17/fr17-testdata.json (120 total TCs = 40/API: +5 FR17-GET-TC36..40, +5 FR17-POST-TC36..40, +5 FR17-DEL-TC36..40; verified SQLite seed/verify/cleanup 131 unique users, 79 seeded coupons + 44 cleanupCouponCodes, 26 usages, 0 collisions, protected defaults 2/2 & 4/4 intact), submission/tests/fr17/fr17-db-manager.js (added usageCountByUser orphan check), submission/tests/fr17/fr17-testcases-spec.md §9 (15 extended TCs + Why AI Missed Them analysis), submission/Main-Report.md §5.3."
     },
     {
       "id": 14,

@@ -403,6 +403,27 @@ async function verifyCases(db, cases, jsonOutput) {
       });
     }
 
+    // 4b. usageCountByUser (detects orphaned coupon_usage rows even after coupon row is deleted)
+    for (const item of check.usageCountByUser || []) {
+      const user = await dbGet(db, "SELECT id FROM users WHERE email = ?", [item.userEmail]);
+      let actualCount = 0;
+      if (user) {
+        const cnt = await dbGet(
+          db,
+          "SELECT COUNT(*) AS cnt FROM coupon_usage WHERE user_id = ?",
+          [user.id]
+        );
+        actualCount = cnt ? cnt.cnt : 0;
+      }
+      checks.push({
+        type: "usageCountByUser",
+        userEmail: item.userEmail,
+        expected: item.expectedCount,
+        actual: actualCount,
+        pass: actualCount === item.expectedCount,
+      });
+    }
+
     // 5. tableIntact
     if (check.tableIntact) {
       const protectedRows = await dbAll(
@@ -457,20 +478,25 @@ async function showStatus(db, allCases) {
   const codeList = Array.from(allCodes);
 
   let foundUsers = 0;
+  const usageIdSet = new Set();
   for (const e of emailList) {
     const r = await dbGet(db, "SELECT id FROM users WHERE email = ?", [e]);
-    if (r) foundUsers++;
+    if (r) {
+      foundUsers++;
+      const uRows = await dbAll(db, "SELECT id FROM coupon_usage WHERE user_id = ?", [r.id]);
+      for (const ur of uRows) usageIdSet.add(ur.id);
+    }
   }
   let foundCoupons = 0;
-  let foundUsages = 0;
   for (const c of codeList) {
     const r = await dbGet(db, "SELECT id FROM coupons WHERE code = ?", [c]);
     if (r) {
       foundCoupons++;
-      const u = await dbGet(db, "SELECT COUNT(*) AS cnt FROM coupon_usage WHERE coupon_id = ?", [r.id]);
-      foundUsages += u ? u.cnt : 0;
+      const uRows = await dbAll(db, "SELECT id FROM coupon_usage WHERE coupon_id = ?", [r.id]);
+      for (const ur of uRows) usageIdSet.add(ur.id);
     }
   }
+  const foundUsages = usageIdSet.size;
 
   const protUsers = await dbAll(
     db,
