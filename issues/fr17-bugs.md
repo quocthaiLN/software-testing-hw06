@@ -7,7 +7,7 @@
   - Raw Newman JSON (141/141 requests): [`submission/tests/fr17/results/fr17-newman-raw.json`](../tests/fr17/results/fr17-newman-raw.json)
   - Postman Collection & Environment: [`FR17-Coupon-Management.postman_collection.json`](../tests/fr17/postman/FR17-Coupon-Management.postman_collection.json) & [`EShop-Local.postman_environment.json`](../tests/fr17/postman/EShop-Local.postman_environment.json)
   - Postman GUI Evidence Screenshots: [`fr17-collection-postman.png`](../evidences/fr17-collection-postman.png), [`fr17-env-postman.png`](../evidences/fr17-env-postman.png), [`fr17-result-postman.png`](../evidences/fr17-result-postman.png)
-- **GitHub Issues Tracker:** `https://github.com/quocthaiLN/software-testing-hw06/issues`
+- **GitHub Issues Tracker:** `https://github.com/quocthaiLN/software-testing-hw06/issues` (`#18`–`#26`, ảnh minh chứng: [`github-issue-overview.png`](../evidences/github-issue-overview.png), [`github-issue-BUG-FR17-01.png`](../evidences/github-issue-BUG-FR17-01.png))
 
 ---
 
@@ -15,15 +15,15 @@
 
 | Bug ID | Tiêu đề ngắn gọn | Endpoint | Mức độ | Phân loại | Đặc tả vi phạm | Phát hiện bởi (Nguồn) | Mã Test Cases FAIL (45 TCs) | Trạng thái GitHub Issue |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| **`BUG-FR17-01`** | Lỗ hổng leo thang đặc quyền (`Privilege Escalation`): cả 3 API quản trị không kiểm tra `req.user.role === 'admin'`, cho phép user thường đọc, tạo và xóa coupon | Cả 3 API (`GET`, `POST`, `DELETE`) | **Critical** | Security (`SEC-03`, `FR-12`) | `FR-12`, `FR-17`, `SEC-03` | AI-generated + Human-audited | `FR17-GET-TC27`, `FR17-POST-TC26`, `FR17-DEL-TC27` (3) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR17-02`** | Middleware `authenticateToken` bỏ qua kiểm tra Auth Scheme (`split(" ")[1]`), chấp nhận `Authorization: Basic <valid_jwt>` để đọc/xóa coupon | `GET /api/coupons`, `DELETE /api/admin/coupons/:id` | **High** | Security (`SEC-02`) | `SEC-02`, Bearer Auth RFC 6750 | **Student-Extended (AI bỏ sót)** | `FR17-GET-TC36` (`TC36a`), `FR17-DEL-TC40` (`TC40c`) (2) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR17-03`** | Chấp nhận Stale / Orphaned Admin JWT (Admin đã bị xóa khỏi DB hoặc đã bị hạ quyền xuống `user`) để đọc danh sách và xóa coupon | `GET /api/coupons`, `DELETE /api/admin/coupons/:id` | **High** | Security (`SEC-02`, `SEC-03`) | `FR-12`, `SEC-02`, `SEC-03` | **Student-Extended (AI bỏ sót)** | `FR17-GET-TC37` (`TC37a/b`), `FR17-DEL-TC40` (`TC40b`) (2) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR17-04`** | `POST /api/admin/coupons` hoàn toàn thiếu validation đầu vào, BVA, kiểu dữ liệu và mắc bẫy `max_uses_per_user \|\| 1` (ghi dữ liệu rác/âm/XSS/10k ký tự vào SQLite với `200 OK`) | `POST /api/admin/coupons` | **Critical** | Input Validation, BVA & Security (`SEC-04`) | `FR-17`, `api_specification.md §6.4`, `SEC-04` | AI-generated + **Student-Extended** | `FR17-POST-TC03`, `TC04`, `TC06`–`TC09`, `TC12`, `TC14`–`TC16`, `TC22`, `TC28`, `TC34`–`TC39` (`TC38a`) (18) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR17-05`** | Trùng `code` trên `POST /api/admin/coupons` trả `500 Internal Server Error` rò rỉ `SQLITE_CONSTRAINT` (`SEC-01`) và thiếu chuẩn hóa trim/case-insensitive | `POST /api/admin/coupons` | **High** | Error Handling, Normalization & Security (`SEC-01`) | `FR-17`, `api_specification.md §6.4`, `SEC-01` | AI-generated + **Student-Extended** | `FR17-POST-TC19`, `TC20`, `TC21`, `TC30`, `TC32`, `FR17-POST-TC38` (`TC38b/c`) (6) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR17-06`** | `DELETE /api/admin/coupons/:id` bỏ qua `this.changes === 0` và thiếu kiểm tra `:id`: trả `200 OK` cho ID không tồn tại, Double-DELETE, số âm/`0`/float/`NaN`/`Infinity`/`1e2`, mã `code`, SQLi & XSS | `DELETE /api/admin/coupons/:id` | **High** | Functional, State Transition & Validation | `FR-17`, `api_specification.md §6.4`, `SEC-04/05` | AI-generated + **Student-Extended** | `FR17-DEL-TC06`–`TC11`, `TC20`, `TC28`, `TC29`, `TC32`, `TC37`, `TC38` (`38a–d`), `TC39` (13) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR17-07`** | Xóa coupon đã được sử dụng để lại bản ghi mồ côi (`Orphaned Records`) trong bảng `coupon_usage` do thiếu `ON DELETE CASCADE` / dọn dẹp liên bảng | `DELETE /api/admin/coupons/:id` | **High** | Data Integrity & State Transition | `FR-17`, Relational DB Integrity | **Student-Extended (AI bỏ sót)** | `FR17-DEL-TC36` (1 — API PASS, DB FAIL) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR17-08`** | Gửi Malformed JSON hoặc `Content-Type: text/plain` tới `POST /api/admin/coupons` trả `400`/`500` kèm Express `text/html` Stack Trace rò rỉ đường dẫn hệ thống | `POST /api/admin/coupons` | **Medium** | Security & Protocol Robustness (`SEC-01`) | `SEC-01`, REST JSON Protocol | **Student-Extended (AI bỏ sót)** | `FR17-POST-TC40` (`TC40a`, `TC40b`) (1) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR17-09`** | Thiếu Security/Cache Headers (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`) và trả Express HTML `404` khi sai HTTP method (`PUT /api/coupons`) hoặc thiếu `:id` (`DELETE /api/admin/coupons/`) | `GET /api/coupons`, `DELETE /api/admin/coupons/:id` | **Low** | Security (`SEC-07`) & Protocol Consistency | `SEC-01`, `SEC-07`, REST JSON Protocol | **Student-Extended (AI bỏ sót)** | `FR17-GET-TC40` (`TC40a/b`), `FR17-DEL-TC40` (`TC40a`) (2) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR17-01`** | Lỗ hổng leo thang đặc quyền (`Privilege Escalation`): cả 3 API quản trị không kiểm tra `req.user.role === 'admin'`, cho phép user thường đọc, tạo và xóa coupon | Cả 3 API (`GET`, `POST`, `DELETE`) | **Critical** | Security (`SEC-03`, `FR-12`) | `FR-12`, `FR-17`, `SEC-03` | AI-generated + Human-audited | `FR17-GET-TC27`, `FR17-POST-TC26`, `FR17-DEL-TC27` (3) | [Issue #18](https://github.com/quocthaiLN/software-testing-hw06/issues/18) |
+| **`BUG-FR17-02`** | Middleware `authenticateToken` bỏ qua kiểm tra Auth Scheme (`split(" ")[1]`), chấp nhận `Authorization: Basic <valid_jwt>` để đọc/xóa coupon | `GET /api/coupons`, `DELETE /api/admin/coupons/:id` | **High** | Security (`SEC-02`) | `SEC-02`, Bearer Auth RFC 6750 | **Student-Extended (AI bỏ sót)** | `FR17-GET-TC36` (`TC36a`), `FR17-DEL-TC40` (`TC40c`) (2) | [Issue #19](https://github.com/quocthaiLN/software-testing-hw06/issues/19) |
+| **`BUG-FR17-03`** | Chấp nhận Stale / Orphaned Admin JWT (Admin đã bị xóa khỏi DB hoặc đã bị hạ quyền xuống `user`) để đọc danh sách và xóa coupon | `GET /api/coupons`, `DELETE /api/admin/coupons/:id` | **High** | Security (`SEC-02`, `SEC-03`) | `FR-12`, `SEC-02`, `SEC-03` | **Student-Extended (AI bỏ sót)** | `FR17-GET-TC37` (`TC37a/b`), `FR17-DEL-TC40` (`TC40b`) (2) | [Issue #20](https://github.com/quocthaiLN/software-testing-hw06/issues/20) |
+| **`BUG-FR17-04`** | `POST /api/admin/coupons` hoàn toàn thiếu validation đầu vào, BVA, kiểu dữ liệu và mắc bẫy `max_uses_per_user \|\| 1` (ghi dữ liệu rác/âm/XSS/10k ký tự vào SQLite với `200 OK`) | `POST /api/admin/coupons` | **Critical** | Input Validation, BVA & Security (`SEC-04`) | `FR-17`, `api_specification.md §6.4`, `SEC-04` | AI-generated + **Student-Extended** | `FR17-POST-TC03`, `TC04`, `TC06`–`TC09`, `TC12`, `TC14`–`TC16`, `TC22`, `TC28`, `TC34`–`TC39` (`TC38a`) (18) | [Issue #21](https://github.com/quocthaiLN/software-testing-hw06/issues/21) |
+| **`BUG-FR17-05`** | Trùng `code` trên `POST /api/admin/coupons` trả `500 Internal Server Error` rò rỉ `SQLITE_CONSTRAINT` (`SEC-01`) và thiếu chuẩn hóa trim/case-insensitive | `POST /api/admin/coupons` | **High** | Error Handling, Normalization & Security (`SEC-01`) | `FR-17`, `api_specification.md §6.4`, `SEC-01` | AI-generated + **Student-Extended** | `FR17-POST-TC19`, `TC20`, `TC21`, `TC30`, `TC32`, `FR17-POST-TC38` (`TC38b/c`) (6) | [Issue #22](https://github.com/quocthaiLN/software-testing-hw06/issues/22) |
+| **`BUG-FR17-06`** | `DELETE /api/admin/coupons/:id` bỏ qua `this.changes === 0` và thiếu kiểm tra `:id`: trả `200 OK` cho ID không tồn tại, Double-DELETE, số âm/`0`/float/`NaN`/`Infinity`/`1e2`, mã `code`, SQLi & XSS | `DELETE /api/admin/coupons/:id` | **High** | Functional, State Transition & Validation | `FR-17`, `api_specification.md §6.4`, `SEC-04/05` | AI-generated + **Student-Extended** | `FR17-DEL-TC06`–`TC11`, `TC20`, `TC28`, `TC29`, `TC32`, `TC37`, `TC38` (`38a–d`), `TC39` (13) | [Issue #23](https://github.com/quocthaiLN/software-testing-hw06/issues/23) |
+| **`BUG-FR17-07`** | Xóa coupon đã được sử dụng để lại bản ghi mồ côi (`Orphaned Records`) trong bảng `coupon_usage` do thiếu `ON DELETE CASCADE` / dọn dẹp liên bảng | `DELETE /api/admin/coupons/:id` | **High** | Data Integrity & State Transition | `FR-17`, Relational DB Integrity | **Student-Extended (AI bỏ sót)** | `FR17-DEL-TC36` (1 — API PASS, DB FAIL) | [Issue #24](https://github.com/quocthaiLN/software-testing-hw06/issues/24) |
+| **`BUG-FR17-08`** | Gửi Malformed JSON hoặc `Content-Type: text/plain` tới `POST /api/admin/coupons` trả `400`/`500` kèm Express `text/html` Stack Trace rò rỉ đường dẫn hệ thống | `POST /api/admin/coupons` | **Medium** | Security & Protocol Robustness (`SEC-01`) | `SEC-01`, REST JSON Protocol | **Student-Extended (AI bỏ sót)** | `FR17-POST-TC40` (`TC40a`, `TC40b`) (1) | [Issue #25](https://github.com/quocthaiLN/software-testing-hw06/issues/25) |
+| **`BUG-FR17-09`** | Thiếu Security/Cache Headers (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`) và trả Express HTML `404` khi sai HTTP method (`PUT /api/coupons`) hoặc thiếu `:id` (`DELETE /api/admin/coupons/`) | `GET /api/coupons`, `DELETE /api/admin/coupons/:id` | **Low** | Security (`SEC-07`) & Protocol Consistency | `SEC-01`, `SEC-07`, REST JSON Protocol | **Student-Extended (AI bỏ sót)** | `FR17-GET-TC40` (`TC40a/b`), `FR17-DEL-TC40` (`TC40a`) (2) | [Issue #26](https://github.com/quocthaiLN/software-testing-hw06/issues/26) |
 
 > **Thống kê nguồn phát hiện:** Tổng cộng **9 bugs thực tế** trên `FR-17` (bao phủ 100% **45/120 test cases FAIL**: `4/40` ở `GET /api/coupons`, `25/40` ở `POST /api/admin/coupons` và `16/40` ở `DELETE /api/admin/coupons/:id`; lưu ý `FR17-POST-TC38` và `FR17-DEL-TC40` có nhiều biến thể con chạm các bug độc lập):
 > - **1 bug** phát hiện bởi bộ AI-generated + Human-audited (`BUG-FR17-01`).
@@ -67,7 +67,7 @@
     next();
   };
   ```
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #18](https://github.com/quocthaiLN/software-testing-hw06/issues/18) — [`github-issue-overview.png`](../evidences/github-issue-overview.png), [`github-issue-BUG-FR17-01.png`](../evidences/github-issue-BUG-FR17-01.png)
 
 ---
 
@@ -106,7 +106,7 @@
   const token = authHeader.slice(7).trim();
   if (!token) return res.status(401).json({ error: "Unauthorized" });
   ```
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #19](https://github.com/quocthaiLN/software-testing-hw06/issues/19) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -130,7 +130,7 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Dòng 105–109 (`authenticateToken`): chỉ gọi `jwt.verify(token, SECRET_KEY)` và gán thẳng `req.user = user` từ payload JWT mà không đối chiếu sự tồn tại và `role` hiện hành của `user.id` trong bảng `users`.
 - **Suggested Fix:** Trong `authenticateToken` (hoặc `requireAdmin`), truy vấn `SELECT id, role FROM users WHERE id = ?`: trả `401` nếu user không còn tồn tại và trả `403` nếu `dbUser.role !== 'admin'`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #20](https://github.com/quocthaiLN/software-testing-hw06/issues/20) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -163,7 +163,7 @@
   - `server.js:458–480`: Handler đọc thẳng `req.body` rồi chạy `INSERT INTO coupons ...` mà không có bất kỳ câu lệnh kiểm tra nào; dòng 474 dùng `max_uses_per_user || 1` gây nhầm lẫn giữa giá trị `0`/`null`/`undefined` và cho lọt số âm/thập phân.
   - `database.js:29–38`: Cột `code`, `type`, `discount_value`, `expired_at` đều thiếu ràng buộc `NOT NULL` và `CHECK`.
 - **Suggested Fix:** Bổ sung tầng validation đầy đủ trước `db.run` (kiểm tra `typeof code === "string"`, `code.trim().length` trong `[1, 64]`, regex ký tự an toàn; `["percent", "fixed"].includes(type)`; `typeof discount_value === "number" && Number.isFinite(discount_value) && discount_value > 0` và `<= 100` nếu `percent`; `typeof min_order_amount === "number" && min_order_amount >= 0`; `expired_at` parse được thành ngày hợp lệ `> Date.now()`; `Number.isInteger(max_uses_per_user) && max_uses_per_user >= 1`), trả `400 Bad Request` nếu vi phạm.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #21](https://github.com/quocthaiLN/software-testing-hw06/issues/21) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -192,7 +192,7 @@
   - `server.js:477`: `if (err) return res.status(500).json({ error: err.message });` — chuyển thẳng lỗi SQLite ra HTTP `500` và không phân biệt `SQLITE_CONSTRAINT`.
   - `server.js:469` & `database.js:31`: Không chuẩn hóa `code.trim().toUpperCase()` trước khi lưu, trong khi `UNIQUE` mặc định của SQLite phân biệt chữ hoa/thường và khoảng trắng.
 - **Suggested Fix:** Chuẩn hóa `const normalizedCode = code.trim().toUpperCase();` trước khi `INSERT`, dùng `COLLATE NOCASE` cho cột `code`, và bắt mã lỗi `err.code === "SQLITE_CONSTRAINT"` để trả `409 Conflict` (`{ "error": "Coupon code already exists" }`) thay vì lộ `err.message`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #22](https://github.com/quocthaiLN/software-testing-hw06/issues/22) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -229,7 +229,7 @@
     ```
     Hoàn toàn thiếu validate `req.params.id` là số nguyên dương và bỏ qua thuộc tính `this.changes` của `sqlite3`.
 - **Suggested Fix:** Validate `req.params.id` bằng regex `/^[1-9]\d*$/` (và kiểm tra `Number.isSafeInteger(Number(id))`), sau đó kiểm tra `if (this.changes === 0) return res.status(404).json({ error: "Coupon not found" });`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #23](https://github.com/quocthaiLN/software-testing-hw06/issues/23) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -253,7 +253,7 @@
   - `database.js:5–11, 41–46`: Không bật `PRAGMA foreign_keys = ON` và bảng `coupon_usage` không khai báo `FOREIGN KEY (coupon_id) REFERENCES coupons(id) ON DELETE CASCADE`.
   - `server.js:484`: Chỉ chạy `DELETE FROM coupons WHERE id = ?` mà không xóa các dòng liên quan trong `coupon_usage` trong cùng một transaction.
 - **Suggested Fix:** Bật `db.run("PRAGMA foreign_keys = ON")` khi kết nối SQLite, bổ sung `FOREIGN KEY (coupon_id) REFERENCES coupons(id) ON DELETE CASCADE` vào DDL `coupon_usage`, hoặc chạy tuần tự `DELETE FROM coupon_usage WHERE coupon_id = ?` và `DELETE FROM coupons WHERE id = ?` trong transaction.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #24](https://github.com/quocthaiLN/software-testing-hw06/issues/24) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -278,7 +278,7 @@
   - Dòng 12 (`app.use(bodyParser.json())`): không có Express error-handling middleware `(err, req, res, next)` để bắt `SyntaxError` của `body-parser`.
   - Dòng 458–465: destructuring trực tiếp `const { code, ... } = req.body;` mà không kiểm tra `req.body` là object hợp lệ (khi `Content-Type: text/plain`, `req.body` là `undefined`).
 - **Suggested Fix:** Bổ sung JSON error-handling middleware sau `bodyParser.json()`, kiểm tra `req.is("application/json")` trả `415`, và bảo vệ `const body = req.body && typeof req.body === "object" ? req.body : {};`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #25](https://github.com/quocthaiLN/software-testing-hw06/issues/25) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -304,4 +304,4 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Ứng dụng không sử dụng `helmet` hoặc middleware thiết lập security/cache headers cho các route `/api/*`, và không có JSON catch-all 404/405 handler ở cuối file `server.js`.
 - **Suggested Fix:** Thêm middleware thiết lập `res.set("X-Content-Type-Options", "nosniff")` và `res.set("Cache-Control", "no-store")` cho các API quản trị, cùng catch-all JSON handler `app.use("/api", (req, res) => res.status(404).json({ error: "Endpoint or method not found" }));`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #26](https://github.com/quocthaiLN/software-testing-hw06/issues/26) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)

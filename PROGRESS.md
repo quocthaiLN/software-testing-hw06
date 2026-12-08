@@ -123,3 +123,23 @@
   - Cập nhật `submission/Main-Report.md` §7.3 (kèm tổng kết 26 bugs trên cả 3 API), `submission/requirements-list.json` (`ID 15` evidence) và `submission/AI-Audit-Report.md` (mục `#21`).
 - **Commits Session 005:** `4670bc8` (`ID 11`), `ff6c445` (`ID 12, 13`), `55b99df` (`ID 14` Postman + evidences), `6576790` (`ID 14` Newman + §5.4), và commit kết thúc Session 005 (`ID 15, 23` — `fr17-bugs.md` + `Main-Report.md` §7.3).
 - **Next best step (Session 006):** Đăng toàn bộ 26 bugs (`FR-02`, `FR-09`, `FR-17`) lên GitHub Issues kèm ảnh chụp màn hình (hoàn tất `ID 15`), thu thập bằng chứng Anti-AI-Cheat (`ID 16`), tổng hợp danh mục tính năng Postman (`ID 17`), tích hợp CI/CD GitHub Actions + Newman (`ID 18`), và xuất Excel tổng hợp (`ID 19`).
+
+## Session 006
+- Date: 2026-12-08 (UTC+07:00)
+- Goal: Tạo đầy đủ **26 GitHub Issues (`#1`–`#26`)** cho toàn bộ các lỗi phát hiện trên `FR-02` (6 bugs), `FR-09` (11 bugs) và `FR-17` (9 bugs) bằng `gh` CLI (`v2.46.0`) tại `https://github.com/quocthaiLN/software-testing-hw06/issues`, cập nhật link & ảnh chụp bằng chứng vào báo cáo và `AI-Audit-Report.md`, hoàn tất `ID 15` và tạo Git commit.
+- Completed:
+  - Xác thực `gh auth status` (`quocthaiLN`, scope `repo`) và dùng `gh issue create` tạo thành công **26/26 GitHub Issues**:
+    - **FR-02:** `#1` (`BUG-FR02-01`) – `#6` (`BUG-FR02-06`).
+    - **FR-09:** `#7` (`BUG-FR09-01`) – `#17` (`BUG-FR09-11`).
+    - **FR-17:** `#18` (`BUG-FR17-01`) – `#26` (`BUG-FR17-09`).
+  - Gắn link trực tiếp từng issue (`#1`–`#26`) vào bảng tổng hợp trong `submission/Main-Report.md` (§7.1–§7.3) và `submission/issues/{fr02,fr09,fr17}-bugs.md`.
+  - Bổ sung mục **§7.4 Bằng chứng GitHub Issues** vào `submission/Main-Report.md` kèm nhúng 2 ảnh chụp `evidences/github-issue-overview.png` và `evidences/github-issue-BUG-FR17-01.png`.
+  - Đánh dấu `ID 15` → `DONE` trong `submission/requirements-list.json`, ghi đầy đủ nhật ký Session 006 (`#23`–`#25`) vào `submission/AI-Audit-Report.md` và cập nhật `submission/PROGRESS.md`.
+- Verification run:
+  - Xác thực tạo thành công `Total created: 26` không lỗi qua `gh issue create -R quocthaiLN/software-testing-hw06` (`#1`–`#26`).
+  - Kiểm tra JSON hợp lệ của `submission/requirements-list.json` và đối chiếu không còn placeholder `*(Chờ tạo Issue & gắn ảnh)*` trong `Main-Report.md` và `issues/*.md`.
+- Commits: Tạo commit hoàn tất **GitHub Issues (`#1`–`#26`), cập nhật báo cáo & AI Audit (`ID 15, 23`)** trong `submission/`.
+- Files or artifacts updated: `submission/Main-Report.md`, `submission/issues/fr02-bugs.md`, `submission/issues/fr09-bugs.md`, `submission/issues/fr17-bugs.md`, `submission/evidences/github-issue-overview.png`, `submission/evidences/github-issue-BUG-FR17-01.png`, `submission/requirements-list.json`, `submission/AI-Audit-Report.md`, `submission/PROGRESS.md`.
+- Known risk or unresolved issue:
+  - Nhánh `main` hiện đi trước `origin/main`; cần `git push` khi sẵn sàng đồng bộ lên remote và kích hoạt GitHub Actions ở bước `ID 18`.
+- Next best step: Thực hiện bằng chứng Anti-AI-Cheat (`ID 16`), danh mục tính năng Postman (`ID 17`), tích hợp CI/CD GitHub Actions + Newman (`ID 18`), và xuất bảng Excel Test Cases & Test Summary (`ID 19`).

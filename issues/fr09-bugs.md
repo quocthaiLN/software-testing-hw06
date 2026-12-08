@@ -7,7 +7,7 @@
   - Raw Newman JSON: [`submission/tests/fr09/results/fr09-newman-raw.json`](../tests/fr09/results/fr09-newman-raw.json)
   - Postman Collection & Environment: [`FR09-Discount-Coupons.postman_collection.json`](../tests/fr09/FR09-Discount-Coupons.postman_collection.json) & [`EShop-Local-FR09.postman_environment.json`](../tests/fr09/EShop-Local-FR09.postman_environment.json)
   - Postman GUI Evidence Screenshots: [`fr09-collection-postman.png`](../evidences/fr09-collection-postman.png), [`fr09-env-postman.png`](../evidences/fr09-env-postman.png), [`fr09-result-postman.png`](../evidences/fr09-result-postman.png)
-- **GitHub Issues Tracker:** `https://github.com/quocthaiLN/software-testing-hw06/issues`
+- **GitHub Issues Tracker:** `https://github.com/quocthaiLN/software-testing-hw06/issues` (`#7`–`#17`, ảnh minh chứng: [`github-issue-overview.png`](../evidences/github-issue-overview.png))
 
 ---
 
@@ -15,17 +15,17 @@
 
 | Bug ID | Tiêu đề ngắn gọn | Endpoint | Mức độ | Phân loại | Đặc tả vi phạm | Phát hiện bởi (Nguồn) | Mã Test Cases FAIL (35 TCs) | Trạng thái GitHub Issue |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| **`BUG-FR09-01`** | Sai công thức tính giảm giá loại `percent` (`total * (1 - discount_value)` thay vì `total * discount_value / 100`), sinh `discount_amount` âm và phóng đại `final_amount` | `POST /api/apply-coupon` | **Critical** | Functional & Schema | `FR-09`, `api_specification.md §5.1` | AI-generated + Human-audited | `FR09-AC-TC01`, `TC09`, `TC10`, `TC12`, `TC31` (5) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-02`** | Sai toán tử điều kiện `C3` (`total_amount > min_order_amount` thay vì `>=`), từ chối đơn hàng đúng bằng ngưỡng tối thiểu (`300,000 = 300,000` và `0 = 0`) | `POST /api/apply-coupon` | **High** | Functional (BVA) | `FR-09 (C3)` | AI-generated + **Student-Extended** | `FR09-AC-TC08`, `FR09-AC-TC37` (`TC37b`) (2) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-03`** | Cho phép `final_amount` âm khi mã `fixed` có `discount_value > total_amount` (`-50,000 ₫`) thay vì chặn sàn về `0` | `POST /api/apply-coupon` | **High** | Functional & Schema | `FR-09`, `api_specification.md §5.1` | AI-generated + Human-audited | `FR09-AC-TC13` (1) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-04`** | Thiếu middleware xác thực JWT (`authenticateToken`), cho phép gọi `POST /api/apply-coupon` không cần đăng nhập hoặc dùng JWT sai chữ ký / hết hạn | `POST /api/apply-coupon` | **Critical** | Security (`SEC-02`) | `FR-09 (C4)`, `SEC-02` | AI-generated + Human-audited | `FR09-AC-TC23`, `TC24`, `TC25` (3) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-05`** | Lỗ hổng IDOR & Bypass giới hạn lượt dùng `C5`: tin cậy `req.body.user_id` thay vì `req.user.id` từ JWT và bỏ qua kiểm tra `C5` khi bỏ trống `user_id` | `POST /api/apply-coupon` | **Critical** | Security (IDOR / Access Control) | `FR-09 (C4, C5)`, `SEC-02` | AI-generated + Human-audited | `FR09-AC-TC26`, `TC27` (2) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-06`** | Không chuẩn hóa `code` (chữ hoa/thường & khoảng trắng đầu/cuối) khiến mã hợp lệ dạng `" fr09_ac_tc36 "` bị từ chối `404` | `POST /api/apply-coupon` | **Low** | Functional (Normalization) | `FR-09 (C1)` | **Student-Extended (AI bỏ sót)** | `FR09-AC-TC36` (1) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-07`** | Sai thứ tự ưu tiên thông báo lỗi khi vi phạm đồng thời `C2` (hết hạn) + `C3` (chưa đủ ngưỡng): kiểm tra `C3` trước `C2` | `POST /api/apply-coupon` | **Medium** | Functional (Decision Table) | `FR-09 (C2, C3)` | **Student-Extended (AI bỏ sót)** | `FR09-AC-TC38` (1) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-08`** | Gửi Malformed JSON, `Content-Type: text/plain` hoặc body rỗng gây crash `500 Internal Server Error` và rò rỉ Express HTML Stack Trace | Cả 2 API (`apply-coupon`, `coupon-usage`) | **Medium** | Security & Protocol Robustness | `SEC-01`, REST JSON Protocol | **Student-Extended (AI bỏ sót)** | `FR09-AC-TC40` (`40a/40b`), `FR09-CU-TC39` (`39a/39b`) (2) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-09`** | `POST /api/coupon-usage` hoàn toàn không kiểm tra tính hợp lệ/tồn tại/kiểu dữ liệu của `coupon_id`, chấp nhận mọi dữ liệu rác và chèn vào bảng `coupon_usage` | `POST /api/coupon-usage` | **Critical** | Input Validation & Data Integrity | `FR-09 (C1, C2)`, `SEC-04`, `SEC-05` | AI-generated + **Student-Extended** | `FR09-CU-TC04`–`TC12`, `TC28`, `TC29`, `TC34`, `TC37` (13) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-10`** | `POST /api/coupon-usage` không kiểm soát giới hạn lượt dùng `max_uses_per_user` (`C5`) cả tuần tự lẫn đồng thời (Race Condition TOCTOU 5/5 requests song song thành công) | `POST /api/coupon-usage` | **Critical** | Functional (State Transition & Concurrency) | `FR-09 (C5)` | AI-generated + **Student-Extended** | `FR09-CU-TC14`, `TC17`, `TC19`, `TC36` (4) | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR09-11`** | `POST /api/coupon-usage` chấp nhận Orphaned JWT (user đã bị xóa / không tồn tại `id=999999`) và chèn bản ghi mồ côi vào `coupon_usage` | `POST /api/coupon-usage` | **High** | Security & Data Integrity (`SEC-02`) | `FR-09 (C4)`, `SEC-02` | **Student-Extended (AI bỏ sót)** | `FR09-CU-TC38` (1) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR09-01`** | Sai công thức tính giảm giá loại `percent` (`total * (1 - discount_value)` thay vì `total * discount_value / 100`), sinh `discount_amount` âm và phóng đại `final_amount` | `POST /api/apply-coupon` | **Critical** | Functional & Schema | `FR-09`, `api_specification.md §5.1` | AI-generated + Human-audited | `FR09-AC-TC01`, `TC09`, `TC10`, `TC12`, `TC31` (5) | [Issue #7](https://github.com/quocthaiLN/software-testing-hw06/issues/7) |
+| **`BUG-FR09-02`** | Sai toán tử điều kiện `C3` (`total_amount > min_order_amount` thay vì `>=`), từ chối đơn hàng đúng bằng ngưỡng tối thiểu (`300,000 = 300,000` và `0 = 0`) | `POST /api/apply-coupon` | **High** | Functional (BVA) | `FR-09 (C3)` | AI-generated + **Student-Extended** | `FR09-AC-TC08`, `FR09-AC-TC37` (`TC37b`) (2) | [Issue #8](https://github.com/quocthaiLN/software-testing-hw06/issues/8) |
+| **`BUG-FR09-03`** | Cho phép `final_amount` âm khi mã `fixed` có `discount_value > total_amount` (`-50,000 ₫`) thay vì chặn sàn về `0` | `POST /api/apply-coupon` | **High** | Functional & Schema | `FR-09`, `api_specification.md §5.1` | AI-generated + Human-audited | `FR09-AC-TC13` (1) | [Issue #9](https://github.com/quocthaiLN/software-testing-hw06/issues/9) |
+| **`BUG-FR09-04`** | Thiếu middleware xác thực JWT (`authenticateToken`), cho phép gọi `POST /api/apply-coupon` không cần đăng nhập hoặc dùng JWT sai chữ ký / hết hạn | `POST /api/apply-coupon` | **Critical** | Security (`SEC-02`) | `FR-09 (C4)`, `SEC-02` | AI-generated + Human-audited | `FR09-AC-TC23`, `TC24`, `TC25` (3) | [Issue #10](https://github.com/quocthaiLN/software-testing-hw06/issues/10) |
+| **`BUG-FR09-05`** | Lỗ hổng IDOR & Bypass giới hạn lượt dùng `C5`: tin cậy `req.body.user_id` thay vì `req.user.id` từ JWT và bỏ qua kiểm tra `C5` khi bỏ trống `user_id` | `POST /api/apply-coupon` | **Critical** | Security (IDOR / Access Control) | `FR-09 (C4, C5)`, `SEC-02` | AI-generated + Human-audited | `FR09-AC-TC26`, `TC27` (2) | [Issue #11](https://github.com/quocthaiLN/software-testing-hw06/issues/11) |
+| **`BUG-FR09-06`** | Không chuẩn hóa `code` (chữ hoa/thường & khoảng trắng đầu/cuối) khiến mã hợp lệ dạng `" fr09_ac_tc36 "` bị từ chối `404` | `POST /api/apply-coupon` | **Low** | Functional (Normalization) | `FR-09 (C1)` | **Student-Extended (AI bỏ sót)** | `FR09-AC-TC36` (1) | [Issue #12](https://github.com/quocthaiLN/software-testing-hw06/issues/12) |
+| **`BUG-FR09-07`** | Sai thứ tự ưu tiên thông báo lỗi khi vi phạm đồng thời `C2` (hết hạn) + `C3` (chưa đủ ngưỡng): kiểm tra `C3` trước `C2` | `POST /api/apply-coupon` | **Medium** | Functional (Decision Table) | `FR-09 (C2, C3)` | **Student-Extended (AI bỏ sót)** | `FR09-AC-TC38` (1) | [Issue #13](https://github.com/quocthaiLN/software-testing-hw06/issues/13) |
+| **`BUG-FR09-08`** | Gửi Malformed JSON, `Content-Type: text/plain` hoặc body rỗng gây crash `500 Internal Server Error` và rò rỉ Express HTML Stack Trace | Cả 2 API (`apply-coupon`, `coupon-usage`) | **Medium** | Security & Protocol Robustness | `SEC-01`, REST JSON Protocol | **Student-Extended (AI bỏ sót)** | `FR09-AC-TC40` (`40a/40b`), `FR09-CU-TC39` (`39a/39b`) (2) | [Issue #14](https://github.com/quocthaiLN/software-testing-hw06/issues/14) |
+| **`BUG-FR09-09`** | `POST /api/coupon-usage` hoàn toàn không kiểm tra tính hợp lệ/tồn tại/kiểu dữ liệu của `coupon_id`, chấp nhận mọi dữ liệu rác và chèn vào bảng `coupon_usage` | `POST /api/coupon-usage` | **Critical** | Input Validation & Data Integrity | `FR-09 (C1, C2)`, `SEC-04`, `SEC-05` | AI-generated + **Student-Extended** | `FR09-CU-TC04`–`TC12`, `TC28`, `TC29`, `TC34`, `TC37` (13) | [Issue #15](https://github.com/quocthaiLN/software-testing-hw06/issues/15) |
+| **`BUG-FR09-10`** | `POST /api/coupon-usage` không kiểm soát giới hạn lượt dùng `max_uses_per_user` (`C5`) cả tuần tự lẫn đồng thời (Race Condition TOCTOU 5/5 requests song song thành công) | `POST /api/coupon-usage` | **Critical** | Functional (State Transition & Concurrency) | `FR-09 (C5)` | AI-generated + **Student-Extended** | `FR09-CU-TC14`, `TC17`, `TC19`, `TC36` (4) | [Issue #16](https://github.com/quocthaiLN/software-testing-hw06/issues/16) |
+| **`BUG-FR09-11`** | `POST /api/coupon-usage` chấp nhận Orphaned JWT (user đã bị xóa / không tồn tại `id=999999`) và chèn bản ghi mồ côi vào `coupon_usage` | `POST /api/coupon-usage` | **High** | Security & Data Integrity (`SEC-02`) | `FR-09 (C4)`, `SEC-02` | **Student-Extended (AI bỏ sót)** | `FR09-CU-TC38` (1) | [Issue #17](https://github.com/quocthaiLN/software-testing-hw06/issues/17) |
 
 > **Thống kê nguồn phát hiện:** Tổng cộng **11 bugs thực tế** trên `FR-09` (bao phủ 100% **35/80 test cases FAIL**: `16/40` ở `POST /api/apply-coupon` và `19/40` ở `POST /api/coupon-usage`):
 > - **4 bugs** phát hiện bởi bộ AI-generated + Human-audited (`BUG-FR09-01`, `BUG-FR09-03`, `BUG-FR09-04`, `BUG-FR09-05`).
@@ -75,7 +75,7 @@
   ```js
   discount_amount = Math.floor((total_amount * coupon.discount_value) / 100);
   ```
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #7](https://github.com/quocthaiLN/software-testing-hw06/issues/7) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -99,7 +99,7 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Dòng 379: `if (total_amount > coupon.min_order_amount)` dùng toán tử so sánh nghiêm ngặt `>` thay vì `>=`.
 - **Suggested Fix:** Kiểm tra `typeof total_amount === "number" && Number.isFinite(total_amount) && total_amount >= 0` trước, sau đó đổi dòng 379 thành `if (total_amount >= coupon.min_order_amount)`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #8](https://github.com/quocthaiLN/software-testing-hw06/issues/8) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -126,7 +126,7 @@
     ```
     Không chặn `discount_amount` không vượt quá `total_amount` và không chặn `Math.max(0, total_amount - discount_amount)`.
 - **Suggested Fix:** Áp dụng `discount_amount = Math.min(discount_amount, total_amount); const final_amount = Math.max(0, total_amount - discount_amount);`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #9](https://github.com/quocthaiLN/software-testing-hw06/issues/9) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -153,7 +153,7 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Dòng 363: `app.post("/api/apply-coupon", (req, res) => {` **không gắn middleware `authenticateToken`** (khác với `app.post("/api/coupon-usage", authenticateToken, ...)` ở dòng 444).
 - **Suggested Fix:** Gắn `authenticateToken` vào route: `app.post("/api/apply-coupon", authenticateToken, (req, res) => {`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #10](https://github.com/quocthaiLN/software-testing-hw06/issues/10) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -178,7 +178,7 @@
   - Dòng 364: Lấy `user_id` trực tiếp từ `req.body` thay vì `req.user.id`.
   - Dòng 386–433: Nhánh `if (user_id) { ... } else { /* bỏ qua hẳn SELECT COUNT(*) coupon_usage */ }` cho phép bỏ qua hoàn toàn kiểm tra `C5` khi `user_id` không được gửi.
 - **Suggested Fix:** Sau khi gắn `authenticateToken`, luôn dùng `const userId = req.user.id;` (bỏ qua `req.body.user_id` hoặc từ chối `403` nếu `req.body.user_id && req.body.user_id !== req.user.id`) và xóa nhánh `else` bỏ qua `C5`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #11](https://github.com/quocthaiLN/software-testing-hw06/issues/11) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -200,7 +200,7 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Dòng 370: `SELECT * FROM coupons WHERE code = ? AND is_active = 1` không `.trim()` đầu vào và so sánh phân biệt hoa/thường theo collation `BINARY` mặc định của SQLite.
 - **Suggested Fix:** Chuẩn hóa `const normalizedCode = String(code || "").trim().toUpperCase();` và truy vấn bằng `WHERE UPPER(TRIM(code)) = ? AND is_active = 1`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #12](https://github.com/quocthaiLN/software-testing-hw06/issues/12) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -222,7 +222,7 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Dòng 379–384: Khối `if (total_amount > coupon.min_order_amount)` (`C3`) bọc bên ngoài kiểm tra `if (expiry < now)` (`C2`), khiến `C3` bị kiểm tra trước `C2`.
 - **Suggested Fix:** Đưa kiểm tra hạn dùng `C2` (`if (new Date(coupon.expired_at) < new Date()) return res.status(400).json({ error: "Mã giảm giá đã hết hạn" });`) lên **trước** kiểm tra `min_order_amount` (`C3`).
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #13](https://github.com/quocthaiLN/software-testing-hw06/issues/13) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -251,7 +251,7 @@
 - **Suggested Fix:**
   1. Dùng destructuring an toàn `const { code, total_amount } = req.body || {};` và `const { coupon_id } = req.body || {};`, đồng thời kiểm tra `req.is("application/json")` (trả `415`/`400` JSON).
   2. Đăng ký global error middleware trả JSON sạch cuối `server.js` (cùng khắc phục đồng thời `BUG-FR02-06`).
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #14](https://github.com/quocthaiLN/software-testing-hw06/issues/14) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -291,7 +291,7 @@
   1. Kiểm tra chặt đầu vào: `if (typeof coupon_id !== "number" || !Number.isInteger(coupon_id) || coupon_id <= 0) return res.status(400).json({ error: "coupon_id không hợp lệ" });`.
   2. Truy vấn `SELECT * FROM coupons WHERE id = ? AND is_active = 1` trước khi `INSERT`; trả `404` nếu không tồn tại/vô hiệu hóa, trả `400` nếu `new Date(coupon.expired_at) < new Date()`.
   3. Bật `PRAGMA foreign_keys = ON;` trong `database.js` và thêm ràng buộc `NOT NULL` cho `coupon_id`, `user_id`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #15](https://github.com/quocthaiLN/software-testing-hw06/issues/15) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -318,7 +318,7 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Dòng 444–454: `POST /api/coupon-usage` chạy thẳng `INSERT INTO coupon_usage` mà không hề đếm `SELECT COUNT(*) FROM coupon_usage WHERE coupon_id = ? AND user_id = ?` so với `coupon.max_uses_per_user`, và cũng không dùng transaction khóa ghi (`BEGIN IMMEDIATE`) hay truy vấn chèn có điều kiện nguyên tử.
 - **Suggested Fix:** Thực hiện kiểm tra và chèn trong transaction `BEGIN IMMEDIATE` (hoặc dùng câu lệnh nguyên tử `INSERT INTO coupon_usage (coupon_id, user_id) SELECT ?, ? WHERE (SELECT COUNT(*) FROM coupon_usage WHERE coupon_id = ? AND user_id = ?) < (SELECT max_uses_per_user FROM coupons WHERE id = ? AND is_active = 1)` và kiểm tra `this.changes === 0` để trả `400`/`409`).
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #16](https://github.com/quocthaiLN/software-testing-hw06/issues/16) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -345,4 +345,4 @@
   - Dòng 100–110 (`authenticateToken`): Chỉ xác minh chữ ký JWT bằng `jwt.verify(...)` mà không truy vấn bảng `users` kiểm tra user còn tồn tại.
   - `eshop-sut/backend/database.js`: Không bật `PRAGMA foreign_keys = ON;`, nên SQLite bỏ qua ràng buộc khóa ngoại `FOREIGN KEY (user_id) REFERENCES users(id)`.
 - **Suggested Fix:** Bật `PRAGMA foreign_keys = ON;` trong `database.js` và kiểm tra sự tồn tại của `req.user.id` trong bảng `users` tại middleware `authenticateToken` (trả `401` nếu user không tồn tại).
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #17](https://github.com/quocthaiLN/software-testing-hw06/issues/17) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)

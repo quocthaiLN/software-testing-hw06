@@ -216,8 +216,8 @@
       "source": "§6 Bước 5, §14, §15 Mục 1–3, tr. 5, 7–8",
       "mandatory": true,
       "acceptance_criteria": "Mỗi bug thực tế có mô tả bước tái hiện, expected vs actual, đối chiếu FR/SEC, ghi rõ do AI-generated test hay student-extended test phát hiện; được tạo trên GitHub Issues của repo kèm ảnh chụp màn hình đính kèm cho từng issue.",
-      "status": "IN PROGRESS",
-      "evidence": "Đã tổng hợp đầy đủ hồ sơ 26 bugs thực tế trên cả 3 API tại submission/issues/{fr02,fr09,fr17}-bugs.md & submission/Main-Report.md §7.1–§7.3: FR-02 (6 bugs: BUG-FR02-01..06, 2 Student-Extended), FR-09 (11 bugs: BUG-FR09-01..11, 4 Student-Extended + 3 mở rộng), FR-17 (9 bugs: BUG-FR17-01..09, 5 Student-Extended + 3 mở rộng); còn bước tạo GitHub Issues & gắn ảnh chụp màn hình vào từng issue."
+      "status": "DONE",
+      "evidence": "Đã hoàn tất hồ sơ 26 bugs thực tế tại submission/issues/{fr02,fr09,fr17}-bugs.md & submission/Main-Report.md §7.1–§7.4 và tạo đầy đủ 26 GitHub Issues (#1–#26) trên https://github.com/quocthaiLN/software-testing-hw06/issues bằng gh CLI v2.46.0: FR-02 (6 bugs: #1–#6, 2 Student-Extended), FR-09 (11 bugs: #7–#17, 4 Student-Extended + 3 mở rộng), FR-17 (9 bugs: #18–#26, 5 Student-Extended + 3 mở rộng), kèm ảnh chụp bằng chứng submission/evidences/github-issue-overview.png và submission/evidences/github-issue-BUG-FR17-01.png."
     },
     {
       "id": 16,

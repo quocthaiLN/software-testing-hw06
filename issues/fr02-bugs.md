@@ -6,7 +6,7 @@
   - Aggregated JSON: [`submission/tests/fr02/results/fr02-testcases-results.json`](../tests/fr02/results/fr02-testcases-results.json)
   - Raw Newman JSON: [`submission/tests/fr02/results/fr02-newman-raw.json`](../tests/fr02/results/fr02-newman-raw.json)
   - Postman GUI Evidence Screenshots: [`fr02-collection-postman.png`](../evidences/fr02-collection-postman.png), [`fr02-env-postman.png`](../evidences/fr02-env-postman.png), [`postman-script.png`](../evidences/postman-script.png), [`postman-payload.png`](../evidences/postman-payload.png), [`fr02-result-postman.png`](../evidences/fr02-result-postman.png)
-- **GitHub Issues Tracker:** `https://github.com/quocthaiLN/software-testing-hw06/issues`
+- **GitHub Issues Tracker:** `https://github.com/quocthaiLN/software-testing-hw06/issues` (`#1`–`#6`, ảnh minh chứng: [`github-issue-overview.png`](../evidences/github-issue-overview.png))
 
 ---
 
@@ -14,12 +14,12 @@
 
 | Bug ID | Tiêu đề ngắn gọn | Mức độ | Phân loại | Đặc tả vi phạm | Phát hiện bởi (Nguồn) | Mã Test Cases FAIL | Trạng thái GitHub Issue |
 | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| **`BUG-FR02-01`** | Rò rỉ mật khẩu plaintext (`user.password`) & `reset_token` trong response đăng nhập; CSDL lưu mật khẩu plaintext | **Critical** | Security & Schema | `SEC-01`, `api_specification.md §1.2` | AI-generated + Human-audited | `FR02-TC22`, `FR02-TC23`, `FR02-TC31` | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR02-02`** | Bộ đếm `login_attempts` tăng `+2` thay vì `+1` mỗi lần sai, gây khóa tài khoản sớm ở lần sai thứ 2 | **High** | Functional (State Transition) | `FR-02` | AI-generated + Human-audited | `FR02-TC09`, `FR02-TC13`, `FR02-TC14`, `FR02-TC15`, `FR02-TC26` | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR02-03`** | Thời gian khóa tài khoản là `180s` thay vì `30s` và không reset chu kỳ bộ đếm khi thử sai sau khi hết hạn khóa | **High** | Functional (State Transition) | `FR-02` | AI-generated | `FR02-TC15`, `FR02-TC21` | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR02-04`** | JWT Token trả về từ `POST /api/login` thiếu claim thời hạn hết hạn (`exp`) | **High** | Security (JWT) | `SEC-02`, `FR-02` | AI-generated + Human-audited | `FR02-TC28` | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR02-05`** | Không chuẩn hóa email (`LOWER(TRIM(email))`) khiến tài khoản đang bị khóa nhận `401` thay vì `403` khi đổi hoa/thường hoặc thêm khoảng trắng | **Medium** | Security & State Transition | `FR-02` | **Student-Extended (AI bỏ sót)** | `FR02-TC36` | *(Chờ tạo Issue & gắn ảnh)* |
-| **`BUG-FR02-06`** | Gửi Malformed JSON hoặc `Content-Type: text/plain` gây lỗi `400`/`500` kèm rò rỉ Express HTML Stack Trace | **Medium** | Security & Protocol Robustness | `SEC-05` | **Student-Extended (AI bỏ sót)** | `FR02-TC39` (`TC39a`, `TC39b`) | *(Chờ tạo Issue & gắn ảnh)* |
+| **`BUG-FR02-01`** | Rò rỉ mật khẩu plaintext (`user.password`) & `reset_token` trong response đăng nhập; CSDL lưu mật khẩu plaintext | **Critical** | Security & Schema | `SEC-01`, `api_specification.md §1.2` | AI-generated + Human-audited | `FR02-TC22`, `FR02-TC23`, `FR02-TC31` | [Issue #1](https://github.com/quocthaiLN/software-testing-hw06/issues/1) |
+| **`BUG-FR02-02`** | Bộ đếm `login_attempts` tăng `+2` thay vì `+1` mỗi lần sai, gây khóa tài khoản sớm ở lần sai thứ 2 | **High** | Functional (State Transition) | `FR-02` | AI-generated + Human-audited | `FR02-TC09`, `FR02-TC13`, `FR02-TC14`, `FR02-TC15`, `FR02-TC26` | [Issue #2](https://github.com/quocthaiLN/software-testing-hw06/issues/2) |
+| **`BUG-FR02-03`** | Thời gian khóa tài khoản là `180s` thay vì `30s` và không reset chu kỳ bộ đếm khi thử sai sau khi hết hạn khóa | **High** | Functional (State Transition) | `FR-02` | AI-generated | `FR02-TC15`, `FR02-TC21` | [Issue #3](https://github.com/quocthaiLN/software-testing-hw06/issues/3) |
+| **`BUG-FR02-04`** | JWT Token trả về từ `POST /api/login` thiếu claim thời hạn hết hạn (`exp`) | **High** | Security (JWT) | `SEC-02`, `FR-02` | AI-generated + Human-audited | `FR02-TC28` | [Issue #4](https://github.com/quocthaiLN/software-testing-hw06/issues/4) |
+| **`BUG-FR02-05`** | Không chuẩn hóa email (`LOWER(TRIM(email))`) khiến tài khoản đang bị khóa nhận `401` thay vì `403` khi đổi hoa/thường hoặc thêm khoảng trắng | **Medium** | Security & State Transition | `FR-02` | **Student-Extended (AI bỏ sót)** | `FR02-TC36` | [Issue #5](https://github.com/quocthaiLN/software-testing-hw06/issues/5) |
+| **`BUG-FR02-06`** | Gửi Malformed JSON hoặc `Content-Type: text/plain` gây lỗi `400`/`500` kèm rò rỉ Express HTML Stack Trace | **Medium** | Security & Protocol Robustness | `SEC-05` | **Student-Extended (AI bỏ sót)** | `FR02-TC39` (`TC39a`, `TC39b`) | [Issue #6](https://github.com/quocthaiLN/software-testing-hw06/issues/6) |
 
 > **Thống kê nguồn phát hiện:** Tổng cộng **6 bugs thực tế** trên `FR-02` (tương ứng **12/40 test cases FAIL**): **4 bugs** phát hiện bởi bộ AI-generated + Human-audited (`BUG-FR02-01`..`BUG-FR02-04`) và **2 bugs** chỉ phát hiện được nhờ bộ **Student-Extended** mà AI ban đầu bỏ sót (`BUG-FR02-05`, `BUG-FR02-06`).
 
@@ -53,7 +53,7 @@
   - Dòng 35 & 52: `SELECT * FROM users` lấy toàn bộ cột rồi trả thẳng `res.json({ message: "Login successful", token, user })` mà không lọc cột nhạy cảm.
   - Dòng 23–24 & 46 (và `database.js`): Lưu trực tiếp `password` dạng plaintext và so sánh chuỗi `user.password === password` thay vì dùng `bcrypt.hash` / `bcrypt.compare`.
 - **Suggested Fix:** Băm mật khẩu bằng `bcrypt` (cost >= 10) khi seed/register/reset; chỉ `SELECT id, name, email, role` (hoặc tạo DTO an toàn loại bỏ `password`, `reset_token`) trước khi trả response.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #1](https://github.com/quocthaiLN/software-testing-hw06/issues/1) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -81,7 +81,7 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Dòng 54: `const newAttempts = user.login_attempts + 2;` — cộng `2` thay vì cộng `1`.
 - **Suggested Fix:** Đổi dòng 54 thành `const newAttempts = user.login_attempts + 1;`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #2](https://github.com/quocthaiLN/software-testing-hw06/issues/2) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -106,7 +106,7 @@
   - Dòng 57: `lockedUntil = new Date(Date.now() + 180000).toISOString();` dùng `180000 ms` thay vì `30000 ms`.
   - Dòng 40–58: Khi `user.locked_until` tồn tại nhưng đã quá hạn (`new Date() >= new Date(user.locked_until)`), code không reset `baseAttempts = 0` trước khi cộng thêm lần sai mới.
 - **Suggested Fix:** Đổi hằng số khóa sang `30000` (30 giây); nếu `user.locked_until && new Date() >= new Date(user.locked_until)` thì đặt lại bộ đếm nền về `0` trước khi tính `newAttempts`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #3](https://github.com/quocthaiLN/software-testing-hw06/issues/3) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -127,7 +127,7 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Dòng 51: `const token = jwt.sign({ id: user.id, role: user.role }, SECRET_KEY);` thiếu tham số cấu hình `{ expiresIn: "1h" }` (hoặc thời hạn phù hợp).
 - **Suggested Fix:** Cập nhật `jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "1h" })` và nạp secret từ biến môi trường thay vì hardcode.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #4](https://github.com/quocthaiLN/software-testing-hw06/issues/4) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -152,7 +152,7 @@
 - **Root Cause (`eshop-sut/backend/server.js`):**
   - Dòng 35: `db.get("SELECT * FROM users WHERE email = ?", [email], ...)` không chuẩn hóa `email` đầu vào cũng như cột `email` trong truy vấn SQLite.
 - **Suggested Fix:** Chuẩn hóa `const normalizedEmail = String(email || "").trim().toLowerCase();` tại cả `/api/register` và `/api/login`, đồng thời truy vấn bằng `WHERE LOWER(TRIM(email)) = ?`.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #5](https://github.com/quocthaiLN/software-testing-hw06/issues/5) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)
 
 ---
 
@@ -177,4 +177,4 @@
 - **Suggested Fix:**
   1. Kiểm tra `req.body` an toàn (`const { email, password } = req.body || {};`) và trả `415`/`400` JSON nếu `Content-Type` không phải `application/json`.
   2. Đăng ký global JSON error handler cuối file `server.js` để bắt mọi lỗi cú pháp JSON (`err.status === 400`) và lỗi nội bộ mà không tiết lộ stack trace.
-- **GitHub Issue & Evidence:** *(Chờ tạo Issue và gắn ảnh chụp màn hình)*
+- **GitHub Issue & Evidence:** [Issue #6](https://github.com/quocthaiLN/software-testing-hw06/issues/6) — [`github-issue-overview.png`](../evidences/github-issue-overview.png)

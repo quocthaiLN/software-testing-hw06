@@ -638,3 +638,63 @@ SESSION 5: tạo commit và kết thúc session
 
 Đã ghi nhật ký cuối phiên vào `submission/AI-Audit-Report.md` & `submission/PROGRESS.md`, tạo commit chốt **FR-17 Bug Reports (`ID 15`) & Session 005 wrap-up (`ID 23`)**, xác nhận `git status` sạch và tổng kết toàn bộ kết quả đạt được trong Session 005.
 
+---
+
+### 23. Session 006 — Prompt 1
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** 2026-12-08 23:18 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 6: tạo issue tại GitHub
+- Yêu cầu:
+ - Dựa vào danh sách issue của fr02, fr09, fr17 tại @[/home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/submission/issues] 
+ - Sử dụng tool gh để tạo github issue tại https://github.com/quocthaiLN/software-testing-hw06/issues
+gh version 2.46.0 (2025-12-13 Ubuntu 2.46.0-4)
+https://github.com/cli/cli/releases/tag/v2.46.0
+```
+
+- **The AI output:**
+
+Đã kiểm tra thư mục `submission/issues/` (gồm 3 file `fr02-bugs.md`, `fr09-bugs.md`, `fr17-bugs.md`) và kiểm tra trạng thái xác thực qua `gh auth status`. Do `gh` CLI chưa đăng nhập vào GitHub (`You are not logged into any GitHub hosts`), đã hướng dẫn sinh viên chạy `gh auth login` trong terminal trước khi tiến hành tạo hàng loạt GitHub Issues lên `quocthaiLN/software-testing-hw06`.
+
+---
+
+### 24. Session 006 — Prompt 2
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** 2026-12-08 23:20 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 6: đã login thành công
+```
+
+- **The AI output:**
+
+Đã xác nhận đăng nhập thành công (`gh auth status`: tài khoản `quocthaiLN`, scopes `repo`) và kiểm tra repository `quocthaiLN/software-testing-hw06` chưa có issue trùng lặp (`0` issues), sau đó phân tích tự động từng mục `### ` trong 3 file báo cáo lỗi và tạo thành công toàn bộ **26 GitHub Issues (`#1`–`#26`)** qua `gh issue create`:
+- **FR-02** (`submission/issues/fr02-bugs.md`): 6 issues (`#1` `[BUG-FR02-01]` – `#6` `[BUG-FR02-06]`).
+- **FR-09** (`submission/issues/fr09-bugs.md`): 11 issues (`#7` `[BUG-FR09-01]` – `#17` `[BUG-FR09-11]`).
+- **FR-17** (`submission/issues/fr17-bugs.md`): 9 issues (`#18` `[BUG-FR17-01]` – `#26` `[BUG-FR17-09]`).
+
+---
+
+### 25. Session 006 — Prompt 3
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 23:23 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 6: cập nhật báo cáo về github issue
+- Bổ sung báo cáo, ai audit về github issue
+- Sau đó tạo commit
+```
+
+- **The AI output:**
+
+Đã đồng bộ đầy đủ đường dẫn **26 GitHub Issues (`#1`–`#26`)** và ảnh chụp bằng chứng vào toàn bộ hệ thống báo cáo, nhật ký và tạo Git commit cho Session 006:
+1. **Cập nhật báo cáo chính & hồ sơ lỗi (`ID 15`):** Gắn link trực tiếp `#1`–`#26` vào `submission/Main-Report.md` (§7.1–§7.3) và `submission/issues/{fr02,fr09,fr17}-bugs.md`; bổ sung mục **§7.4 Bằng chứng GitHub Issues** kèm nhúng 2 ảnh chụp [`evidences/github-issue-overview.png`](evidences/github-issue-overview.png) và [`evidences/github-issue-BUG-FR17-01.png`](evidences/github-issue-BUG-FR17-01.png).
+2. **Cập nhật theo dõi & nhật ký AI (`ID 15`, `ID 23`):** Đánh dấu `ID 15` → `DONE` trong `submission/requirements-list.json`, ghi đầy đủ các prompt/output của Session 006 vào `submission/AI-Audit-Report.md` và cập nhật `submission/PROGRESS.md`.
+3. **Git Commit (`ID 25`):** Stage toàn bộ file đã cập nhật cùng 2 ảnh chụp bằng chứng GitHub Issues và tạo commit trong `submission/`.
