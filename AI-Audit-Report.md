@@ -534,3 +534,53 @@ Vì sao bị sót: Chưa kiểm tra phản hồi khi thiếu :id (tránh trả H
 - Nâng cấp `submission/tests/fr17/fr17-db-manager.js` bổ sung hậu kiểm `usageCountByUser` và đếm `coupon_usage` mồ côi trong `status`; xác thực thực tế vòng đời `seed` → `status` → `verify` → `cleanup` → `status` trên SQLite sạch `0/131` users, `0/123` coupons, `0` usages (bảo toàn `2/2` users & `4/4` coupons gốc).
 - Bổ sung §8 (Human Audit `ID 12`) và §9 (15 Extended TCs + phân tích *Why AI Missed Them* `ID 13`) vào `submission/tests/fr17/fr17-testcases-spec.md`; cập nhật `submission/Main-Report.md` (§5.2, §5.3), `submission/requirements-list.json` (`ID 12`, `ID 13` → `DONE`) và `submission/PROGRESS.md`.
 
+---
+
+### 18. Session 005 — Prompt 3
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 22:50 (UTC+07:00)
+- **User prompt:**
+
+```text
+/plan 
+SESSION 4: thực hiện API testing trên API test trên API FR-17: Coupon management (CRUD)
+Yêu cầu:
+- Tạo collection cho tính năng API test trên API FR-17: Coupon management (CRUD)
+- Testcase được mô tả tại 
+- Đầu ra là 1 file .json mô tả collection và 1 file .json mô tả environment đặt tại @[submission/tests/fr17] 
+- Cấu trúc: tạo 1 collection mới vơi tên FR-09: Discount coupons, bên trong chứa danh sách các testcase.  .Mỗi request phải thực hiện
+  - Pre-request Script: chạy trước khi gửi (tạo dữ liệu, set biến, ký request).
+  - Post-response (Tests): chạy sau khi nhận response, dùng pm.test() và pm.expect() để assert.
+- Sử dụng subagent để sinh collection cho từng API
+```
+
+- **The AI output:**
+
+Đã lập kế hoạch (được người dùng phê duyệt tên chuẩn `FR-17: Coupon management (CRUD)`) và điều phối **3 subagent độc lập song song** để sinh Postman Collection và Environment cho **FR-17: Coupon management (CRUD)** tại `submission/tests/fr17/`:
+- Tạo helper dùng chung `submission/tests/fr17/postman/fr17-postman-common.js`, 3 generator riêng theo từng API (`gen-get-coupons.js`, `gen-create-coupon.js`, `gen-delete-coupon.js`) kèm 3 phần trung gian (`part-get-coupons.json`, `part-create-coupon.json`, `part-delete-coupon.json`), và assembler `submission/tests/fr17/generate-fr17-postman.js`.
+- Sinh `submission/tests/fr17/FR17-Coupon-Management.postman_collection.json` (Postman v2.1.0, tên `FR-17: Coupon management (CRUD)`): gồm **3 thư mục API × 5 nhóm kỹ thuật** với **141 requests** (`43` GET + `52` POST + `46` DELETE) bao phủ đủ **120/120 TCs** (`FR17-GET-TC01..40`, `FR17-POST-TC01..40`, `FR17-DEL-TC01..40`). **141/141 requests** có đầy đủ Pre-request Script (giải mã `$COUPON_ID:`, ký JWT cho cả 12 `auth.mode`, gắn `X-Student-Id: 23120352` và ký HMAC-SHA256 `X-Request-Signature`) và Post-response Tests (`pm.test()`, `pm.expect()`, `Ajv` JSON Schema Draft-07), `0` lỗi cú pháp.
+- Sinh `submission/tests/fr17/EShop-Local-FR17.postman_environment.json` (tên `EShop Local - FR-17`) và kiểm chứng thực tế tích hợp `fr17-db-manager.js seed --export-env` (`131` users, `79` coupons) → `cleanup` → `status` (`0/131` users, `0/123` coupons, `0` usages; dữ liệu gốc SUT `2/2`, `4/4` nguyên vẹn).
+
+---
+
+### 19. Session 005 — Prompt 4
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 22:57 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 5:
+- Chỉnh sửa lại kết quả đầu ra vừa rồi sao cho nhất quán với @[submission/tests/fr02] 
+```
+
+- **The AI output:**
+
+Đã chuẩn hóa lại toàn bộ cấu trúc thư mục, collection và environment của `FR-17` để nhất quán hoàn toàn với `submission/tests/fr02`:
+- Đưa 2 file đầu ra sạch vào `submission/tests/fr17/postman/`: `FR17-Coupon-Management.postman_collection.json` và `EShop-Local.postman_environment.json` (`name: "EShop Local - FR-17"`, bổ sung `lastRequestId`/`lastRequestTimestamp`/`lastRequestSignature`, `_postman_exported_using: "Postman/11.0.0"`); dời toàn bộ script sinh vào `submission/tests/fr17/scripts/` và dọn các file trung gian `part-*.json`.
+- Chuẩn hóa Collection giống `FR02`: khóa cấp gốc `["info", "event", "item"]`, bổ sung Collection-level Pre-request Script gắn `X-Student-Id`, `X-Request-Id`, `X-Request-Timestamp`, `X-Request-Signature`; per-request Pre-request Script gắn thêm `X-TC-Id`, `X-TC-Signature`; đánh số thư mục `01 - GET /api/coupons`, `02 - POST /api/admin/coupons`, `03 - DELETE /api/admin/coupons/:id` và các sub-folder `01 - Domain Partitioning & BVA (TC01-TC12)`..`05 - Extended Cases - Student Designed (TC36-TC40)`.
+- Kiểm chứng lại 141/141 requests (120/120 TCs), `0` lỗi cú pháp, và chạy thành công `fr17-db-manager.js seed --export-env submission/tests/fr17/postman/EShop-Local.postman_environment.json` → `cleanup` → `status`.
+
+
+
