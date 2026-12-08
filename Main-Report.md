@@ -226,7 +226,62 @@ Sinh viên bổ sung **10 test cases mới (5 cho mỗi API)** — nâng tổng 
 | `FR09-CU-TC40` | `coupon-usage` | Cross-Endpoint / E2E Consistency | Đồng bộ liên API: `apply-coupon` (`200`) → `coupon-usage` (`200`) → `apply-coupon` (`400`, `C5`) | **Prompt quality:** Yêu cầu tách 35 TC độc lập cho từng API khiến AI không sinh luồng kiểm chứng đồng bộ trạng thái `coupon_usage` giữa 2 endpoint. |
 
 ### 4.4 Bước 4: Execute với Postman + Newman (ID 10)
-*(Chờ thực hiện — đính kèm header `X-Student-Id: 23120352`, kết quả Newman CLI & HTML report.)*
+
+Đã xây dựng và thực thi hoàn chỉnh bộ **Postman Collection**, **Postman Environment** và **script Newman tổng hợp JSON** cho toàn bộ **80 test cases** của `FR-09` trên SUT cục bộ (`http://localhost:3000`):
+
+- **Postman Collection:** [`tests/fr09/FR09-Discount-Coupons.postman_collection.json`](tests/fr09/FR09-Discount-Coupons.postman_collection.json) (tên `FR-09: Discount coupons`, Postman v2.1.0, **2 thư mục API × 5 nhóm kỹ thuật**, **89 request items** bao phủ 80 TCs; 100% có Pre-request Script gắn `X-Student-Id: 23120352`, ký `X-Request-Signature` HMAC-SHA256, sinh JWT theo `auth.mode` & giải mã ID động; 100% có Post-response Tests dùng `pm.test()`, `pm.expect()`, `Ajv` JSON Schema).
+- **Postman Environment:** [`tests/fr09/EShop-Local-FR09.postman_environment.json`](tests/fr09/EShop-Local-FR09.postman_environment.json) (`EShop Local - FR-09`, 10 biến gồm `baseUrl`, `studentId: 23120352`, `signingSecret`, `jwtSecret`, `userIdsJson`, `userRolesJson`, `couponIdsJson`).
+- **Script tự động hóa & tổng hợp JSON:** [`tests/fr09/run-fr09-newman.js`](tests/fr09/run-fr09-newman.js) (kèm generator [`tests/fr09/generate-fr09-postman.js`](tests/fr09/generate-fr09-postman.js)).
+- **Kết quả JSON xuất ra:**
+  - Raw Newman JSON: [`tests/fr09/results/fr09-newman-raw.json`](tests/fr09/results/fr09-newman-raw.json)
+  - Tổng hợp theo từng testcase (80/80 TCs): [`tests/fr09/results/fr09-testcases-results.json`](tests/fr09/results/fr09-testcases-results.json)
+
+#### Quy trình chạy thực tế
+
+1. **Cách 1 — Tự động trọn gói (khuyến nghị):**
+   ```bash
+   # Terminal 1: Khởi động SUT backend tại http://localhost:3000
+   node eshop-sut/backend/server.js
+
+   # Terminal 2: Seed + Export ID động + Chạy Newman + Verify DB + Cleanup + Xuất JSON 80 TCs
+   node submission/tests/fr09/run-fr09-newman.js
+   ```
+2. **Cách 2 — Chạy trên Postman Desktop GUI:**
+   ```bash
+   # Bước 1: Seed SQLite và đồng bộ userIdsJson/couponIdsJson vào Environment
+   node submission/tests/fr09/fr09-db-manager.js seed --export-env submission/tests/fr09/EShop-Local-FR09.postman_environment.json
+   # Bước 2: Import FR09-Discount-Coupons.postman_collection.json & EShop-Local-FR09.postman_environment.json → Run Collection
+   # Bước 3: Kiểm tra DB và dọn sạch sau khi chạy
+   node submission/tests/fr09/fr09-db-manager.js verify && node submission/tests/fr09/fr09-db-manager.js cleanup
+   ```
+
+#### Chỉ số Tổng quan Thực thi (`fr09-testcases-results.json`)
+
+| Chỉ số | `POST /api/apply-coupon` (40 TCs) | `POST /api/coupon-usage` (40 TCs) | Tổng `FR-09` (80 TCs) |
+| --- | :---: | :---: | :---: |
+| **HTTP Requests gửi đi (Newman)** | 44 | 49 *(gồm 4 `pm.sendRequest` ở `TC36`)* | **93** (`93/93` mang `X-Student-Id: 23120352`) |
+| **Pre-request / Test Scripts** | 88 / 44 | 90 / 45 | **178 pre-request / 89 test scripts** |
+| **Assertions (`pm.test()`)** | — | — | **237/326 PASS** (`89` FAIL — 100% do lỗi thật của SUT) |
+| **Kết quả tầng API (theo TC)** | **24/40 PASS** (`16` FAIL) | **21/40 PASS** (`19` FAIL) | **45/80 PASS** (`35` FAIL) |
+| **Kết quả tầng DB (`verify`)** | **5/5 PASS** (`0` FAIL) | **20/38 PASS** (`18` FAIL) | **25/43 PASS** (`18` FAIL) |
+| **Kết quả Tổng hợp (API + DB)** | **24/40 PASS** (**16 FAIL**) | **21/40 PASS** (**19 FAIL**) | **45/80 PASS** (**35 FAIL**) |
+| **Trạng thái CSDL sau `cleanup`** | `0/80` test users, `0/65` test coupons, `0` usages | Dữ liệu gốc SUT nguyên vẹn (`2/2` users, `4/4` coupons) | **CLEAN** |
+
+#### Phân nhóm 35 Test Cases FAIL (100% là Lỗi Thực Tế của SUT)
+
+| # | Nhóm lỗi thực tế phát hiện tại SUT (`eshop-sut/backend/server.js`) | API | Mã TCs FAIL (35 TCs) |
+| :---: | --- | --- | --- |
+| 1 | **Sai công thức giảm giá `percent`:** dùng `Math.floor(total_amount * (1 - discount_value))` thay vì `total * discount_value / 100`, sinh `discount_amount` âm (`-4,500,000`) và `final_amount` phóng đại (`5,000,000`) | `apply-coupon` | `AC-TC01`, `TC09`, `TC10`, `TC12`, `TC31` (5 TCs) |
+| 2 | **Sai toán tử điều kiện `C3`:** kiểm tra `total_amount > min_order_amount` thay vì `>=`, từ chối đơn đúng bằng ngưỡng (`300,000 = 300,000` và `0 = 0`) | `apply-coupon` | `AC-TC08`, `AC-TC37` (2 TCs) |
+| 3 | **Cho phép `final_amount` âm:** mã `fixed` lớn hơn `total_amount` trả `final_amount = -50,000` thay vì chặn về `0` | `apply-coupon` | `AC-TC13` (1 TC) |
+| 4 | **Thiếu xác thực JWT (`C4`, `SEC-02`):** `POST /api/apply-coupon` không gắn `authenticateToken`, chấp nhận request không có JWT / JWT sai chữ ký / JWT hết hạn | `apply-coupon` | `AC-TC23`, `AC-TC24`, `AC-TC25` (3 TCs) |
+| 5 | **IDOR & Bypass `C5`:** tin cậy `req.body.user_id` thay vì `req.user.id` từ JWT, bỏ qua kiểm tra `C5` khi không gửi `user_id` | `apply-coupon` | `AC-TC26`, `AC-TC27` (2 TCs) |
+| 6 | **Không chuẩn hóa `code` (hoa/thường & khoảng trắng):** `" fr09_ac_tc36 "` bị trả `404` | `apply-coupon` | `AC-TC36` (1 TC) |
+| 7 | **Sai thứ tự ưu tiên lỗi đa điều kiện (`C2` + `C3`):** kiểm tra `min_order_amount` trước `expired_at` nên báo sai lỗi chưa đủ ngưỡng cho mã đã hết hạn | `apply-coupon` | `AC-TC38` (1 TC) |
+| 8 | **Express crash `500` & lộ HTML Stack Trace (`SEC-01`):** Malformed JSON hoặc `Content-Type: text/plain` / body rỗng gây `TypeError` và trả `text/html` | Cả 2 API | `AC-TC40`, `CU-TC39` (2 TCs) |
+| 9 | **Không validate `coupon_id` trên `POST /api/coupon-usage`:** chấp nhận `coupon_id` không tồn tại, `is_active=0`, hết hạn, `0`, `-1`, `1.5`, `INT32_MAX`, `{}`, `null`, SQLi, XSS, object, boolean `true`, array `[1]`, string `"1"` và chèn dòng rác vào `coupon_usage` | `coupon-usage` | `CU-TC04`–`TC12`, `TC28`, `TC29`, `TC34`, `TC37` (13 TCs) |
+| 10 | **Không kiểm soát giới hạn lượt dùng `C5` & Race Condition TOCTOU:** cho phép ghi vượt `max_uses_per_user` tuần tự lẫn đồng thời (5/5 requests song song đều trả `200`, DB ghi 5 dòng) | `coupon-usage` | `CU-TC14`, `TC17`, `TC19`, `TC36` (4 TCs) |
+| 11 | **Chấp nhận Orphaned JWT (`SEC-02`):** JWT cho user không tồn tại (`id=999999`) vẫn trả `200` và chèn bản ghi mồ côi vào `coupon_usage` | `coupon-usage` | `CU-TC38` (1 TC) |
 
 ---
 

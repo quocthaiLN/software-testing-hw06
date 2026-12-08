@@ -357,5 +357,35 @@ Sau khi review 35 testcase sẵn có tất cả đề VALID. tôi đề nghị b
    - Kiểm chứng vòng đời SQLite `seed` → `status` (`80/80` users, `65/65` coupons, `21` usages) → `verify` (`FR09-AC-TC36`, `FR09-CU-TC38` PASS) → `cleanup` → `status` (`0/80`, `0/65`, `0` usages; protected defaults `2/2`, `4/4` nguyên vẹn).
 2. **Cập nhật tài liệu đặc tả & báo cáo:** Bổ sung Mục 7 (Human Audit `70/70 VALID`) và Mục 8 (10 Extended TCs + bảng *Why AI Missed Them*) vào `submission/tests/fr09/fr09-testcases-spec.md`; cập nhật `submission/Main-Report.md` (§4.2, §4.3), `submission/requirements-list.json` (`ID 8`, `ID 9` → `DONE`) và `submission/PROGRESS.md`.
 
+---
+
+### 12. Session 004 — Prompt 3
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 21:20 (UTC+07:00)
+- **User prompt:**
+
+```text
+/plan 
+SESSION 4: thực hiện API testing trên API FR-09: Mã Giảm Giá (Coupon)
+Yêu cầu:
+- Tạo collection cho tính năng FR-09: Mã Giảm Giá / Discount Coupons
+- Testcase được mô tả tại 
+- Đầu ra là 1 file .json mô tả collection và 1 file .json mô tả environment đặt tại @[submission/tests/fr09] 
+- Cấu trúc: tạo 1 collection mới vơi tên FR-09: Discount coupons, bên trong chứa danh sách các testcase.  .Mỗi request phải thực hiện
+  - Pre-request Script: chạy trước khi gửi (tạo dữ liệu, set biến, ký request).
+  - Post-response (Tests): chạy sau khi nhận response, dùng pm.test() và pm.expect() để assert.
+```
+
+- **The AI output:**
+
+Đã lập kế hoạch chi tiết và triển khai hoàn chỉnh bộ kiểm thử Postman + Newman cho **API 2 (`FR-09`: Discount coupons — `ID 10`)** tại `submission/tests/fr09/`:
+
+1. **Collection (`submission/tests/fr09/FR09-Discount-Coupons.postman_collection.json`):** Tên `FR-09: Discount coupons` (Postman v2.1.0), tổ chức thành **2 thư mục API × 5 nhóm kỹ thuật** với **89 request items** bao phủ toàn bộ **80 test cases** (`40` `POST /api/apply-coupon` + `40` `POST /api/coupon-usage`). 100% requests có Pre-request Script (gắn `X-Student-Id: 23120352`, ký `X-Request-Signature` bằng HMAC-SHA256, sinh JWT theo đủ 7 `auth.mode`, giải mã `$USER_ID:`/`$COUPON_ID:` động) và Post-response Script (dùng `pm.test()`, `pm.expect()`, `Ajv` JSON Schema validator; xử lý cả concurrency 5 requests song song tại `FR09-CU-TC36`).
+2. **Environment (`submission/tests/fr09/EShop-Local-FR09.postman_environment.json`):** Tên `EShop Local - FR-09` gồm 10 biến (`baseUrl`, `studentId`, `signingSecret`, `jwtSecret`, `userIdsJson`, `userRolesJson`, `couponIdsJson`, ...), được đồng bộ tự động từ SQLite qua `fr09-db-manager.js seed --export-env`.
+3. **Thực thi thực tế bằng Newman (`submission/tests/fr09/run-fr09-newman.js`):** Chạy trọn gói trên `http://localhost:3000` (Newman `6.2.3`): **93/93** requests mang `X-Student-Id: 23120352`, **178** pre-request scripts, **89** test scripts, **237/326** assertions PASS (`89` FAIL); tổng hợp **80 TCs** vào `results/fr09-testcases-results.json` đạt **45/80 PASS / 35 FAIL** (`apply-coupon`: `24/40 PASS / 16 FAIL`; `coupon-usage`: `21/40 PASS / 19 FAIL`; DB verify: `25/43 PASS / 18 FAIL`), 100% FAIL đều là lỗi thật của SUT (11 nhóm lỗi); CSDL sau cleanup sạch `0/80` users, `0/65` coupons, `0` usages.
+4. **Cập nhật báo cáo & theo dõi:** Điền đầy đủ §4.4 trong `submission/Main-Report.md`, đánh dấu `ID 10` → `DONE` trong `submission/requirements-list.json` và cập nhật `submission/PROGRESS.md`.
+
+
 
 

@@ -161,8 +161,8 @@
       "source": "§6 Bước 4, §11, §15 Mục 2, tr. 4, 6, 8",
       "mandatory": true,
       "acceptance_criteria": "Mọi request của FR-09 đính kèm header X-Student-Id: 23120352; assertions kiểm tra đầy đủ C1–C5, công thức giảm giá và JSON schema; chạy thực tế qua Newman trên localhost/127.0.0.1.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr09/FR09-Discount-Coupons.postman_collection.json (89 request items covering 80 TCs, 100% Pre-request + Tests), submission/tests/fr09/EShop-Local-FR09.postman_environment.json, submission/tests/fr09/run-fr09-newman.js, submission/tests/fr09/results/fr09-newman-raw.json, submission/tests/fr09/results/fr09-testcases-results.json (93/93 requests with X-Student-Id: 23120352; 237/326 assertions PASS; 45/80 TCs PASS, 35/80 FAIL revealing 11 real SUT defect groups; DB clean 0/80 after cleanup), submission/Main-Report.md §4.4."
     },
     {
       "id": 11,

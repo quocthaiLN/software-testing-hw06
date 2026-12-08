@@ -1,0 +1,1887 @@
+{
+  "generatedAt": "2026-12-08T14:27:05.279Z",
+  "feature": "FR-09: Discount coupons (Mã Giảm Giá)",
+  "studentId": "23120352",
+  "baseUrl": "http://localhost:3000",
+  "collection": "submission/tests/fr09/FR09-Discount-Coupons.postman_collection.json",
+  "environment": "submission/tests/fr09/EShop-Local-FR09.postman_environment.json",
+  "newmanStats": {
+    "requestsTotal": 93,
+    "requestsFailed": 0,
+    "requestsWithStudentId": 93,
+    "prerequestScriptsTotal": 178,
+    "testScriptsTotal": 89,
+    "assertionsTotal": 326,
+    "assertionsFailed": 89,
+    "assertionsPassed": 237
+  },
+  "summary": {
+    "all": {
+      "total": 80,
+      "apiPassed": 45,
+      "apiFailed": 35,
+      "dbChecked": 43,
+      "dbPassed": 25,
+      "dbFailed": 18,
+      "overallPassed": 45,
+      "overallFailed": 35
+    },
+    "applyCoupon": {
+      "total": 40,
+      "apiPassed": 24,
+      "apiFailed": 16,
+      "dbChecked": 5,
+      "dbPassed": 5,
+      "dbFailed": 0,
+      "overallPassed": 24,
+      "overallFailed": 16
+    },
+    "couponUsage": {
+      "total": 40,
+      "apiPassed": 21,
+      "apiFailed": 19,
+      "dbChecked": 38,
+      "dbPassed": 20,
+      "dbFailed": 18,
+      "overallPassed": 21,
+      "overallFailed": 19
+    }
+  },
+  "testCases": [
+    {
+      "id": "FR09-AC-TC01",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Percent)",
+      "title": "Apply valid percent coupon (10%) on order above min_order_amount",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 2,
+        "failed": 3
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC01] discount_amount equals 50000: expected -4500000 to deeply equal 50000",
+        "[API] [FR09-AC-TC01] final_amount equals 450000: expected 5000000 to deeply equal 450000",
+        "[API] [FR09-AC-TC01] 200 OK body conforms to 'applyCouponSuccess200' schema: Schema errors: [{\"keyword\":\"minimum\",\"dataPath\":\".discount_amount\",\"schemaPath\":\"#/properties/discount_amount/minimum\",\"params\":{\"comparison\":\">=\",\"limit\":0,\"exclusive\":false},\"message\":\"should be >= 0\"}]: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC02",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Fixed)",
+      "title": "Apply valid fixed coupon (50,000 VND) on order above min_order_amount",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC03",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C1 Non-existent Code)",
+      "title": "Apply non-existent coupon code",
+      "httpStatuses": [
+        404
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC04",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C1 Inactive Coupon)",
+      "title": "Apply existing coupon with is_active = 0",
+      "httpStatuses": [
+        404
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC05",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Empty Code)",
+      "title": "Apply empty coupon code ''",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC06",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Code Min Length = 1)",
+      "title": "Apply valid 1-character coupon code ('A') at minimum code length boundary",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC07",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C3 Below Min Order: min_order_amount - 1)",
+      "title": "Apply coupon with total_amount = min_order_amount - 1 (299,999 < 300,000)",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC08",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C3 Exact Min Order: total_amount === min_order_amount)",
+      "title": "Apply coupon with total_amount exactly equal to min_order_amount (300,000 === 300,000)",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 1,
+        "failed": 4
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC08] HTTP status is in [200]: Actual status: 400, body: {\"error\":\"Đơn hàng chưa đủ giá trị tối thiểu 300,000 ₫ để áp dụng mã này\"}: expected [ 200 ] to include 400",
+        "[API] [FR09-AC-TC08] discount_amount equals 50000: expected undefined to deeply equal 50000",
+        "[API] [FR09-AC-TC08] final_amount equals 250000: expected undefined to deeply equal 250000",
+        "[API] [FR09-AC-TC08] 200 OK body conforms to 'applyCouponSuccess200' schema: Schema errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"error\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"discount_amount\"},\"message\":\"should have required property 'discount_amount'\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"final_amount\"},\"message\":\"should have required property 'final_amount'\"}]: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC09",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C3 Above Min Order: min_order_amount + 1)",
+      "title": "Apply percent coupon with total_amount = min_order_amount + 1 (300,001 > 300,000)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 3,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC09] discount_amount is in range [30000, 30000.1]: expected -2700009 to be at least 30000",
+        "[API] [FR09-AC-TC09] 200 OK body conforms to 'applyCouponSuccess200' schema: Schema errors: [{\"keyword\":\"minimum\",\"dataPath\":\".discount_amount\",\"schemaPath\":\"#/properties/discount_amount/minimum\",\"params\":{\"comparison\":\">=\",\"limit\":0,\"exclusive\":false},\"message\":\"should be >= 0\"}]: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC10",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (min_order_amount = 0, total_amount = 1000, discount_value = 1%)",
+      "title": "Apply 1% coupon with min_order_amount = 0 on minimal order total_amount = 1,000",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 3,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC10] discount_amount equals 10: expected +0 to deeply equal 10",
+        "[API] [FR09-AC-TC10] final_amount equals 990: expected 1000 to deeply equal 990"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC11",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Negative total_amount)",
+      "title": "Apply coupon with negative total_amount (-100,000) when min_order_amount = 0",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC12",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Output final_amount = 0 via 100% Percent Coupon)",
+      "title": "Apply 100% percent coupon producing discount_amount = total_amount and final_amount = 0",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 2,
+        "failed": 3
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC12] discount_amount equals 250000: expected -24750000 to deeply equal 250000",
+        "[API] [FR09-AC-TC12] final_amount equals 0: expected 25000000 to deeply equal +0",
+        "[API] [FR09-AC-TC12] 200 OK body conforms to 'applyCouponSuccess200' schema: Schema errors: [{\"keyword\":\"minimum\",\"dataPath\":\".discount_amount\",\"schemaPath\":\"#/properties/discount_amount/minimum\",\"params\":{\"comparison\":\">=\",\"limit\":0,\"exclusive\":false},\"message\":\"should be >= 0\"}]: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC13",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Output Floor: Fixed discount_value > total_amount)",
+      "title": "Apply fixed coupon with discount_value (150,000) exceeding total_amount (100,000)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 2,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC13] final_amount >= 0 (never negative): expected -50000 to be at least +0",
+        "[API] [FR09-AC-TC13] 200 OK body conforms to 'applyCouponSuccess200' schema: Schema errors: [{\"keyword\":\"minimum\",\"dataPath\":\".final_amount\",\"schemaPath\":\"#/properties/final_amount/minimum\",\"params\":{\"comparison\":\">=\",\"limit\":0,\"exclusive\":false},\"message\":\"should be >= 0\"}]: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC14",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C2 Just Expired: expired_at = now - 60s)",
+      "title": "Apply coupon expired 60 seconds ago (expired_at = now - 60s)",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC15",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (C2 About to Expire: expired_at = now + 60s)",
+      "title": "Apply coupon expiring in 60 seconds (expired_at = now + 60s)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC16",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 0/1 -> Eligible)",
+      "title": "Apply single-use coupon when user usage state is S0 (0/1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC17",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 1/1 -> Exhausted)",
+      "title": "Apply single-use coupon when user usage state is S1 (1/1 exhausted)",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC18",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 0/2 -> Eligible)",
+      "title": "Apply multi-use coupon (max=2) when user usage state is S0 (0/2)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC19",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 1/2 -> Last Remaining Use)",
+      "title": "Apply multi-use coupon (max=2) when user usage state is S1 (1/2 remaining)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC20",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 2/2 -> Exhausted)",
+      "title": "Apply multi-use coupon (max=2) when user usage state is S2 (2/2 exhausted)",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC21",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage 3/2 -> Over Limit)",
+      "title": "Apply multi-use coupon (max=2) when user usage state is S3 (3/2 over-limit)",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC22",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "State Transitions",
+      "technique": "State Transition (Cross-User Usage Isolation)",
+      "title": "User B (0/1) can still apply coupon after User A exhausted it (1/1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC23",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02 & C4: Missing JWT Token)",
+      "title": "Reject POST /api/apply-coupon without Authorization JWT header",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC23] HTTP status is in [401]: Actual status: 200, body: {\"success\":true,\"coupon_id\":25,\"discount_amount\":50000,\"final_amount\":450000,\"message\":\"Áp dụng thành công! Giảm 50,000 ₫\"}: expected [ 401 ] to include 200",
+        "[API] [FR09-AC-TC23] Error response contains non-empty 'error' message: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC24",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02 & C4: Invalid/Tampered JWT Signature)",
+      "title": "Reject POST /api/apply-coupon with invalid JWT signature",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC24] HTTP status is in [401,403]: Actual status: 200, body: {\"success\":true,\"coupon_id\":26,\"discount_amount\":50000,\"final_amount\":450000,\"message\":\"Áp dụng thành công! Giảm 50,000 ₫\"}: expected [ 401, 403 ] to include 200",
+        "[API] [FR09-AC-TC24] Error response contains non-empty 'error' message: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC25",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02 & C4: Expired JWT Token)",
+      "title": "Reject POST /api/apply-coupon with expired JWT token",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC25] HTTP status is in [401,403]: Actual status: 200, body: {\"success\":true,\"coupon_id\":27,\"discount_amount\":50000,\"final_amount\":450000,\"message\":\"Áp dụng thành công! Giảm 50,000 ₫\"}: expected [ 401, 403 ] to include 200",
+        "[API] [FR09-AC-TC25] Error response contains non-empty 'error' message: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC26",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (C5 Bypass via Omitting user_id)",
+      "title": "Prevent C5 usage-limit bypass when exhausted user omits user_id from body",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC26] HTTP status is in [400]: Actual status: 200, body: {\"success\":true,\"coupon_id\":28,\"discount_amount\":50000,\"final_amount\":450000,\"message\":\"Áp dụng thành công! Giảm 50,000 ₫\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-AC-TC26] Error response contains non-empty 'error' message: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC27",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (IDOR: Spoofing Another User's user_id)",
+      "title": "Prevent IDOR where exhausted User A spoofs unused User B's user_id in request body",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC27] HTTP status is in [400,403]: Actual status: 200, body: {\"success\":true,\"coupon_id\":29,\"discount_amount\":50000,\"final_amount\":450000,\"message\":\"Áp dụng thành công! Giảm 50,000 ₫\"}: expected [ 400, 403 ] to include 200",
+        "[API] [FR09-AC-TC27] Error response contains non-empty 'error' message: expected undefined to be a string"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC28",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection on code)",
+      "title": "SQL Injection tautology payload in code field",
+      "httpStatuses": [
+        404
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC29",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: XSS Payload in code)",
+      "title": "XSS script payload in code field returns safe JSON without raw HTML",
+      "httpStatuses": [
+        404
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC30",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Sensitive Data Exposure Check)",
+      "title": "Valid apply-coupon response does not leak sensitive user/system fields",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC31",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK - Percent Coupon)",
+      "title": "Validate 200 OK JSON schema for percent coupon (discount_amount & final_amount)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 2,
+        "failed": 3
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC31] Response matches JSON Schema 'applyCouponSuccess200': Schema errors: [{\"keyword\":\"minimum\",\"dataPath\":\".discount_amount\",\"schemaPath\":\"#/properties/discount_amount/minimum\",\"params\":{\"comparison\":\">=\",\"limit\":0,\"exclusive\":false},\"message\":\"should be >= 0\"}]: expected false to be true",
+        "[API] [FR09-AC-TC31] discount_amount equals 100000: expected -9500000 to deeply equal 100000",
+        "[API] [FR09-AC-TC31] final_amount equals 400000: expected 10000000 to deeply equal 400000"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC32",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK - Fixed Coupon)",
+      "title": "Validate 200 OK JSON schema for fixed coupon (discount_amount & final_amount)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC33",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (400 Business Error)",
+      "title": "Validate 400 Bad Request JSON error schema when order is below min_order_amount",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC34",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (404 Not Found Error)",
+      "title": "Validate 404 Not Found JSON error schema for unknown coupon",
+      "httpStatuses": [
+        404
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC35",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema & Type Safety (Invalid Types / Non-numeric total_amount)",
+      "title": "Reject non-numeric total_amount ('invalid_number') with clean 400 JSON error",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC36",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Extended (Student-Designed)",
+      "technique": "Equivalence Partitioning (Normalization - Case & Whitespace)",
+      "title": "Normalize coupon code with lowercase and leading/trailing whitespace",
+      "httpStatuses": [
+        404
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 1,
+        "failed": 4
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC36] HTTP status is in [200]: Actual status: 404, body: {\"error\":\"Mã giảm giá không tồn tại hoặc đã bị vô hiệu hóa\"}: expected [ 200 ] to include 404",
+        "[API] [FR09-AC-TC36] discount_amount equals 50000: expected undefined to deeply equal 50000",
+        "[API] [FR09-AC-TC36] final_amount equals 450000: expected undefined to deeply equal 450000",
+        "[API] [FR09-AC-TC36] 200 OK body conforms to 'applyCouponSuccess200' schema: Schema errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"error\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"discount_amount\"},\"message\":\"should have required property 'discount_amount'\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"final_amount\"},\"message\":\"should have required property 'final_amount'\"}]: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC37",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Extended (Student-Designed)",
+      "technique": "BVA & Required Field Validation (Missing total_amount & total_amount = 0)",
+      "title": "Missing total_amount field and boundary total_amount = 0 with min_order_amount = 0",
+      "httpStatuses": [
+        400,
+        400
+      ],
+      "requestCount": 2,
+      "apiAssertions": {
+        "total": 8,
+        "passed": 4,
+        "failed": 4
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC37b] HTTP status is in [200]: Actual status: 400, body: {\"error\":\"Đơn hàng chưa đủ giá trị tối thiểu 0 ₫ để áp dụng mã này\"}: expected [ 200 ] to include 400",
+        "[API] [FR09-AC-TC37b] discount_amount equals 0: expected undefined to deeply equal +0",
+        "[API] [FR09-AC-TC37b] final_amount equals 0: expected undefined to deeply equal +0",
+        "[API] [FR09-AC-TC37b] 200 OK body conforms to 'applyCouponSuccess200' schema: Schema errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"error\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"discount_amount\"},\"message\":\"should have required property 'discount_amount'\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"final_amount\"},\"message\":\"should have required property 'final_amount'\"}]: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC38",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Extended (Student-Designed)",
+      "technique": "Decision Table / Multi-condition Priority (C2 Expired + C3 Below Min)",
+      "title": "Simultaneous violation of C2 (expired) and C3 (below min_order_amount) prioritizes C2 expiry error",
+      "httpStatuses": [
+        400
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 3,
+        "failed": 1
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC38] Error message prioritizes expected condition (hết hạn / expired): Actual error: Đơn hàng chưa đủ giá trị tối thiểu 500,000 ₫ để áp dụng mã này: expected false to be true"
+      ]
+    },
+    {
+      "id": "FR09-AC-TC39",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Extended (Student-Designed)",
+      "technique": "State / Side-Effect Verification (Idempotency before Checkout)",
+      "title": "Repeated apply-coupon preview calls (3x) are idempotent and do not consume C5 usage",
+      "httpStatuses": [
+        200,
+        200,
+        200
+      ],
+      "requestCount": 3,
+      "apiAssertions": {
+        "total": 15,
+        "passed": 15,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-AC-TC40",
+      "api": "apply-coupon",
+      "endpoint": "POST /api/apply-coupon",
+      "category": "Extended (Student-Designed)",
+      "technique": "Protocol & Error Handling (SEC-01 Malformed JSON / Wrong Content-Type)",
+      "title": "Malformed JSON body and text/plain Content-Type return clean JSON 400/415 without HTML stack trace",
+      "httpStatuses": [
+        400,
+        500
+      ],
+      "requestCount": 2,
+      "apiAssertions": {
+        "total": 8,
+        "passed": 3,
+        "failed": 5
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "N/A",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-AC-TC40a] Response Content-Type is application/json and valid JSON: expected 'text/html; charset=utf-8' to include 'application/json'",
+        "[API] [FR09-AC-TC40a] Response does not expose HTML error page or stack trace: expected '<!DOCTYPE html>\\n<html lang=\"en\">\\n<h…' not to match /<!DOCTYPE html>|<html|<pre>|SyntaxError:|TypeError:|at\\s+\\S+\\.js:\\d+/i",
+        "[API] [FR09-AC-TC40b] HTTP status is in [400,415]: Actual status: 500, body: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;code&#39; of &#39;req.body&#39; as it is undefined.<: expected [ 400, 415 ] to include 500",
+        "[API] [FR09-AC-TC40b] Response Content-Type is application/json and valid JSON: expected 'text/html; charset=utf-8' to include 'application/json'",
+        "[API] [FR09-AC-TC40b] Response does not expose HTML error page or stack trace: expected '<!DOCTYPE html>\\n<html lang=\"en\">\\n<h…' not to match /<!DOCTYPE html>|<html|<pre>|SyntaxError:|TypeError:|at\\s+\\S+\\.js:\\d+/i"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC01",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Percent Coupon, User Role)",
+      "title": "Record coupon usage for valid active percent coupon with regular user JWT",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC02",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Fixed Coupon, Admin Role)",
+      "title": "Record coupon usage for valid active fixed coupon with admin JWT",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC03",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - High max_uses_per_user = 5)",
+      "title": "Record coupon usage for coupon with min_order_amount = 0 and max_uses_per_user = 5",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC04",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C1 Non-existent coupon_id)",
+      "title": "Reject recording usage for non-existent coupon_id (999999)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC04] HTTP status is in [404,400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 404, 400 ] to include 200",
+        "[API] [FR09-CU-TC04] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage_by_user(fr09_cu_tc04@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC05",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C1 Inactive Coupon)",
+      "title": "Reject recording usage for inactive coupon (is_active = 0)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC05] HTTP status is in [400,404]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400, 404 ] to include 200",
+        "[API] [FR09-CU-TC05] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage(FR09_CU_TC05, fr09_cu_tc05@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC06",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - C2 Expired Coupon)",
+      "title": "Reject recording usage for expired coupon (expired_at = '2020-01-01')",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC06] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC06] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage(FR09_CU_TC06, fr09_cu_tc06@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC07",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (coupon_id = 0)",
+      "title": "Reject coupon_id = 0 (zero boundary)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC07] HTTP status is in [400,404]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400, 404 ] to include 200",
+        "[API] [FR09-CU-TC07] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage_by_user(fr09_cu_tc07@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC08",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (coupon_id = -1 Negative)",
+      "title": "Reject negative coupon_id (-1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC08] HTTP status is in [400,404]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400, 404 ] to include 200",
+        "[API] [FR09-CU-TC08] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage_by_user(fr09_cu_tc08@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC09",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (coupon_id = 1.5 Non-Integer Float)",
+      "title": "Reject non-integer float coupon_id (1.5)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC09] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC09] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage_by_user(fr09_cu_tc09@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC10",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (coupon_id = 2147483647 INT32 Max)",
+      "title": "Reject INT32 max non-existent coupon_id (2147483647) without 500 error",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC10] HTTP status is in [404,400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 404, 400 ] to include 200",
+        "[API] [FR09-CU-TC10] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage_by_user(fr09_cu_tc10@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC11",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Missing Required Field)",
+      "title": "Reject empty body {} missing coupon_id",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC11] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC11] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage_by_user(fr09_cu_tc11@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC12",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Null coupon_id)",
+      "title": "Reject explicit null coupon_id",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC12] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC12] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage_by_user(fr09_cu_tc12@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC13",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S0 0/1 -> S1 1/1)",
+      "title": "Transition single-use coupon from S0 (0/1) to S1 (1/1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC14",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S1 1/1 -> Blocked)",
+      "title": "Block second usage recording when single-use coupon is already at S1 (1/1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC14] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC14] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage(FR09_CU_TC14, fr09_cu_tc14@fr09test.local): expected=1, actual=2"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC15",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S0 0/2 -> S1 1/2)",
+      "title": "Transition multi-use coupon (max=2) from S0 (0/2) to S1 (1/2)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC16",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S1 1/2 -> S2 2/2)",
+      "title": "Transition multi-use coupon (max=2) from S1 (1/2) to S2 (2/2)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC17",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S2 2/2 -> Blocked)",
+      "title": "Block third usage recording when multi-use coupon (max=2) is at S2 (2/2)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC17] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC17] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage(FR09_CU_TC17, fr09_cu_tc17@fr09test.local): expected=2, actual=3"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC18",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S2 2/3 -> S3 3/3)",
+      "title": "Transition 3-use coupon from S2 (2/3) to S3 (3/3 final allowed use)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC19",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (S3 3/3 -> Blocked)",
+      "title": "Block fourth usage recording when 3-use coupon is at S3 (3/3)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC19] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC19] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage(FR09_CU_TC19, fr09_cu_tc19@fr09test.local): expected=3, actual=4"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC20",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (Cross-User Isolation)",
+      "title": "User B records usage (0->1) on shared coupon without affecting User A (1/1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC21",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "State Transitions",
+      "technique": "State Transition (Cross-Coupon Isolation for Same User)",
+      "title": "User exhausted on Coupon 1 (1/1) can still record usage on Coupon 2 (0->1)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC22",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Missing Authorization Header)",
+      "title": "Reject POST /api/coupon-usage without Authorization header",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC23",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Malformed Authorization Header)",
+      "title": "Reject POST /api/coupon-usage with empty Bearer token header",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC24",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Invalid JWT Signature)",
+      "title": "Reject POST /api/coupon-usage with tampered/invalid JWT signature",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC25",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Expired JWT Token)",
+      "title": "Reject POST /api/coupon-usage with expired JWT token",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC26",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: JWT alg:none Forgery)",
+      "title": "Reject unsigned JWT token crafted with alg: 'none'",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC27",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (IDOR / Mass Assignment on user_id)",
+      "title": "Ignore spoofed body.user_id (User B) and record usage only for JWT owner (User A)",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC28",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection on coupon_id)",
+      "title": "SQL Injection payload in coupon_id does not execute SQL or insert junk row",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC28] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC28] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage_by_user(fr09_cu_tc28@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC29",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: XSS Payload in coupon_id)",
+      "title": "XSS payload in coupon_id returns safe JSON error without DB insert",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 5,
+        "passed": 3,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC29] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC29] Error response contains non-empty 'error' message: expected undefined to be a string",
+        "[DB] usage_by_user(fr09_cu_tc29@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC30",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Information Disclosure Check)",
+      "title": "Response of POST /api/coupon-usage does not leak credentials or internal errors",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC31",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK)",
+      "title": "Validate 200 OK JSON schema ({ message: string })",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC32",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (401 Unauthorized)",
+      "title": "Validate 401 Unauthorized JSON error schema when JWT is missing",
+      "httpStatuses": [
+        401
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC33",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (403 Forbidden)",
+      "title": "Validate 403 Forbidden JSON error schema when JWT signature is invalid",
+      "httpStatuses": [
+        403
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "N/A",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC34",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema & Type Safety (Invalid Type: Object/Array coupon_id)",
+      "title": "Reject object coupon_id ({ id: 1 }) with clean 400 error and no 500",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC34] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC34] Response matches JSON Schema 'apiError': Schema errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[DB] usage_by_user(fr09_cu_tc34@fr09test.local): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC35",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema & Protocol (Extra Fields / Server Timestamp Integrity)",
+      "title": "Ignore client-supplied used_at and role fields; server sets used_at automatically",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    },
+    {
+      "id": "FR09-CU-TC36",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Extended (Student-Designed)",
+      "technique": "Concurrency / TOCTOU (Race Condition on 0/1 Limit)",
+      "title": "Send 5 parallel coupon-usage requests when user has 0/1 remaining usage",
+      "httpStatuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "requestCount": 5,
+      "apiAssertions": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC36] Exactly 1 of 5 concurrent requests succeeds (200 OK): Statuses: [200,200,200,200,200]: expected 5 to deeply equal 1",
+        "[API] [FR09-CU-TC36] Remaining 4 concurrent requests are blocked (400/409): Statuses: [200,200,200,200,200]: expected +0 to deeply equal 4",
+        "[DB] usage(FR09_CU_TC36, fr09_cu_tc36@fr09test.local): expected=1, actual=5"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC37",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Extended (Student-Designed)",
+      "technique": "Type Coercion / Input Validation (boolean, array, numeric string)",
+      "title": "Reject implicit type coercion payloads on coupon_id (true, [1], '1')",
+      "httpStatuses": [
+        200,
+        200,
+        200
+      ],
+      "requestCount": 3,
+      "apiAssertions": {
+        "total": 9,
+        "passed": 3,
+        "failed": 6
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC37a] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC37a] Response matches JSON Schema 'apiError': Schema errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR09-CU-TC37b] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC37b] Response matches JSON Schema 'apiError': Schema errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[API] [FR09-CU-TC37c] HTTP status is in [400]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 400 ] to include 200",
+        "[API] [FR09-CU-TC37c] Response matches JSON Schema 'apiError': Schema errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[DB] usage_by_user(fr09_cu_tc37@fr09test.local): expected=0, actual=3"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC38",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Extended (Student-Designed)",
+      "technique": "Security / Data Integrity (SEC-02 Orphaned JWT)",
+      "title": "Valid unexpired JWT for a deleted/non-existent user must be rejected without orphan usage insert",
+      "httpStatuses": [
+        200
+      ],
+      "requestCount": 1,
+      "apiAssertions": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "FAIL",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC38] HTTP status is in [401,403]: Actual status: 200, body: {\"message\":\"Usage recorded\"}: expected [ 401, 403 ] to include 200",
+        "[API] [FR09-CU-TC38] Response matches JSON Schema 'apiError': Schema errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
+        "[DB] usage_by_coupon(FR09_CU_TC38): expected=0, actual=1"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC39",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Extended (Student-Designed)",
+      "technique": "Protocol & Crash Resistance (SEC-01 Wrong Content-Type / Empty Body)",
+      "title": "Wrong Content-Type (text/plain) or empty body causing undefined req.body returns clean JSON 400",
+      "httpStatuses": [
+        500,
+        500
+      ],
+      "requestCount": 2,
+      "apiAssertions": {
+        "total": 8,
+        "passed": 2,
+        "failed": 6
+      },
+      "apiStatus": "FAIL",
+      "dbStatus": "PASS",
+      "overallStatus": "FAIL",
+      "failureReasons": [
+        "[API] [FR09-CU-TC39a] HTTP status is in [400,415]: Actual status: 500, body: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;coupon_id&#39; of &#39;req.body&#39; as it is undefi: expected [ 400, 415 ] to include 500",
+        "[API] [FR09-CU-TC39a] Response Content-Type is application/json and valid JSON: expected 'text/html; charset=utf-8' to include 'application/json'",
+        "[API] [FR09-CU-TC39a] Response does not expose HTML error page or stack trace: expected '<!DOCTYPE html>\\n<html lang=\"en\">\\n<h…' not to match /<!DOCTYPE html>|<html|<pre>|SyntaxError:|TypeError:|at\\s+\\S+\\.js:\\d+/i",
+        "[API] [FR09-CU-TC39b] HTTP status is in [400,415]: Actual status: 500, body: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;coupon_id&#39; of &#39;req.body&#39; as it is undefi: expected [ 400, 415 ] to include 500",
+        "[API] [FR09-CU-TC39b] Response Content-Type is application/json and valid JSON: expected 'text/html; charset=utf-8' to include 'application/json'",
+        "[API] [FR09-CU-TC39b] Response does not expose HTML error page or stack trace: expected '<!DOCTYPE html>\\n<html lang=\"en\">\\n<h…' not to match /<!DOCTYPE html>|<html|<pre>|SyntaxError:|TypeError:|at\\s+\\S+\\.js:\\d+/i"
+      ]
+    },
+    {
+      "id": "FR09-CU-TC40",
+      "api": "coupon-usage",
+      "endpoint": "POST /api/coupon-usage",
+      "category": "Extended (Student-Designed)",
+      "technique": "Cross-Endpoint / E2E Consistency (apply-coupon -> coupon-usage -> apply-coupon)",
+      "title": "Cross-API state sync: apply-coupon (200) -> coupon-usage (200) -> apply-coupon blocked (400 C5)",
+      "httpStatuses": [
+        200,
+        200,
+        400
+      ],
+      "requestCount": 3,
+      "apiAssertions": {
+        "total": 11,
+        "passed": 11,
+        "failed": 0
+      },
+      "apiStatus": "PASS",
+      "dbStatus": "PASS",
+      "overallStatus": "PASS",
+      "failureReasons": []
+    }
+  ]
+}

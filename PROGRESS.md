@@ -64,21 +64,24 @@
 
 ## Session 004
 - Date: 2026-12-08 (UTC+07:00)
-- Goal: Hoàn thành Bước 1 (`ID 7` — Generate 70 AI TCs), Bước 2 (`ID 8` — Human Audit 70/70 TCs), và Bước 3 (`ID 9` — Extend 10 TCs sinh viên tự thiết kế: 5 cho mỗi API) cho **API 2 (`FR-09`: Mã Giảm Giá — `POST /api/apply-coupon` và `POST /api/coupon-usage`)**, tổng cộng **80 test cases độc lập** kèm script dựng/dọn dẹp test data trực tiếp tại SQLite database.
+- Goal: Hoàn thành trọn bộ **API 2 (`FR-09`: Mã Giảm Giá — `POST /api/apply-coupon` và `POST /api/coupon-usage`)** gồm Bước 1 (`ID 7` — 70 AI TCs), Bước 2 (`ID 8` — Human Audit 70/70 VALID), Bước 3 (`ID 9` — Extend 10 TCs sinh viên tự thiết kế = 80 TCs), và Bước 4 (`ID 10` — Postman Collection, Environment & thực thi Newman với `X-Student-Id: 23120352`).
 - Completed:
   - **Bước 1 (`ID 7` — commit `a7364e9`):** Tạo `submission/tests/fr09/fr09-testdata.json` (70 TCs gốc), `submission/tests/fr09/fr09-db-manager.js` và `submission/tests/fr09/fr09-testcases-spec.md`.
-  - **Bước 2 (`ID 8` — Human Audit):** Rà soát 70/70 TCs AI sinh (`35` `POST /api/apply-coupon` + `35` `POST /api/coupon-usage`) đạt `100% VALID` (`0 INCOMPLETE`, `0 INVALID`); ghi nhận bảng đối chiếu `C1`–`C5`, công thức giảm giá và `SEC-01`–`SEC-07` tại `fr09-testcases-spec.md` (§7) và `Main-Report.md` (§4.2).
-  - **Bước 3 (`ID 9` — Extend):** Bổ sung **10 test cases sinh viên đề xuất (5 cho mỗi API)** vào `fr09-testdata.json`, `fr09-testcases-spec.md` (§8 kèm phân tích *Why AI Missed Them*) và `Main-Report.md` (§4.3):
-    - `POST /api/apply-coupon` (`FR09-AC-TC36`–`TC40`): chuẩn hóa `code` (hoa/thường & khoảng trắng), thiếu `total_amount` & biên `total_amount = 0`, ưu tiên lỗi đa điều kiện (`C2` + `C3`), tính Idempotent khi gọi lặp lại 3 lần trước Checkout, Malformed JSON / sai `Content-Type` (`text/plain`).
-    - `POST /api/coupon-usage` (`FR09-CU-TC36`–`TC40`): Race Condition / TOCTOU (5 requests song song ở `0/1`), ép kiểu ngầm `coupon_id` (`true`, `[1]`, `"1"`), Orphaned JWT (user không tồn tại `id=999999`), sai `Content-Type` (`text/plain`) / body rỗng gây `req.body === undefined`, đồng bộ luồng liên API (`apply-coupon` → `coupon-usage` → `apply-coupon`).
-  - Cập nhật `submission/requirements-list.json` (`ID 7`, `ID 8`, `ID 9` → `DONE`) và `submission/AI-Audit-Report.md` (Prompt 1 & Prompt 2).
+  - **Bước 2 & 3 (`ID 8`, `ID 9` — commit `137ef50`):** Human Audit `70/70 VALID`; bổ sung 10 TCs sinh viên thiết kế (`FR09-AC-TC36`–`TC40` & `FR09-CU-TC36`–`TC40`) kèm phân tích *Why AI Missed Them* nâng tổng số lên **80 TCs độc lập**.
+  - **Bước 4 (`ID 10` — Execute với Postman + Newman):**
+    - Cập nhật `fr09-db-manager.js` hỗ trợ `seed --export-env` đồng bộ `userIdsJson`, `userRolesJson`, `couponIdsJson` từ SQLite vào Environment.
+    - Tạo `submission/tests/fr09/generate-fr09-postman.js` sinh `submission/tests/fr09/FR09-Discount-Coupons.postman_collection.json` (`FR-09: Discount coupons`, **89 request items** phủ đủ 80 TCs, 100% có Pre-request Script ký HMAC-SHA256 + gắn `X-Student-Id: 23120352` + sinh JWT theo `auth.mode` & Post-response Tests dùng `pm.test()`/`pm.expect()`/`Ajv`) và `submission/tests/fr09/EShop-Local-FR09.postman_environment.json`.
+    - Tạo & chạy thực tế `submission/tests/fr09/run-fr09-newman.js` trên `http://localhost:3000`, xuất `results/fr09-newman-raw.json` và `results/fr09-testcases-results.json`.
+    - Cập nhật `submission/Main-Report.md` (§4.4), `submission/requirements-list.json` (`ID 10` → `DONE`) và `submission/AI-Audit-Report.md` (Prompt 3).
 - Verification run:
-  - Kiểm tra `fr09-testdata.json`: `total: 80`, `uniqueIds: 80`, `applyCoupon: 40`, `couponUsage: 40`, `uniqueUsers: 80` (`dupEmail: 0`), `uniqueCoupons: 65` (`dupCode: 0`).
-  - Chạy thực tế vòng đời `seed` → `status` (`80/80` users, `65/65` coupons, `21` usages) → `verify --tc FR09-AC-TC36` (`1/1 PASS`) → `verify --tc FR09-CU-TC38` (`1/1 PASS`) → `cleanup` → `status` (`0/80`, `0/65`, `0` usages; protected defaults `users=2/2, coupons=4/4`) trên `eshop-sut/backend/database.sqlite` thành công.
+  - Chạy thực tế `node submission/tests/fr09/run-fr09-newman.js` (Newman `6.2.3`) trên `http://localhost:3000`: **93/93** requests mang `X-Student-Id: 23120352`, **178** pre-request scripts, **89** test scripts, **237/326** assertions PASS (`89` FAIL).
+  - Tổng hợp **80 TCs**: **45/80 PASS / 35 FAIL** (`apply-coupon`: `24/40 PASS / 16 FAIL`, `coupon-usage`: `21/40 PASS / 19 FAIL`; DB verify: `25/43 PASS / 18 FAIL`), 100% FAIL đều là lỗi thật của SUT (11 nhóm lỗi rõ ràng).
+  - `fr09-db-manager.js status` sau cleanup xác nhận CSDL sạch `0/80` users, `0/65` coupons, `0` usages và dữ liệu gốc SUT nguyên vẹn (`users=2/2, coupons=4/4`).
 - Commits:
   - `a7364e9` — `HW06 Session 004: design 70 FR-09 test cases (35 apply-coupon + 35 coupon-usage) & SQLite test data manager (ID 7)`
-  - *(Chờ commit cho `ID 8` & `ID 9`)*
-- Files or artifacts updated: `submission/tests/fr09/fr09-testdata.json`, `submission/tests/fr09/fr09-db-manager.js`, `submission/tests/fr09/fr09-testcases-spec.md`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/AI-Audit-Report.md`.
+  - `137ef50` — `HW06 Session 004: complete FR-09 Human Audit (70/70 VALID) & add 10 Extended TCs (5 apply-coupon + 5 coupon-usage) (ID 8, 9)`
+  - *(Chờ commit cho `ID 10`)*
+- Files or artifacts updated: `submission/tests/fr09/FR09-Discount-Coupons.postman_collection.json`, `submission/tests/fr09/EShop-Local-FR09.postman_environment.json`, `submission/tests/fr09/generate-fr09-postman.js`, `submission/tests/fr09/run-fr09-newman.js`, `submission/tests/fr09/fr09-db-manager.js`, `submission/tests/fr09/results/fr09-newman-raw.json`, `submission/tests/fr09/results/fr09-testcases-results.json`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/AI-Audit-Report.md`.
 - Known risk or unresolved issue:
-  - Khi thực thi ở Bước 4 (`ID 10`), cần chạy `fr09-db-manager.js seed` **sau** khi backend `server.js` khởi động vì `database.js` chạy `initDatabase()` khi khởi động.
-- Next best step: Thực hiện **Bước 4 (`ID 10` — Execute)** xây dựng Postman Collection + Environment + script Newman (`run-fr09-newman.js`) với `X-Student-Id: 23120352`, chạy toàn bộ 80 TCs `FR-09`, tổng hợp JSON và ghi nhận bug thực tế vào `submission/issues/fr09-bugs.md`.
+  - Chưa lập báo cáo lỗi chi tiết `submission/issues/fr09-bugs.md` (`ID 15`) cho 11 nhóm lỗi vừa phát hiện ở `FR-09`.
+- Next best step: Commit bước `ID 10`, viết báo cáo lỗi chi tiết cho `FR-09` tại `submission/issues/fr09-bugs.md` (cập nhật `Main-Report.md` §7.2), sau đó chuyển sang **API 3 (`FR-17`: Coupon management CRUD — `ID 11`–`14`)**.

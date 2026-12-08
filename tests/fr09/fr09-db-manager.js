@@ -42,6 +42,7 @@ function parseArgs(argv) {
   let tcId = null;
   let apiFilter = null;
   let jsonOutput = false;
+  let exportEnvPath = null;
   for (let i = 1; i < args.length; i++) {
     if (args[i] === "--tc" && args[i + 1]) {
       tcId = args[i + 1];
@@ -49,11 +50,14 @@ function parseArgs(argv) {
     } else if (args[i] === "--api" && args[i + 1]) {
       apiFilter = args[i + 1];
       i++;
+    } else if (args[i] === "--export-env" && args[i + 1]) {
+      exportEnvPath = args[i + 1];
+      i++;
     } else if (args[i] === "--json") {
       jsonOutput = true;
     }
   }
-  return { command, tcId, apiFilter, jsonOutput };
+  return { command, tcId, apiFilter, jsonOutput, exportEnvPath };
 }
 
 function openDb() {
@@ -423,11 +427,64 @@ async function statusCases(db, testCases) {
   );
 }
 
+async function exportEnvMaps(db, testCases, envPath) {
+  const resolvedPath = path.resolve(process.cwd(), envPath);
+  if (!fs.existsSync(resolvedPath)) {
+    throw new Error(`Environment file not found: ${resolvedPath}`);
+  }
+
+  const allEmails = new Set();
+  const allCodes = new Set();
+  for (const tc of testCases) {
+    for (const u of (tc.dbSeed && tc.dbSeed.users) || []) allEmails.add(u.email);
+    for (const c of (tc.dbSeed && tc.dbSeed.coupons) || []) allCodes.add(c.code);
+  }
+
+  const userIds = {};
+  const userRoles = {};
+  for (const email of allEmails) {
+    const row = await dbGet(db, "SELECT id, role FROM users WHERE email = ?", [email]);
+    if (row) {
+      userIds[email] = row.id;
+      userRoles[email] = row.role || "user";
+    }
+  }
+
+  const couponIds = {};
+  for (const code of allCodes) {
+    const row = await dbGet(db, "SELECT id FROM coupons WHERE code = ?", [code]);
+    if (row) {
+      couponIds[code] = row.id;
+    }
+  }
+
+  const envJson = JSON.parse(fs.readFileSync(resolvedPath, "utf8"));
+  const upsertVar = (key, value) => {
+    const existing = (envJson.values || []).find((v) => v.key === key);
+    if (existing) {
+      existing.value = value;
+      existing.enabled = true;
+    } else {
+      envJson.values = envJson.values || [];
+      envJson.values.push({ key, value, type: "default", enabled: true });
+    }
+  };
+
+  upsertVar("userIdsJson", JSON.stringify(userIds));
+  upsertVar("userRolesJson", JSON.stringify(userRoles));
+  upsertVar("couponIdsJson", JSON.stringify(couponIds));
+
+  fs.writeFileSync(resolvedPath, JSON.stringify(envJson, null, 2) + "\n", "utf8");
+  console.log(
+    `[ENV] Exported ${Object.keys(userIds).length} user IDs and ${Object.keys(couponIds).length} coupon IDs to ${resolvedPath}.`,
+  );
+}
+
 async function main() {
-  const { command, tcId, apiFilter, jsonOutput } = parseArgs(process.argv);
-  if (!["seed", "cleanup", "verify", "status"].includes(command)) {
+  const { command, tcId, apiFilter, jsonOutput, exportEnvPath } = parseArgs(process.argv);
+  if (!["seed", "cleanup", "verify", "status", "export-env"].includes(command)) {
     console.error(
-      "Usage: node fr09-db-manager.js <seed|cleanup|verify|status> [--tc <TC_ID>] [--api apply-coupon|coupon-usage] [--json]",
+      "Usage: node fr09-db-manager.js <seed|cleanup|verify|status|export-env> [--tc <TC_ID>] [--api apply-coupon|coupon-usage] [--export-env <env.json>] [--json]",
     );
     process.exit(1);
   }
@@ -438,6 +495,13 @@ async function main() {
   try {
     if (command === "seed") {
       await seedCases(db, targetCases);
+      if (exportEnvPath) {
+        await exportEnvMaps(db, data.testCases, exportEnvPath);
+      }
+    } else if (command === "export-env") {
+      const targetEnv =
+        exportEnvPath || path.join(__dirname, "EShop-Local-FR09.postman_environment.json");
+      await exportEnvMaps(db, data.testCases, targetEnv);
     } else if (command === "cleanup") {
       await cleanupCases(db, targetCases);
     } else if (command === "verify") {
