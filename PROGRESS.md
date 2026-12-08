@@ -91,3 +91,22 @@
 - Known risk or unresolved issue:
   - 11 bugs của `FR-09` (cùng 6 bugs của `FR-02`) cần được tạo trên GitHub Issues (`https://github.com/quocthaiLN/software-testing-hw06/issues`) kèm ảnh chụp màn hình và gắn link vào `submission/issues/fr09-bugs.md` & `submission/Main-Report.md` §7.2.
 - Next best step: Chuyển sang **API 3 (`FR-17`: Coupon management CRUD — `ID 11`–`14`)**.
+
+## Session 005
+- Date: 2026-12-08 (UTC+07:00)
+- Goal: Thực hiện **Bước 1 (`ID 11`)** cho **API 3 (`FR-17`: Quản lý Mã Giảm Giá / Coupon Management CRUD)**: thiết kế đúng **35 test cases cho mỗi API** (`GET /api/coupons`, `POST /api/admin/coupons`, `DELETE /api/admin/coupons/:id` — tổng **105 test cases**) áp dụng Domain Partitioning, BVA, State Transitions trên số lượt dùng & vòng đời CRUD, Security Testing (`FR-12`, `SEC-01`–`SEC-07`) và Schema Validation; đồng thời triển khai script quản lý test data độc lập trực tiếp tại SQLite database.
+- Completed:
+  - Phân tách công việc qua **3 sub-agents độc lập** (mỗi sub-agent thiết kế 35 TCs cho 1 API) để tránh tràn context, sau đó gộp và kiểm tra chéo tính duy nhất toàn cục:
+    - Tạo `submission/tests/fr17/fr17-testdata.json`: **105 test cases** (`35` `get-coupons` + `35` `create-coupon` + `35` `delete-coupon`), **115 unique users**, **67 unique seeded coupons**, **28 `cleanupCouponCodes`**, **24 usages**, `0` trùng lặp, `0` vi phạm dữ liệu gốc SUT.
+    - Tạo `submission/tests/fr17/fr17-db-manager.js`: script trực tiếp SQLite hỗ trợ `seed` (kèm `--export-env`, `--api`, `--tc`), `verify` (`couponExists`, `couponFieldEquals`, `usageCountByPair`, `usageCountByCoupon`, `tableIntact`), `cleanup` (xóa sạch cả `dbSeed` lẫn mã tạo mới bởi `POST`) và `status`, khóa cứng bảo vệ dữ liệu gốc SUT.
+    - Tạo `submission/tests/fr17/fr17-testcases-spec.md`: bảng tổng quan 105 TCs, hướng dẫn `fr17-db-manager.js`, sơ đồ Mermaid State Machine, bảng chi tiết 35×3 TCs và JSON Schemas (Draft-07) khớp `api_specification.md` §5.2 & §6.4.
+  - Cập nhật `submission/Main-Report.md` (§5.1), `submission/requirements-list.json` (`ID 11` → `DONE`) và `submission/AI-Audit-Report.md` (`ID 23`).
+- Verification run:
+  - Kiểm tra JSON & cô lập dữ liệu trên `fr17-testdata.json`: `total: 105`, `uniqueIds: 105`, `perApi: { get-coupons: 35, create-coupon: 35, delete-coupon: 35 }`, `dupEmails: []`, `dupCodes: []`, `protectedViolations: []`.
+  - Kiểm tra `fr17-testcases-spec.md`: `missingInSpec: []` (đủ 105/105 TC IDs).
+  - Chạy thực tế vòng đời `seed` → `status` (`115/115` users, `67/95` coupons, `24` usages) → `seed --tc FR17-DEL-TC16` → `verify --api get-coupons` (`9/9 PASS`) → `cleanup` → `status` (`0/115` users, `0/95` coupons, `0` usages; protected SUT `users=2/2`, `coupons=4/4`) trên `eshop-sut/backend/database.sqlite`.
+- Commits: Chưa tạo commit cho bước `ID 11` (chờ rà soát hoặc gộp commit theo yêu cầu).
+- Files or artifacts updated: `submission/tests/fr17/fr17-testdata.json`, `submission/tests/fr17/fr17-db-manager.js`, `submission/tests/fr17/fr17-testcases-spec.md`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/AI-Audit-Report.md`.
+- Known risk or unresolved issue:
+  - Khi khởi động lại backend (`server.js`), `database.js` chạy `initDatabase()` reset bảng SQLite; do đó luôn chạy `fr17-db-manager.js seed` **sau** khi backend đã khởi động.
+- Next best step: Thực hiện **Bước 2 (`ID 12` — Human Audit 105 test cases)** và **Bước 3 (`ID 13` — Extend thêm test cases sinh viên tự thiết kế)** cho `FR-17`, sau đó chuyển sang **Bước 4 (`ID 14` — Postman + Newman Execution)**.

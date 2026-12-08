@@ -442,3 +442,40 @@ SESSION 4:
 - **The AI output:**
 
 Đã nhúng trực tiếp đầy đủ 5 ảnh chụp bằng chứng chạy Postman GUI cho `FR-02` (`evidences/fr02-collection-postman.png`, `evidences/fr02-env-postman.png`, `evidences/postman-script.png`, `evidences/postman-payload.png`, `evidences/fr02-result-postman.png`) vào `submission/Main-Report.md` (§3.4.1) và cập nhật danh sách đầy đủ vào `submission/issues/fr02-bugs.md` đồng bộ với định dạng `FR-09`, sau đó tạo Git commit trong `submission/`.
+
+---
+
+### 16. Session 005 — Prompt 1 & 2
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-08 21:59–22:10 (UTC+07:00)
+- **User prompt:**
+
+```text
+/plan 
+SESSION 5: thực hiện API test trên API FR-17: Coupon management (CRUD)
+Yêu cầu:
+- Thiết kế đúng 35 test case cho mỗi API
+GET /api/coupons
+POST /api/admin/coupons
+DELETE /api/admin/coupons/:id
+- Đặc tả API: tại @[eshop-sut/api_specification.md] và @[eshop-sut/backend/server.js] 
+- Nghiệp vụ
+FR-17: Quản lý Mã Giảm Giá (Coupon CRUD)
+Admin có thể Thêm / Xem / Xóa mã giảm giá.
+Các trường bắt buộc: code (duy nhất), type (percent/fixed), discount_value (dương), expired_at, min_order_amount (>= 0), max_uses_per_user (>= 1).
+ - Áp dụng các kỹ thuật: Domain partitioning, BVA; state transitions trên số lượt dùng; Security Testing - đảm bảo các yêu cầu bảo mật tại Security Requirements của README.md của eshop-sut; Schema phải khớp với đặc tả API tại api_specification.md 
+ - Quan trọng đặc tả test data theo nguyên tắc mỗi testcase tự dựng dữ liệu nó cần, chạy độc lập, và dọn dẹp sau khi xong. 
+ - Cách thức triển khai test data: không gửi từng request để tạo điều kiện, sử dụng script để tạo test data độc lập tại database
+
+SESSION 5: Đồng ý với plan
+Nhưng yêu cầu hãy gọi sub-agent sinh testcase độc lập cho từng API để tránh tràn context
+```
+
+- **The AI output:**
+
+Đã lập Implementation Plan cho Bước 1 (`ID 11`) của `FR-17` và sau khi được duyệt đã khởi chạy song song **3 sub-agents độc lập** (mỗi sub-agent phụ trách 1 API) để thiết kế trọn bộ **105 test cases** (`35` cho `GET /api/coupons`, `35` cho `POST /api/admin/coupons`, `35` cho `DELETE /api/admin/coupons/:id`):
+- Gộp và kiểm chứng `submission/tests/fr17/fr17-testdata.json` (105 TCs, 115 unique users, 67 unique seeded coupons, 28 `cleanupCouponCodes`, 24 usages, 0 trùng lặp, 0 vi phạm dữ liệu gốc SUT).
+- Tạo `submission/tests/fr17/fr17-db-manager.js` thao tác trực tiếp SQLite (`seed`, `verify`, `cleanup`, `status`, `--export-env`) và chạy thử thành công toàn bộ vòng đời trên `eshop-sut/backend/database.sqlite` (`0/115` users, `0/95` coupons sau cleanup; bảo toàn `users=2/2`, `coupons=4/4`).
+- Tạo đặc tả đầy đủ `submission/tests/fr17/fr17-testcases-spec.md` (105/105 TC IDs, sơ đồ Mermaid State Machine, JSON Schemas Draft-07).
+- Cập nhật `submission/Main-Report.md` (§5.1), `submission/requirements-list.json` (`ID 11` → `DONE`) và `submission/PROGRESS.md` (Session 005).

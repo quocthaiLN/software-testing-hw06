@@ -1,0 +1,6107 @@
+{
+  "feature": "FR-17: Coupon management (CRUD)",
+  "endpoints": [
+    "GET /api/coupons",
+    "POST /api/admin/coupons",
+    "DELETE /api/admin/coupons/:id"
+  ],
+  "baseUrl": "http://localhost:3000",
+  "studentId": "23120352",
+  "totalTestCases": 105,
+  "perApiCount": {
+    "get-coupons": 35,
+    "create-coupon": 35,
+    "delete-coupon": 35
+  },
+  "testCases": [
+    {
+      "id": "FR17-GET-TC01",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Percent Coupon)",
+      "requirementRef": "FR-17, FR-12, api_specification.md §5.2, server.js:356",
+      "title": "Admin retrieves coupon list containing a valid active percent coupon (10%, min=300000, max=1)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc01@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC01 Admin",
+            "email": "fr17_get_tc01@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC01",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 300000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC01"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC01",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 300000,
+          "expired_at": "2099-12-31",
+          "is_active": 1,
+          "max_uses_per_user": 1
+        },
+        "description": "200 OK; returns JSON array containing FR17_GET_TC01 with exact percent coupon fields."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC02",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Fixed Coupon)",
+      "requirementRef": "FR-17, FR-12, api_specification.md §5.2",
+      "title": "Admin retrieves coupon list containing a valid active fixed coupon (50000, min=500000, max=1)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc02@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC02 Admin",
+            "email": "fr17_get_tc02@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC02",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 500000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC02"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC02",
+          "type": "fixed",
+          "discount_value": 50000,
+          "min_order_amount": 500000,
+          "expired_at": "2099-12-31",
+          "is_active": 1,
+          "max_uses_per_user": 1
+        },
+        "description": "200 OK; returns JSON array containing FR17_GET_TC02 with exact fixed coupon fields."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC03",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Inactive Coupon: is_active = 0)",
+      "requirementRef": "FR-17, api_specification.md §5.2",
+      "title": "Admin retrieves coupon list including inactive coupon (is_active = 0)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc03@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC03 Admin",
+            "email": "fr17_get_tc03@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC03",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 0,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC03"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC03",
+          "is_active": 0
+        },
+        "description": "200 OK; admin view includes inactive coupon FR17_GET_TC03 with is_active = 0."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC04",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Expired Coupon: expired_at = 2020-01-01)",
+      "requirementRef": "FR-17, api_specification.md §5.2",
+      "title": "Admin retrieves coupon list including expired coupon (expired_at = 2020-01-01)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc04@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC04 Admin",
+            "email": "fr17_get_tc04@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC04",
+            "type": "fixed",
+            "discount_value": 30000,
+            "min_order_amount": 100000,
+            "expired_at": "2020-01-01",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC04"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC04",
+          "expired_at": "2020-01-01"
+        },
+        "description": "200 OK; admin view includes expired coupon FR17_GET_TC04 with expired_at = 2020-01-01."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC05",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (expired_at = now + 60s)",
+      "requirementRef": "FR-17, api_specification.md §5.2",
+      "title": "Admin retrieves coupon near expiry boundary (expired_at = now + 60s)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc05@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC05 Admin",
+            "email": "fr17_get_tc05@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC05",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expiredAtOffsetSec": 60,
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC05"
+        ],
+        "description": "200 OK; returns FR17_GET_TC05 with dynamic future ISO timestamp (now + 60s) preserved."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC06",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (min_order_amount = 0)",
+      "requirementRef": "FR-17, database.js:34",
+      "title": "Admin retrieves coupon at lower boundary min_order_amount = 0",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc06@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC06 Admin",
+            "email": "fr17_get_tc06@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC06",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 0,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC06"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC06",
+          "min_order_amount": 0
+        },
+        "description": "200 OK; FR17_GET_TC06 returned with min_order_amount = 0 (not coerced to null/omitted)."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC07",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (discount_value = 1 minimum positive)",
+      "requirementRef": "FR-17, database.js:33",
+      "title": "Admin retrieves coupon at minimum positive boundary discount_value = 1",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc07@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC07 Admin",
+            "email": "fr17_get_tc07@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC07",
+            "type": "percent",
+            "discount_value": 1,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC07"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC07",
+          "discount_value": 1
+        },
+        "description": "200 OK; FR17_GET_TC07 returned accurately with discount_value = 1."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC08",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (discount_value = 100 percent upper boundary)",
+      "requirementRef": "FR-17, database.js:33",
+      "title": "Admin retrieves percent coupon at upper boundary discount_value = 100",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc08@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC08 Admin",
+            "email": "fr17_get_tc08@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC08",
+            "type": "percent",
+            "discount_value": 100,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC08"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC08",
+          "type": "percent",
+          "discount_value": 100
+        },
+        "description": "200 OK; FR17_GET_TC08 returned accurately with percent discount_value = 100."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC09",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (max_uses_per_user = 1 minimum)",
+      "requirementRef": "FR-17, database.js:37",
+      "title": "Admin retrieves coupon at minimum boundary max_uses_per_user = 1",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc09@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC09 Admin",
+            "email": "fr17_get_tc09@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC09",
+            "type": "fixed",
+            "discount_value": 25000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC09"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC09",
+          "max_uses_per_user": 1
+        },
+        "description": "200 OK; FR17_GET_TC09 returned accurately with max_uses_per_user = 1."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC10",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (max_uses_per_user = 999999 large upper boundary)",
+      "requirementRef": "FR-17, database.js:37",
+      "title": "Admin retrieves coupon at large upper boundary max_uses_per_user = 999999",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc10@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC10 Admin",
+            "email": "fr17_get_tc10@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC10",
+            "type": "fixed",
+            "discount_value": 25000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 999999
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC10"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC10",
+          "max_uses_per_user": 999999
+        },
+        "description": "200 OK; FR17_GET_TC10 returned accurately with max_uses_per_user = 999999 without overflow."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC11",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (code length = 1 minimum)",
+      "requirementRef": "FR-17, database.js:31",
+      "title": "Admin retrieves coupon with minimum 1-character code (\"G\")",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc11@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC11 Admin",
+            "email": "fr17_get_tc11@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "G",
+            "type": "fixed",
+            "discount_value": 10000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "G"
+      ],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "G"
+        ],
+        "couponMatch": {
+          "code": "G"
+        },
+        "description": "200 OK; single-character coupon code \"G\" is returned accurately."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC12",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Unexpected Query Params)",
+      "requirementRef": "FR-17, api_specification.md §5.2",
+      "title": "Unexpected query parameters (?search=FR17&limit=1) are handled gracefully with 200 OK array",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc12@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC12 Admin",
+            "email": "fr17_get_tc12@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC12",
+            "type": "fixed",
+            "discount_value": 15000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {
+          "search": "FR17",
+          "limit": "1"
+        },
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC12"
+        ],
+        "description": "200 OK; unsupported query params do not cause 4xx/5xx errors and valid JSON array is returned."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC13",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S0: 0/1 Unused)",
+      "requirementRef": "FR-17, FR-09 (C5)",
+      "title": "Admin retrieves coupon in state S0 (0/1 unused)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc13@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC13 Admin",
+            "email": "fr17_get_tc13@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 GET TC13 User 1",
+            "email": "fr17_get_tc13_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC13",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC13"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC13",
+          "max_uses_per_user": 1
+        },
+        "description": "200 OK; unused coupon S0 (0/1) is listed accurately with max_uses_per_user = 1."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          {
+            "couponCode": "FR17_GET_TC13",
+            "userEmail": "fr17_get_tc13_u1@fr17test.local",
+            "expectedCount": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-GET-TC14",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S1: 1/1 Exhausted)",
+      "requirementRef": "FR-17, FR-09 (C5)",
+      "title": "Admin retrieves coupon in state S1 (1/1 exhausted)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc14@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC14 Admin",
+            "email": "fr17_get_tc14@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 GET TC14 User 1",
+            "email": "fr17_get_tc14_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC14",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_GET_TC14",
+            "userEmail": "fr17_get_tc14_u1@fr17test.local",
+            "count": 1
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC14"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC14",
+          "max_uses_per_user": 1
+        },
+        "description": "200 OK; exhausted coupon S1 (1/1) remains visible in admin list without being hidden."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          {
+            "couponCode": "FR17_GET_TC14",
+            "userEmail": "fr17_get_tc14_u1@fr17test.local",
+            "expectedCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-GET-TC15",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S1: 1/2 Partially Used)",
+      "requirementRef": "FR-17, FR-09 (C5)",
+      "title": "Admin retrieves coupon in state S1 (1/2 partially used)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc15@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC15 Admin",
+            "email": "fr17_get_tc15@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 GET TC15 User 1",
+            "email": "fr17_get_tc15_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC15",
+            "type": "percent",
+            "discount_value": 15,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_GET_TC15",
+            "userEmail": "fr17_get_tc15_u1@fr17test.local",
+            "count": 1
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC15"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC15",
+          "max_uses_per_user": 2
+        },
+        "description": "200 OK; partially used coupon S1 (1/2) appears in admin list with max_uses_per_user = 2."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          {
+            "couponCode": "FR17_GET_TC15",
+            "userEmail": "fr17_get_tc15_u1@fr17test.local",
+            "expectedCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-GET-TC16",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S2: 2/2 Exhausted Multi-Use)",
+      "requirementRef": "FR-17, FR-09 (C5)",
+      "title": "Admin retrieves coupon in state S2 (2/2 exhausted multi-use)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc16@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC16 Admin",
+            "email": "fr17_get_tc16@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 GET TC16 User 1",
+            "email": "fr17_get_tc16_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC16",
+            "type": "percent",
+            "discount_value": 15,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_GET_TC16",
+            "userEmail": "fr17_get_tc16_u1@fr17test.local",
+            "count": 2
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC16"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC16",
+          "max_uses_per_user": 2
+        },
+        "description": "200 OK; exhausted multi-use coupon S2 (2/2) remains listed accurately."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          {
+            "couponCode": "FR17_GET_TC16",
+            "userEmail": "fr17_get_tc16_u1@fr17test.local",
+            "expectedCount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-GET-TC17",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (S3: 3/2 Over-Limit)",
+      "requirementRef": "FR-17, FR-09 (C5)",
+      "title": "Admin retrieves coupon in anomalous over-limit state S3 (3/2)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc17@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC17 Admin",
+            "email": "fr17_get_tc17@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 GET TC17 User 1",
+            "email": "fr17_get_tc17_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC17",
+            "type": "fixed",
+            "discount_value": 40000,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_GET_TC17",
+            "userEmail": "fr17_get_tc17_u1@fr17test.local",
+            "count": 3
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC17"
+        ],
+        "couponMatch": {
+          "code": "FR17_GET_TC17",
+          "max_uses_per_user": 2
+        },
+        "description": "200 OK; coupon in over-limit state S3 (3/2) is returned cleanly without server error."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          {
+            "couponCode": "FR17_GET_TC17",
+            "userEmail": "fr17_get_tc17_u1@fr17test.local",
+            "expectedCount": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-GET-TC18",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Multi-User Usage: User A 1/2, User B 2/2)",
+      "requirementRef": "FR-17, FR-09 (C5)",
+      "title": "Admin retrieves coupon used by multiple users (User A: 1/2, User B: 2/2) without row duplication",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc18@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC18 Admin",
+            "email": "fr17_get_tc18@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 GET TC18 User A",
+            "email": "fr17_get_tc18_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          },
+          {
+            "name": "FR17 GET TC18 User B",
+            "email": "fr17_get_tc18_u2@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC18",
+            "type": "fixed",
+            "discount_value": 30000,
+            "min_order_amount": 150000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_GET_TC18",
+            "userEmail": "fr17_get_tc18_u1@fr17test.local",
+            "count": 1
+          },
+          {
+            "couponCode": "FR17_GET_TC18",
+            "userEmail": "fr17_get_tc18_u2@fr17test.local",
+            "count": 2
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC18"
+        ],
+        "uniqueCodeInResponse": "FR17_GET_TC18",
+        "description": "200 OK; FR17_GET_TC18 appears exactly once despite multiple usage rows across User A and User B."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          {
+            "couponCode": "FR17_GET_TC18",
+            "userEmail": "fr17_get_tc18_u1@fr17test.local",
+            "expectedCount": 1
+          },
+          {
+            "couponCode": "FR17_GET_TC18",
+            "userEmail": "fr17_get_tc18_u2@fr17test.local",
+            "expectedCount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-GET-TC19",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Idempotency - Read-Only)",
+      "requirementRef": "FR-17, HTTP GET Idempotency",
+      "title": "GET /api/coupons is strictly read-only and does not mutate coupon_usage (remains 1)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc19@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC19 Admin",
+            "email": "fr17_get_tc19@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 GET TC19 User 1",
+            "email": "fr17_get_tc19_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC19",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_GET_TC19",
+            "userEmail": "fr17_get_tc19_u1@fr17test.local",
+            "count": 1
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC19"
+        ],
+        "description": "200 OK; calling GET /api/coupons leaves coupon_usage count unchanged at 1."
+      },
+      "dbPostCheck": {
+        "usageCountByPair": [
+          {
+            "couponCode": "FR17_GET_TC19",
+            "userEmail": "fr17_get_tc19_u1@fr17test.local",
+            "expectedCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-GET-TC20",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Post-Delete State)",
+      "requirementRef": "FR-17 (CRUD Lifecycle)",
+      "title": "Post-delete state: deleted/absent coupon code FR17_GET_TC20_DELETED does not appear in list",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc20@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC20 Admin",
+            "email": "fr17_get_tc20@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "notContainsCouponCodes": [
+          "FR17_GET_TC20_DELETED"
+        ],
+        "description": "200 OK; coupon code FR17_GET_TC20_DELETED (not present in DB) does not appear in response."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC21",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Multi-State Batch: Active + Inactive + Expired)",
+      "requirementRef": "FR-17, api_specification.md §5.2",
+      "title": "Multi-state batch: 3 isolated coupons (active, inactive, expired) all appear accurately in admin list",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc21@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC21 Admin",
+            "email": "fr17_get_tc21@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC21_ACTIVE",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          },
+          {
+            "code": "FR17_GET_TC21_INACTIVE",
+            "type": "fixed",
+            "discount_value": 25000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 0,
+            "max_uses_per_user": 2
+          },
+          {
+            "code": "FR17_GET_TC21_EXPIRED",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 200000,
+            "expired_at": "2020-01-01",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC21_ACTIVE",
+          "FR17_GET_TC21_INACTIVE",
+          "FR17_GET_TC21_EXPIRED"
+        ],
+        "description": "200 OK; all 3 coupons across active, inactive, and expired states are returned accurately."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC22",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Missing Authorization Header)",
+      "requirementRef": "FR-12, SEC-02, server.js:100, server.js:356",
+      "title": "Reject GET /api/coupons when Authorization header is missing",
+      "auth": {
+        "mode": "none"
+      },
+      "dbSeed": {
+        "users": [],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC22",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          401
+        ],
+        "hasError": true,
+        "description": "401 Unauthorized; unauthenticated request without Authorization header must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC23",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Empty Bearer Token)",
+      "requirementRef": "FR-12, SEC-02, server.js:100",
+      "title": "Reject GET /api/coupons with malformed empty Bearer token (Authorization: Bearer )",
+      "auth": {
+        "mode": "malformed_bearer"
+      },
+      "dbSeed": {
+        "users": [],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC23",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          401
+        ],
+        "hasError": true,
+        "description": "401 Unauthorized; empty Bearer token must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC24",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Invalid JWT Signature)",
+      "requirementRef": "FR-12, SEC-02, server.js:105",
+      "title": "Reject GET /api/coupons with tampered/invalid JWT signature",
+      "auth": {
+        "mode": "invalid_signature",
+        "userEmail": "fr17_get_tc24@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC24 Admin",
+            "email": "fr17_get_tc24@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC24",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403,
+          401
+        ],
+        "hasError": true,
+        "description": "401/403; JWT signed with invalid secret must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC25",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Expired JWT Token)",
+      "requirementRef": "FR-12, SEC-02, server.js:105",
+      "title": "Reject GET /api/coupons with expired JWT token",
+      "auth": {
+        "mode": "expired_jwt",
+        "userEmail": "fr17_get_tc25@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC25 Admin",
+            "email": "fr17_get_tc25@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC25",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403,
+          401
+        ],
+        "hasError": true,
+        "description": "401/403; expired JWT token must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC26",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Forged alg:none JWT)",
+      "requirementRef": "FR-12, SEC-02, server.js:105",
+      "title": "Reject GET /api/coupons with forged unsigned JWT (alg: 'none')",
+      "auth": {
+        "mode": "alg_none",
+        "userEmail": "fr17_get_tc26@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC26 Admin",
+            "email": "fr17_get_tc26@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC26",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403,
+          401
+        ],
+        "hasError": true,
+        "description": "401/403; unsigned alg:none forged JWT must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC27",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (FR-12, SEC-03: Vertical Privilege Escalation - Role 'user')",
+      "requirementRef": "FR-12, FR-17, SEC-03, api_specification.md §5.2, server.js:356",
+      "title": "Reject valid non-admin user (role='user') calling admin-only GET /api/coupons with 403 Forbidden",
+      "auth": {
+        "mode": "valid_user",
+        "userEmail": "fr17_get_tc27@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC27 Regular User",
+            "email": "fr17_get_tc27@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC27",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403
+        ],
+        "hasError": true,
+        "description": "403 Forbidden; per FR-12 & SEC-03, regular user must not access admin-only GET /api/coupons (exposes SUT missing role check)."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC28",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection in Query Parameter)",
+      "requirementRef": "SEC-05, server.js:357",
+      "title": "SQL Injection payload in query param (?search=' OR '1'='1' --) causes no 500/SQL error and leaves coupons table intact",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc28@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC28 Admin",
+            "email": "fr17_get_tc28@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC28",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {
+          "search": "' OR '1'='1' --"
+        },
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200,
+          400
+        ],
+        "isArray": true,
+        "forbiddenResponseStrings": [
+          "SQLITE_",
+          "syntax error",
+          "SELECT * FROM"
+        ],
+        "description": "200/400 (no 500 or SQL error leak); coupons table remains completely intact."
+      },
+      "dbPostCheck": {
+        "tableIntact": true
+      }
+    },
+    {
+      "id": "FR17-GET-TC29",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: Stored XSS Payload in Coupon Code)",
+      "requirementRef": "SEC-04",
+      "title": "XSS payload in coupon code is serialized safely as application/json (not HTML)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc29@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC29 Admin",
+            "email": "fr17_get_tc29@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC29_<script>alert(1)</script>",
+            "type": "fixed",
+            "discount_value": 10000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_GET_TC29_<script>alert(1)</script>"
+      ],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "contentType": "application/json",
+        "containsCouponCodes": [
+          "FR17_GET_TC29_<script>alert(1)</script>"
+        ],
+        "description": "200 OK; response Content-Type is strictly application/json so embedded script string is not executed as HTML."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC30",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Sensitive Data Exposure Check)",
+      "requirementRef": "SEC-01",
+      "title": "Response of GET /api/coupons does not leak password, SECRET_KEY, reset_token, or SQLITE_ internals",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc30@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC30 Admin",
+            "email": "fr17_get_tc30@fr17test.local",
+            "password": "SecretAdminPass30!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC30",
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "containsCouponCodes": [
+          "FR17_GET_TC30"
+        ],
+        "forbiddenResponseStrings": [
+          "password",
+          "SecretAdminPass30!",
+          "SECRET_KEY",
+          "super_secret_key",
+          "reset_token",
+          "SQLITE_"
+        ],
+        "description": "200 OK; response exposes only coupon fields without leaking credentials, secrets, or SQLite internals."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC31",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK Array Schema)",
+      "requirementRef": "api_specification.md §5.2, database.js:28-46",
+      "title": "Validate 200 OK JSON array schema matching api_specification.md §5.2 and coupons table columns",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc31@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC31 Admin",
+            "email": "fr17_get_tc31@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC31",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "schema": "couponList200",
+        "containsCouponCodes": [
+          "FR17_GET_TC31"
+        ],
+        "description": "200 OK; every element in response array conforms to couponList200 schema ({ id, code, type, discount_value, min_order_amount, expired_at, is_active, max_uses_per_user })."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC32",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (Strict Field Data Types)",
+      "requirementRef": "api_specification.md §5.2, database.js:28-46",
+      "title": "Validate strict data types of every coupon field (integer/string/enum/number/0|1)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc32@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC32 Admin",
+            "email": "fr17_get_tc32@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC32",
+            "type": "fixed",
+            "discount_value": 35000,
+            "min_order_amount": 250000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 3
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "schema": "couponListStrictTypes200",
+        "containsCouponCodes": [
+          "FR17_GET_TC32"
+        ],
+        "description": "200 OK; id is integer, code is string, type in ['percent','fixed'], discount_value & min_order_amount are numbers, is_active in [0,1], max_uses_per_user is integer >= 1."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC33",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (401 Unauthorized Error Schema)",
+      "requirementRef": "server.js:103, SEC-02",
+      "title": "Validate 401 Unauthorized JSON error schema ({ error: string }) when token is missing",
+      "auth": {
+        "mode": "none"
+      },
+      "dbSeed": {
+        "users": [],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          401
+        ],
+        "schema": "apiError",
+        "hasError": true,
+        "description": "401 Unauthorized; response matches apiError JSON schema ({ error: string })."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC34",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (403 Forbidden Error Schema)",
+      "requirementRef": "server.js:106, FR-12, SEC-02",
+      "title": "Validate 403 Forbidden JSON error schema ({ error: string }) with invalid JWT signature",
+      "auth": {
+        "mode": "invalid_signature",
+        "userEmail": "fr17_get_tc34@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC34 Admin",
+            "email": "fr17_get_tc34@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403
+        ],
+        "schema": "apiError",
+        "hasError": true,
+        "description": "403 Forbidden; response matches apiError JSON schema ({ error: string })."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-GET-TC35",
+      "api": "get-coupons",
+      "endpoint": "GET /api/coupons",
+      "method": "GET",
+      "path": "/api/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Protocol & Data Integrity (Content-Type + SUT Default Coupons Intact)",
+      "requirementRef": "api_specification.md §5.2, database.js:90-100",
+      "title": "Verify Content-Type: application/json header and SUT default coupons (SAVE10, BIGBUY, VIP100, EXPIRED) remain intact",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_get_tc35@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 GET TC35 Admin",
+            "email": "fr17_get_tc35@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_GET_TC35",
+            "type": "percent",
+            "discount_value": 5,
+            "min_order_amount": 50000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "isArray": true,
+        "contentType": "application/json",
+        "containsCouponCodes": [
+          "FR17_GET_TC35",
+          "SAVE10",
+          "BIGBUY",
+          "VIP100",
+          "EXPIRED"
+        ],
+        "description": "200 OK; Content-Type is application/json and all 4 SUT default coupons remain intact alongside FR17_GET_TC35."
+      },
+      "dbPostCheck": {
+        "tableIntact": true
+      }
+    },
+    {
+      "id": "FR17-POST-TC01",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Percent Coupon)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Create valid percent coupon (15%, min=200000, max=1)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc01@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC01 Admin",
+            "email": "fr17_post_tc01@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC01"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC01",
+          "type": "percent",
+          "discount_value": 15,
+          "min_order_amount": 200000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "hasMessage": true,
+        "hasId": true,
+        "description": "200/201; creates percent coupon in DB with exact fields and is_active = 1."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC01",
+          "expected": true,
+          "fields": {
+            "type": "percent",
+            "discount_value": 15,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC02",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Fixed Coupon)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Create valid fixed coupon (50000 VND, min=300000, max=2)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc02@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC02 Admin",
+            "email": "fr17_post_tc02@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC02"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC02",
+          "type": "fixed",
+          "discount_value": 50000,
+          "min_order_amount": 300000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 2
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "hasMessage": true,
+        "hasId": true,
+        "description": "200/201; creates fixed coupon in DB with exact fields and is_active = 1."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC02",
+          "expected": true,
+          "fields": {
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 300000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC03",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Missing code)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Reject creation when mandatory code field is missing",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc03@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC03 Admin",
+            "email": "fr17_post_tc03@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": {
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; mandatory field code is missing and no NULL-code coupon row may be inserted."
+      },
+      "dbPostCheck": {
+        "noNullCodeInserted": true
+      }
+    },
+    {
+      "id": "FR17-POST-TC04",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Empty code)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Reject creation when code is empty string ''",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc04@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC04 Admin",
+            "email": "fr17_post_tc04@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        ""
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; empty coupon code must be rejected and not inserted into DB."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC05",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (code min length = 1)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Create coupon with minimum valid 1-character code 'P'",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc05@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC05 Admin",
+            "email": "fr17_post_tc05@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "P"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "P",
+          "type": "fixed",
+          "discount_value": 10000,
+          "min_order_amount": 50000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "hasMessage": true,
+        "hasId": true,
+        "description": "200/201; 1-character non-empty code 'P' is accepted and persisted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "P",
+          "expected": true,
+          "fields": {
+            "type": "fixed",
+            "discount_value": 10000,
+            "min_order_amount": 50000,
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC06",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Unknown type)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Reject creation when type is invalid ('cashback')",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc06@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC06 Admin",
+            "email": "fr17_post_tc06@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC06"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC06",
+          "type": "cashback",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; type must be either 'percent' or 'fixed' and row must not be inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC06",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC07",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Missing type)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Reject creation when mandatory type field is missing",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc07@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC07 Admin",
+            "email": "fr17_post_tc07@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC07"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC07",
+          "discount_value": 15,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; mandatory field type is missing and row must not be inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC07",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC08",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (discount_value = 0)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Reject creation when discount_value is 0 (non-positive boundary)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc08@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC08 Admin",
+            "email": "fr17_post_tc08@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC08"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC08",
+          "type": "percent",
+          "discount_value": 0,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; discount_value must be strictly greater than 0 and row must not be inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC08",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC09",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Negative discount_value)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Reject creation when discount_value is negative (-10)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc09@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC09 Admin",
+            "email": "fr17_post_tc09@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC09"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC09",
+          "type": "fixed",
+          "discount_value": -10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; negative discount_value must be rejected and not inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC09",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC10",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (discount_value = 1, minimum positive)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Create coupon at minimum valid positive discount_value = 1",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc10@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC10 Admin",
+            "email": "fr17_post_tc10@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC10"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC10",
+          "type": "percent",
+          "discount_value": 1,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "hasMessage": true,
+        "hasId": true,
+        "description": "200/201; minimum positive discount_value = 1 is valid and stored in DB."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC10",
+          "expected": true,
+          "fields": {
+            "type": "percent",
+            "discount_value": 1,
+            "min_order_amount": 100000,
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC11",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (percent discount_value = 100, upper bound)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Create percent coupon at maximum valid discount_value = 100",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc11@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC11 Admin",
+            "email": "fr17_post_tc11@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC11"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC11",
+          "type": "percent",
+          "discount_value": 100,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "hasMessage": true,
+        "hasId": true,
+        "description": "200/201; percent discount_value = 100 is at upper valid boundary and persisted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC11",
+          "expected": true,
+          "fields": {
+            "type": "percent",
+            "discount_value": 100,
+            "min_order_amount": 100000,
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC12",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (percent discount_value = 101, above upper bound)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Reject percent coupon when discount_value = 101 exceeds 100%",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc12@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC12 Admin",
+            "email": "fr17_post_tc12@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC12"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC12",
+          "type": "percent",
+          "discount_value": 101,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; percent discount cannot exceed 100% and row must not be inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC12",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC13",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (min_order_amount = 0, lower bound)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Create coupon with minimum valid min_order_amount = 0",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc13@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC13 Admin",
+            "email": "fr17_post_tc13@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC13"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC13",
+          "type": "fixed",
+          "discount_value": 20000,
+          "min_order_amount": 0,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "hasMessage": true,
+        "hasId": true,
+        "description": "200/201; min_order_amount = 0 is valid lower boundary and persisted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC13",
+          "expected": true,
+          "fields": {
+            "type": "fixed",
+            "discount_value": 20000,
+            "min_order_amount": 0,
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC14",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (min_order_amount = -1, below lower bound)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Reject creation when min_order_amount = -1 is below 0",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc14@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC14 Admin",
+            "email": "fr17_post_tc14@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC14"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC14",
+          "type": "fixed",
+          "discount_value": 20000,
+          "min_order_amount": -1,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; min_order_amount < 0 must be rejected and not inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC14",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC15",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Malformed expired_at)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Reject creation when expired_at is not a valid date string",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc15@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC15 Admin",
+            "email": "fr17_post_tc15@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC15"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC15",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "not-a-valid-date",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; malformed expired_at date string must be rejected and not inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC15",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC16",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (max_uses_per_user = 0, below min 1)",
+      "requirementRef": "FR-17, server.js:474",
+      "title": "Reject creation when max_uses_per_user = 0 (exposes '|| 1' bug)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc16@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC16 Admin",
+            "email": "fr17_post_tc16@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC16"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC16",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 0
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; max_uses_per_user = 0 must be rejected rather than coerced via '|| 1' and must not be inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC16",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC17",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (NonExistent -> Active 0/1)",
+      "requirementRef": "FR-17, FR-09 (C5)",
+      "title": "Transition coupon from NonExistent to Active (0/1) with zero initial usage",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc17@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC17 Admin",
+            "email": "fr17_post_tc17@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC17"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC17",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "hasMessage": true,
+        "hasId": true,
+        "description": "200/201; newly created coupon enters Active (0/1) state with is_active = 1 and 0 rows in coupon_usage."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC17",
+          "expected": true,
+          "fields": {
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        },
+        "usageCountByCoupon": {
+          "code": "FR17_POST_TC17",
+          "expectedCount": 0
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC18",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (NonExistent -> Active 0/5)",
+      "requirementRef": "FR-17, FR-09 (C5)",
+      "title": "Transition multi-use coupon from NonExistent to Active (0/5)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc18@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC18 Admin",
+            "email": "fr17_post_tc18@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC18"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC18",
+          "type": "fixed",
+          "discount_value": 30000,
+          "min_order_amount": 150000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 5
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "hasMessage": true,
+        "hasId": true,
+        "description": "200/201; newly created multi-use coupon enters Active (0/5) state with max_uses_per_user = 5 and usage count = 0."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC18",
+          "expected": true,
+          "fields": {
+            "is_active": 1,
+            "max_uses_per_user": 5
+          }
+        },
+        "usageCountByCoupon": {
+          "code": "FR17_POST_TC18",
+          "expectedCount": 0
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC19",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Duplicate code in Active 0/1 state)",
+      "requirementRef": "FR-17, database.js:31 (UNIQUE code)",
+      "title": "Reject duplicate code when existing coupon is Active (0/1) and preserve original fields",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc19@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC19 Admin",
+            "email": "fr17_post_tc19@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_POST_TC19",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC19"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC19",
+          "type": "percent",
+          "discount_value": 25,
+          "min_order_amount": 100000,
+          "expired_at": "2099-06-30",
+          "max_uses_per_user": 3
+        }
+      },
+      "expected": {
+        "status": [
+          409,
+          400
+        ],
+        "hasError": true,
+        "description": "409/400; duplicate code rejected without overwriting existing Active (0/1) coupon fields."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC19",
+          "expected": true,
+          "fields": {
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 200000,
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC20",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Duplicate code in Exhausted 1/1 state)",
+      "requirementRef": "FR-17, FR-09 (C5), database.js:31",
+      "title": "Reject duplicate code when existing coupon is Exhausted (1/1) and preserve coupon_usage",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc20@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC20 Admin",
+            "email": "fr17_post_tc20@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 POST TC20 Buyer",
+            "email": "fr17_post_tc20_buyer@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_POST_TC20",
+            "type": "fixed",
+            "discount_value": 40000,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_POST_TC20",
+            "userEmail": "fr17_post_tc20_buyer@fr17test.local",
+            "count": 1
+          }
+        ]
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC20"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC20",
+          "type": "percent",
+          "discount_value": 20,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 5
+        }
+      },
+      "expected": {
+        "status": [
+          409,
+          400
+        ],
+        "hasError": true,
+        "description": "409/400; duplicate code rejected, existing Exhausted (1/1) coupon and its coupon_usage record (count=1) remain intact."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC20",
+          "expected": true,
+          "fields": {
+            "type": "fixed",
+            "discount_value": 40000,
+            "max_uses_per_user": 1
+          }
+        },
+        "usageCountByCoupon": {
+          "code": "FR17_POST_TC20",
+          "expectedCount": 1
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC21",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (Duplicate code when existing is_active = 0)",
+      "requirementRef": "FR-17, database.js:31",
+      "title": "Reject duplicate code when existing coupon is inactive (is_active = 0)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc21@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC21 Admin",
+            "email": "fr17_post_tc21@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_POST_TC21",
+            "type": "fixed",
+            "discount_value": 30000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 0,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC21"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC21",
+          "type": "percent",
+          "discount_value": 15,
+          "min_order_amount": 50000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 2
+        }
+      },
+      "expected": {
+        "status": [
+          409,
+          400
+        ],
+        "hasError": true,
+        "description": "409/400; duplicate code rejected and existing inactive coupon stays is_active = 0."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC21",
+          "expected": true,
+          "fields": {
+            "type": "fixed",
+            "discount_value": 30000,
+            "is_active": 0,
+            "max_uses_per_user": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC22",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "State Transitions",
+      "technique": "State Transition (NonExistent -> Already Expired Rejected)",
+      "requirementRef": "FR-17, FR-09 (C2)",
+      "title": "Reject creation of coupon with past expired_at ('2020-01-01')",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc22@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC22 Admin",
+            "email": "fr17_post_tc22@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC22"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC22",
+          "type": "percent",
+          "discount_value": 15,
+          "min_order_amount": 100000,
+          "expired_at": "2020-01-01",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; creating an already-expired coupon (expired_at in the past) must be rejected and not inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC22",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC23",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Missing Authorization Header)",
+      "requirementRef": "FR-12, FR-17, SEC-02, api_specification.md §6",
+      "title": "Reject POST /api/admin/coupons without Authorization header",
+      "auth": {
+        "mode": "none"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC23 Admin",
+            "email": "fr17_post_tc23@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC23"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC23",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          401
+        ],
+        "hasError": true,
+        "description": "401 Unauthorized; missing Authorization header must be rejected and coupon must not be inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC23",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC24",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Invalid JWT Signature)",
+      "requirementRef": "FR-12, FR-17, SEC-02",
+      "title": "Reject POST /api/admin/coupons with tampered/invalid JWT signature",
+      "auth": {
+        "mode": "invalid_signature",
+        "userEmail": "fr17_post_tc24@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC24 Admin",
+            "email": "fr17_post_tc24@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC24"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC24",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          401,
+          403
+        ],
+        "hasError": true,
+        "description": "401/403; invalid JWT signature must be rejected and coupon must not be inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC24",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC25",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Expired JWT Token)",
+      "requirementRef": "FR-12, FR-17, SEC-02",
+      "title": "Reject POST /api/admin/coupons with expired JWT token",
+      "auth": {
+        "mode": "expired_jwt",
+        "userEmail": "fr17_post_tc25@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC25 Admin",
+            "email": "fr17_post_tc25@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC25"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC25",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          401,
+          403
+        ],
+        "hasError": true,
+        "description": "401/403; expired JWT must be rejected and coupon must not be inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC25",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC26",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (FR-12 & SEC-03: Role Escalation by Normal User)",
+      "requirementRef": "FR-12, FR-17, SEC-03, api_specification.md §6",
+      "title": "Reject POST /api/admin/coupons when called by valid non-admin user (role='user')",
+      "auth": {
+        "mode": "valid_user",
+        "userEmail": "fr17_post_tc26@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC26 User",
+            "email": "fr17_post_tc26@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC26"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC26",
+          "type": "fixed",
+          "discount_value": 50000,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          403
+        ],
+        "hasError": true,
+        "description": "403 Forbidden; non-admin user must be blocked from admin coupon creation and DB must NOT insert."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC26",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC27",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection in code)",
+      "requirementRef": "SEC-05, FR-17",
+      "title": "Prevent SQL Injection DROP TABLE payload in coupon code",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc27@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC27 Admin",
+            "email": "fr17_post_tc27@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC27'; DROP TABLE coupons; --"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC27'; DROP TABLE coupons; --",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400,
+          200,
+          201
+        ],
+        "notStatus": [
+          500
+        ],
+        "description": "400 (preferred) or 200/201 via parameterized query; must not return 500 and coupons table must remain intact."
+      },
+      "dbPostCheck": {
+        "tableIntact": true
+      }
+    },
+    {
+      "id": "FR17-POST-TC28",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: XSS Payload in code)",
+      "requirementRef": "SEC-04, FR-17",
+      "title": "Prevent XSS script payload in coupon code",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc28@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC28 Admin",
+            "email": "fr17_post_tc28@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC28<script>alert(1)</script>"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC28<script>alert(1)</script>",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "contentType": "application/json",
+        "noRawScriptReflection": true,
+        "description": "400 Bad Request (or safe JSON response without raw HTML <script> reflection); Content-Type must be application/json."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC28<script>alert(1)</script>",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC29",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-06: Mass Assignment of Forbidden Fields)",
+      "requirementRef": "SEC-06, FR-17",
+      "title": "Ignore extra forbidden fields (id=99999, is_active=0, role='admin') in request body",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc29@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC29 Admin",
+            "email": "fr17_post_tc29@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC29"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "id": 99999,
+          "code": "FR17_POST_TC29",
+          "type": "fixed",
+          "discount_value": 25000,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1,
+          "is_active": 0,
+          "role": "admin"
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "hasMessage": true,
+        "hasId": true,
+        "idNotEqual": 99999,
+        "description": "200/201; server ignores mass-assigned id=99999, is_active=0, role='admin'; persisted row has id !== 99999 and is_active = 1."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC29",
+          "expected": true,
+          "fields": {
+            "is_active": 1
+          },
+          "idNotEqual": 99999
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC30",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Sensitive Data & Internal SQLite Error Exposure)",
+      "requirementRef": "SEC-01, FR-17, server.js:477",
+      "title": "Duplicate code error must not leak SQLITE_CONSTRAINT, password, or SECRET_KEY and must not return 500",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc30@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC30 Admin",
+            "email": "fr17_post_tc30@fr17test.local",
+            "password": "SecretAdminPass30!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_POST_TC30",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC30"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC30",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400,
+          409
+        ],
+        "notStatus": [
+          500
+        ],
+        "hasError": true,
+        "forbiddenResponseStrings": [
+          "SQLITE_CONSTRAINT",
+          "SQLITE_",
+          "SecretAdminPass30!",
+          "password",
+          "SECRET_KEY",
+          "super_secret_key"
+        ],
+        "description": "400/409 (not 500); error response must be sanitized and never expose SQLITE_CONSTRAINT, password, or SECRET_KEY."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC30",
+          "expected": true,
+          "fields": {
+            "type": "fixed",
+            "discount_value": 50000
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC31",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200/201 Success Response)",
+      "requirementRef": "api_specification.md §6.4, server.js:478",
+      "title": "Validate 200/201 JSON schema { message: string, id: integer > 0 }",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc31@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC31 Admin",
+            "email": "fr17_post_tc31@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC31"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC31",
+          "type": "percent",
+          "discount_value": 20,
+          "min_order_amount": 250000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 2
+        }
+      },
+      "expected": {
+        "status": [
+          200,
+          201
+        ],
+        "schema": "createCouponSuccess200",
+        "contentType": "application/json",
+        "description": "200/201; response conforms strictly to createCouponSuccess200 schema ({ message: string, id: integer > 0 })."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC31",
+          "expected": true,
+          "fields": {
+            "type": "percent",
+            "discount_value": 20,
+            "max_uses_per_user": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC32",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (400/409 Error Response)",
+      "requirementRef": "api_specification.md §6.4",
+      "title": "Validate 400/409 JSON error schema { error: string } on duplicate code",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc32@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC32 Admin",
+            "email": "fr17_post_tc32@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_POST_TC32",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC32"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC32",
+          "type": "percent",
+          "discount_value": 10,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400,
+          409
+        ],
+        "schema": "apiError",
+        "contentType": "application/json",
+        "description": "400/409; response conforms to apiError schema ({ error: string }) without id or message."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-POST-TC33",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (401/403 Unauthorized Error Response)",
+      "requirementRef": "api_specification.md §6, SEC-02",
+      "title": "Validate 401/403 JSON error schema { error: string } on unauthorized request",
+      "auth": {
+        "mode": "none"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC33 Admin",
+            "email": "fr17_post_tc33@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC33"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC33",
+          "type": "fixed",
+          "discount_value": 15000,
+          "min_order_amount": 100000,
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          401,
+          403
+        ],
+        "schema": "apiError",
+        "contentType": "application/json",
+        "description": "401/403; unauthorized response conforms to apiError schema ({ error: string }) and DB is unchanged."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC33",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC34",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (Type Safety - Non-numeric discount_value & min_order_amount)",
+      "requirementRef": "api_specification.md §6.4",
+      "title": "Reject non-numeric strings for discount_value and min_order_amount",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc34@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC34 Admin",
+            "email": "fr17_post_tc34@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [
+        "FR17_POST_TC34"
+      ],
+      "request": {
+        "query": {},
+        "body": {
+          "code": "FR17_POST_TC34",
+          "type": "fixed",
+          "discount_value": "not_a_number",
+          "min_order_amount": "abc",
+          "expired_at": "2099-12-31",
+          "max_uses_per_user": 1
+        }
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "schema": "apiError",
+        "contentType": "application/json",
+        "description": "400 Bad Request; type-unsafe string values for numeric fields must be rejected with apiError schema and not inserted."
+      },
+      "dbPostCheck": {
+        "couponExists": {
+          "code": "FR17_POST_TC34",
+          "expected": false
+        }
+      }
+    },
+    {
+      "id": "FR17-POST-TC35",
+      "api": "create-coupon",
+      "endpoint": "POST /api/admin/coupons",
+      "method": "POST",
+      "path": "/api/admin/coupons",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (Empty JSON Body {})",
+      "requirementRef": "api_specification.md §6.4",
+      "title": "Reject empty JSON object {} with 400 error schema",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_post_tc35@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 POST TC35 Admin",
+            "email": "fr17_post_tc35@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": {}
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "schema": "apiError",
+        "contentType": "application/json",
+        "description": "400 Bad Request; empty payload {} must fail validation with apiError schema and insert no NULL row."
+      },
+      "dbPostCheck": {
+        "noNullCodeInserted": true
+      }
+    },
+    {
+      "id": "FR17-DEL-TC01",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC01",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Active Percent Coupon)",
+      "requirementRef": "FR-17, FR-12, api_specification.md §6.4, server.js:483-488",
+      "title": "Delete existing valid active percent coupon by ID",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc01@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC01 Admin",
+            "email": "fr17_del_tc01@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC01",
+            "type": "percent",
+            "discount_value": 15,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; existing active percent coupon is permanently removed from coupons table."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC01",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC02",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC02",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Active Fixed Coupon)",
+      "requirementRef": "FR-17, FR-12, api_specification.md §6.4, server.js:483-488",
+      "title": "Delete existing valid active fixed coupon by ID",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc02@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC02 Admin",
+            "email": "fr17_del_tc02@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC02",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 300000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; existing active fixed coupon is permanently removed from coupons table."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC02",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC03",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC03",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Inactive Coupon is_active=0)",
+      "requirementRef": "FR-17, api_specification.md §6.4, server.js:483-488",
+      "title": "Delete existing inactive coupon (is_active = 0)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc03@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC03 Admin",
+            "email": "fr17_del_tc03@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC03",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 0,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; admin can delete an inactive (is_active = 0) coupon cleanly."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC03",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC04",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC04",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Expired Coupon)",
+      "requirementRef": "FR-17, api_specification.md §6.4, server.js:483-488",
+      "title": "Delete existing expired coupon (expired_at = 2020-01-01)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc04@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC04 Admin",
+            "email": "fr17_del_tc04@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC04",
+            "type": "fixed",
+            "discount_value": 25000,
+            "min_order_amount": 100000,
+            "expired_at": "2020-01-01",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; admin can delete an expired coupon from coupons table."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC04",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC05",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC05",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Minimum Attribute Boundaries: min_order=0, max_uses=1, discount=1)",
+      "requirementRef": "FR-17, database.js:29-38, server.js:483-488",
+      "title": "Delete coupon with minimum boundary attributes (min_order_amount=0, max_uses_per_user=1, discount_value=1)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc05@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC05 Admin",
+            "email": "fr17_del_tc05@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC05",
+            "type": "percent",
+            "discount_value": 1,
+            "min_order_amount": 0,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; coupon with lower-boundary attributes is deleted and no longer exists in DB."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC05",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC06",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/999999",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Non-existent ID)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Delete non-existent coupon ID (999999) returns 404 Not Found",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc06@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC06 Admin",
+            "email": "fr17_del_tc06@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          404
+        ],
+        "hasError": true,
+        "description": "404 Not Found; deleting a non-existent coupon ID must report resource not found instead of silent 200."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-DEL-TC07",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/0",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Zero Path Param id=0)",
+      "requirementRef": "FR-17, database.js:30",
+      "title": "Delete with boundary coupon ID = 0 returns 400 or 404",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc07@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC07 Admin",
+            "email": "fr17_del_tc07@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          400,
+          404
+        ],
+        "hasError": true,
+        "description": "400 Bad Request or 404 Not Found; AUTOINCREMENT IDs start at 1 so id=0 is invalid/not found."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-DEL-TC08",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/-1",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Negative Path Param id=-1)",
+      "requirementRef": "FR-17, database.js:30",
+      "title": "Delete with negative coupon ID = -1 returns 400 or 404",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc08@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC08 Admin",
+            "email": "fr17_del_tc08@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          400,
+          404
+        ],
+        "hasError": true,
+        "description": "400 Bad Request or 404 Not Found; negative ID must be rejected."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-DEL-TC09",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/abc",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Non-numeric ID 'abc')",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Delete with non-numeric coupon ID ('abc') returns 400 Bad Request",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc09@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC09 Admin",
+            "email": "fr17_del_tc09@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; non-numeric path parameter :id must fail input format validation."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-DEL-TC10",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/1.5",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Invalid - Float ID '1.5')",
+      "requirementRef": "FR-17, database.js:30",
+      "title": "Delete with floating-point coupon ID ('1.5') returns 400 Bad Request",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc10@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC10 Admin",
+            "email": "fr17_del_tc10@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          400
+        ],
+        "hasError": true,
+        "description": "400 Bad Request; float path parameter :id is not a valid positive integer ID."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-DEL-TC11",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/2147483647",
+      "category": "Domain Partitioning & BVA",
+      "technique": "BVA (Upper Boundary INT32_MAX = 2147483647)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Delete with INT32_MAX coupon ID (2147483647, non-existent) returns 404 Not Found",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc11@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC11 Admin",
+            "email": "fr17_del_tc11@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          404
+        ],
+        "hasError": true,
+        "description": "404 Not Found; INT32_MAX is a valid integer format but does not exist in coupons table."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-DEL-TC12",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC12_A",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Targeted Deletion Isolation)",
+      "requirementRef": "FR-17, server.js:484",
+      "title": "Deleting coupon A removes only A and leaves sibling coupon B intact",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc12@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC12 Admin",
+            "email": "fr17_del_tc12@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC12_A",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          },
+          {
+            "code": "FR17_DEL_TC12_B",
+            "type": "fixed",
+            "discount_value": 30000,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; WHERE id = ? deletes only FR17_DEL_TC12_A while FR17_DEL_TC12_B remains intact."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC12_A",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_DEL_TC12_B",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC13",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC13",
+      "category": "State Transitions",
+      "technique": "State Transition (S0 0/1 Unused -> Deleted)",
+      "requirementRef": "FR-17, FR-09 (C5), server.js:483-488",
+      "title": "Delete unused single-use coupon in S0 (0/1) state",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc13@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC13 Admin",
+            "email": "fr17_del_tc13@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC13",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 300000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; coupon transitions from S0 (0/1 unused) to Deleted."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC13",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC14",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC14",
+      "category": "State Transitions",
+      "technique": "State Transition (S1 1/1 Exhausted -> Deleted)",
+      "requirementRef": "FR-17, FR-09 (C5), database.js:28-46",
+      "title": "Delete exhausted single-use coupon in S1 (1/1) state with 1 seeded usage",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc14@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC14 Admin",
+            "email": "fr17_del_tc14@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 DEL TC14 User 1",
+            "email": "fr17_del_tc14_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC14",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 300000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_DEL_TC14",
+            "userEmail": "fr17_del_tc14_u1@fr17test.local",
+            "count": 1
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; exhausted single-use coupon (1/1) is deleted without DB constraint error."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC14",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC15",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC15",
+      "category": "State Transitions",
+      "technique": "State Transition (S1 1/2 Partially Used -> Deleted)",
+      "requirementRef": "FR-17, FR-09 (C5), database.js:28-46",
+      "title": "Delete partially used multi-use coupon in S1 (1/2) state",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc15@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC15 Admin",
+            "email": "fr17_del_tc15@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 DEL TC15 User 1",
+            "email": "fr17_del_tc15_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC15",
+            "type": "percent",
+            "discount_value": 15,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_DEL_TC15",
+            "userEmail": "fr17_del_tc15_u1@fr17test.local",
+            "count": 1
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; partially used coupon (1/2) transitions to Deleted."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC15",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC16",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC16",
+      "category": "State Transitions",
+      "technique": "State Transition (S2 2/2 Exhausted Multi-Use -> Deleted)",
+      "requirementRef": "FR-17, FR-09 (C5), database.js:28-46",
+      "title": "Delete exhausted multi-use coupon in S2 (2/2) state",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc16@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC16 Admin",
+            "email": "fr17_del_tc16@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 DEL TC16 User 1",
+            "email": "fr17_del_tc16_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC16",
+            "type": "fixed",
+            "discount_value": 100000,
+            "min_order_amount": 300000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_DEL_TC16",
+            "userEmail": "fr17_del_tc16_u1@fr17test.local",
+            "count": 2
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; exhausted multi-use coupon (2/2) transitions to Deleted."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC16",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC17",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC17",
+      "category": "State Transitions",
+      "technique": "State Transition (S3 3/2 Over-Limit -> Deleted)",
+      "requirementRef": "FR-17, FR-09 (C5), database.js:28-46",
+      "title": "Delete coupon in S3 (3/2) over-limit usage state",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc17@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC17 Admin",
+            "email": "fr17_del_tc17@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 DEL TC17 User 1",
+            "email": "fr17_del_tc17_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC17",
+            "type": "fixed",
+            "discount_value": 100000,
+            "min_order_amount": 300000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_DEL_TC17",
+            "userEmail": "fr17_del_tc17_u1@fr17test.local",
+            "count": 3
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; coupon in anomalous over-limit state (3/2) is still deleted cleanly by admin."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC17",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC18",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC18",
+      "category": "State Transitions",
+      "technique": "State Transition (Multi-User Usage A:1/2, B:2/2 -> Deleted)",
+      "requirementRef": "FR-17, FR-09 (C5), database.js:28-46",
+      "title": "Delete coupon used by multiple users (User A: 1/2, User B: 2/2)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc18@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC18 Admin",
+            "email": "fr17_del_tc18@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 DEL TC18 User A",
+            "email": "fr17_del_tc18_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          },
+          {
+            "name": "FR17 DEL TC18 User B",
+            "email": "fr17_del_tc18_u2@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC18",
+            "type": "percent",
+            "discount_value": 20,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_DEL_TC18",
+            "userEmail": "fr17_del_tc18_u1@fr17test.local",
+            "count": 1
+          },
+          {
+            "couponCode": "FR17_DEL_TC18",
+            "userEmail": "fr17_del_tc18_u2@fr17test.local",
+            "count": 2
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; coupon with usages across multiple users is deleted cleanly."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC18",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC19",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC19_A",
+      "category": "State Transitions",
+      "technique": "State Transition (Usage Isolation Across Coupons)",
+      "requirementRef": "FR-17, FR-09 (C5), database.js:28-46",
+      "title": "Deleting coupon A (with 1 usage) preserves coupon B and coupon B's usage (count = 1)",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc19@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC19 Admin",
+            "email": "fr17_del_tc19@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "FR17 DEL TC19 User 1",
+            "email": "fr17_del_tc19_u1@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC19_A",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          },
+          {
+            "code": "FR17_DEL_TC19_B",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 200000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 2
+          }
+        ],
+        "usages": [
+          {
+            "couponCode": "FR17_DEL_TC19_A",
+            "userEmail": "fr17_del_tc19_u1@fr17test.local",
+            "count": 1
+          },
+          {
+            "couponCode": "FR17_DEL_TC19_B",
+            "userEmail": "fr17_del_tc19_u1@fr17test.local",
+            "count": 1
+          }
+        ]
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; FR17_DEL_TC19_A is deleted while FR17_DEL_TC19_B and its usage record (count=1) remain intact."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC19_A",
+            "expectedExists": false
+          },
+          {
+            "code": "FR17_DEL_TC19_B",
+            "expectedExists": true
+          }
+        ],
+        "usageCountByPair": [
+          {
+            "couponCode": "FR17_DEL_TC19_B",
+            "userEmail": "fr17_del_tc19_u1@fr17test.local",
+            "expectedCount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC20",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/888888",
+      "category": "State Transitions",
+      "technique": "State Transition (Deleted -> Delete Again / Idempotency)",
+      "requirementRef": "FR-17, api_specification.md §6.4",
+      "title": "Deleting an already-deleted / absent coupon ID (888888) returns 404 Not Found",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc20@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC20 Admin",
+            "email": "fr17_del_tc20@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          404
+        ],
+        "hasError": true,
+        "description": "404 Not Found; repeating DELETE on an already-deleted/absent coupon ID must return 404 rather than 200."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-DEL-TC21",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC21",
+      "category": "State Transitions",
+      "technique": "State Transition (S0 0/5 -> Deleted & DB Consistency)",
+      "requirementRef": "FR-17, database.js:28-46, server.js:483-488",
+      "title": "Delete multi-use coupon (max_uses_per_user=5, 0 usages) and verify table integrity",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc21@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC21 Admin",
+            "email": "fr17_del_tc21@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC21",
+            "type": "percent",
+            "discount_value": 25,
+            "min_order_amount": 500000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 5
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "message": "Coupon deleted",
+        "description": "200 OK; coupon with max_uses_per_user=5 and 0 usages is deleted and coupons table remains consistent."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC21",
+            "expectedExists": false
+          }
+        ],
+        "tableIntact": true
+      }
+    },
+    {
+      "id": "FR17-DEL-TC22",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC22",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Missing Authorization Header)",
+      "requirementRef": "FR-12, SEC-02, api_specification.md §6, server.js:483",
+      "title": "Reject DELETE /api/admin/coupons/:id without Authorization header (401)",
+      "auth": {
+        "mode": "none"
+      },
+      "dbSeed": {
+        "users": [],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC22",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          401
+        ],
+        "hasError": true,
+        "description": "401 Unauthorized; unauthenticated request must not delete seeded coupon."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC22",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC23",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC23",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Empty Bearer Token Header)",
+      "requirementRef": "FR-12, SEC-02, server.js:100-103",
+      "title": "Reject DELETE /api/admin/coupons/:id with empty Bearer token ('Authorization: Bearer ')",
+      "auth": {
+        "mode": "malformed_bearer"
+      },
+      "dbSeed": {
+        "users": [],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC23",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          401
+        ],
+        "hasError": true,
+        "description": "401 Unauthorized; empty Bearer token must be rejected and seeded coupon must remain intact."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC23",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC24",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC24",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Invalid JWT Signature)",
+      "requirementRef": "FR-12, SEC-02, server.js:105-106",
+      "title": "Reject DELETE /api/admin/coupons/:id with tampered/invalid JWT signature",
+      "auth": {
+        "mode": "invalid_signature",
+        "userEmail": "fr17_del_tc24@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC24 Admin",
+            "email": "fr17_del_tc24@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC24",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403,
+          401
+        ],
+        "hasError": true,
+        "description": "403/401; invalid JWT signature must be rejected and seeded coupon must remain intact."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC24",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC25",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC25",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Expired JWT Token)",
+      "requirementRef": "FR-12, SEC-02, server.js:105-106",
+      "title": "Reject DELETE /api/admin/coupons/:id with expired JWT token",
+      "auth": {
+        "mode": "expired_jwt",
+        "userEmail": "fr17_del_tc25@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC25 Admin",
+            "email": "fr17_del_tc25@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC25",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403,
+          401
+        ],
+        "hasError": true,
+        "description": "403/401; expired JWT must be rejected and seeded coupon must remain intact."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC25",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC26",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC26",
+      "category": "Security Testing",
+      "technique": "Security (SEC-02: Forged alg:none JWT)",
+      "requirementRef": "FR-12, SEC-02, server.js:105-106",
+      "title": "Reject DELETE /api/admin/coupons/:id with unsigned JWT crafted with alg: 'none'",
+      "auth": {
+        "mode": "alg_none",
+        "userEmail": "fr17_del_tc26@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC26 Admin",
+            "email": "fr17_del_tc26@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC26",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403,
+          401
+        ],
+        "hasError": true,
+        "description": "403/401; unsigned alg:none JWT must be rejected and seeded coupon must remain intact."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC26",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC27",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC27",
+      "category": "Security Testing",
+      "technique": "Security (FR-12, SEC-03: Privilege / Role Escalation - Regular User)",
+      "requirementRef": "FR-12, SEC-03, api_specification.md §6, server.js:483",
+      "title": "Reject DELETE /api/admin/coupons/:id from valid non-admin user (role='user') with 403 Forbidden",
+      "auth": {
+        "mode": "valid_user",
+        "userEmail": "fr17_del_tc27@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC27 Regular User",
+            "email": "fr17_del_tc27@fr17test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC27",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403
+        ],
+        "hasError": true,
+        "description": "403 Forbidden; non-admin user (role='user') must be blocked from admin delete endpoint and seeded coupon must remain intact."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC27",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC28",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/1%20OR%201=1",
+      "category": "Security Testing",
+      "technique": "Security (SEC-05: SQL Injection on Path Param :id)",
+      "requirementRef": "SEC-05, server.js:484",
+      "title": "SQL Injection payload ('1 OR 1=1') in :id must not delete seeded or default coupons",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc28@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC28 Admin",
+            "email": "fr17_del_tc28@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC28",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          400,
+          404
+        ],
+        "hasError": true,
+        "description": "400/404; parameterized SQL & ID validation prevent SQLi from deleting seeded or default coupons."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC28",
+            "expectedExists": true
+          }
+        ],
+        "tableIntact": true
+      }
+    },
+    {
+      "id": "FR17-DEL-TC29",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+      "category": "Security Testing",
+      "technique": "Security (SEC-04: XSS Payload on Path Param :id)",
+      "requirementRef": "SEC-04",
+      "title": "XSS payload ('<script>alert(1)</script>') in :id returns safe JSON error without raw HTML",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc29@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC29 Admin",
+            "email": "fr17_del_tc29@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          400,
+          404
+        ],
+        "hasError": true,
+        "contentType": "application/json",
+        "noRawScriptReflection": true,
+        "description": "400/404; XSS payload in :id is rejected with application/json error and no raw <script> reflection."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-DEL-TC30",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC30",
+      "category": "Security Testing",
+      "technique": "Security (SEC-01: Sensitive Data Exposure Check)",
+      "requirementRef": "SEC-01, server.js:483-488",
+      "title": "DELETE /api/admin/coupons/:id response does not leak password, SECRET_KEY, reset_token, or SQLITE_ internals",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc30@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC30 Admin",
+            "email": "fr17_del_tc30@fr17test.local",
+            "password": "SecretAdminPass30!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC30",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "forbiddenResponseStrings": [
+          "SecretAdminPass30!",
+          "password",
+          "SECRET_KEY",
+          "super_secret_key",
+          "reset_token",
+          "SQLITE_"
+        ],
+        "description": "200 OK; response exposes only deletion confirmation without sensitive data or internal DB strings."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC30",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC31",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC31",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (200 OK Success Schema)",
+      "requirementRef": "api_specification.md §6.4, server.js:486",
+      "title": "Validate 200 OK JSON schema ({ message: string }) on successful coupon deletion",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc31@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC31 Admin",
+            "email": "fr17_del_tc31@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC31",
+            "type": "percent",
+            "discount_value": 10,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "schema": "deleteCouponSuccess200",
+        "contentType": "application/json",
+        "description": "200 OK; response matches deleteCouponSuccess200 ({ message: string }) with Content-Type: application/json."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC31",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC32",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/999998",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (404 Not Found Error Schema)",
+      "requirementRef": "api_specification.md §6.4",
+      "title": "Validate 404 Not Found JSON error schema ({ error: string }) for non-existent coupon ID",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc32@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC32 Admin",
+            "email": "fr17_del_tc32@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          404
+        ],
+        "schema": "apiError",
+        "contentType": "application/json",
+        "description": "404 Not Found; matches apiError schema ({ error: string })."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "FR17-DEL-TC33",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC33",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (401 Unauthorized Error Schema)",
+      "requirementRef": "server.js:103, api_specification.md §6",
+      "title": "Validate 401 Unauthorized JSON error schema ({ error: string }) when JWT is missing",
+      "auth": {
+        "mode": "none"
+      },
+      "dbSeed": {
+        "users": [],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC33",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          401
+        ],
+        "schema": "apiError",
+        "contentType": "application/json",
+        "description": "401 Unauthorized; matches apiError schema ({ error: string }) and leaves coupon intact."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC33",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC34",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC34",
+      "category": "Schema Validation & Protocol",
+      "technique": "Schema Validation (403 Forbidden Error Schema)",
+      "requirementRef": "server.js:106, api_specification.md §6",
+      "title": "Validate 403 Forbidden JSON error schema ({ error: string }) when JWT signature is invalid",
+      "auth": {
+        "mode": "invalid_signature",
+        "userEmail": "fr17_del_tc34@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC34 Admin",
+            "email": "fr17_del_tc34@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC34",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": null
+      },
+      "expected": {
+        "status": [
+          403
+        ],
+        "schema": "apiError",
+        "contentType": "application/json",
+        "description": "403 Forbidden; matches apiError schema ({ error: string }) and leaves coupon intact."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC34",
+            "expectedExists": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "FR17-DEL-TC35",
+      "api": "delete-coupon",
+      "endpoint": "DELETE /api/admin/coupons/:id",
+      "method": "DELETE",
+      "path": "/api/admin/coupons/$COUPON_ID:FR17_DEL_TC35",
+      "category": "Schema Validation & Protocol",
+      "technique": "Protocol Tolerance (DELETE with Unexpected JSON Body)",
+      "requirementRef": "api_specification.md §6.4, server.js:483-488",
+      "title": "DELETE with unexpected JSON body ({ force: true }) is handled cleanly and deletes target coupon",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "fr17_del_tc35@fr17test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "FR17 DEL TC35 Admin",
+            "email": "fr17_del_tc35@fr17test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "coupons": [
+          {
+            "code": "FR17_DEL_TC35",
+            "type": "fixed",
+            "discount_value": 50000,
+            "min_order_amount": 100000,
+            "expired_at": "2099-12-31",
+            "is_active": 1,
+            "max_uses_per_user": 1
+          }
+        ],
+        "usages": []
+      },
+      "cleanupCouponCodes": [],
+      "request": {
+        "query": {},
+        "body": {
+          "force": true
+        }
+      },
+      "expected": {
+        "status": [
+          200
+        ],
+        "schema": "deleteCouponSuccess200",
+        "contentType": "application/json",
+        "description": "200 OK; unexpected JSON body on DELETE is ignored cleanly, coupon is deleted, and response matches deleteCouponSuccess200 schema."
+      },
+      "dbPostCheck": {
+        "couponExists": [
+          {
+            "code": "FR17_DEL_TC35",
+            "expectedExists": false
+          }
+        ]
+      }
+    }
+  ]
+}

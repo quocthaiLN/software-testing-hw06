@@ -299,7 +299,14 @@ Sinh viên bổ sung **10 test cases mới (5 cho mỗi API)** — nâng tổng 
 ## 5. API 3 — `FR-17`: Coupon management (CRUD) (ID 11–14)
 
 ### 5.1 Bước 1: Generate với AI (ID 11)
-*(Chờ thực hiện — mục tiêu $\ge 35$ test cases cho `GET /api/coupons`, `POST /api/admin/coupons`, `DELETE /api/admin/coupons/:id`.)*
+- **Phạm vi & số lượng:** Đã thiết kế đúng **35 test cases cho mỗi API** — tổng cộng **105 test cases độc lập** cho `FR-17: Coupon management (CRUD)` (triển khai song song qua 3 sub-agents độc lập cho từng endpoint để đảm bảo độ sâu và nhất quán):
+  - **API 3A — `GET /api/coupons` (`35 TCs`: `FR17-GET-TC01` – `FR17-GET-TC35`):** `12` Domain Partitioning & BVA, `9` State Transitions (số lượt dùng `0/1` → `3/2`, đa user, idempotency, sau xóa), `9` Security Testing (`FR-12`, `SEC-01`–`SEC-05`, bao gồm role escalation `role='user'`), `5` Schema Validation & Protocol.
+  - **API 3B — `POST /api/admin/coupons` (`35 TCs`: `FR17-POST-TC01` – `FR17-POST-TC35`):** `16` Domain Partitioning & BVA trên đủ 6 trường bắt buộc (`code`, `type`, `discount_value`, `min_order_amount`, `expired_at`, `max_uses_per_user`), `6` State Transitions (tạo mới `0/1`, `0/5`, trùng mã tại trạng thái `0/1`, `1/1`, `is_active=0`, mã quá khứ), `8` Security Testing (`FR-12`, `SEC-01`–`SEC-06`), `5` Schema Validation & Protocol.
+  - **API 3C — `DELETE /api/admin/coupons/:id` (`35 TCs`: `FR17-DEL-TC01` – `FR17-DEL-TC35`):** `12` Domain Partitioning & BVA (xóa theo phân loại mã và biên `:id`: `999999`, `0`, `-1`, `"abc"`, `"1.5"`, `INT32_MAX`, cô lập xóa mục tiêu), `9` State Transitions (`0/1` → `3/2`, đa user, cô lập `coupon_usage`, `Deleted -> Delete Again`), `9` Security Testing (`FR-12`, `SEC-01`–`SEC-05`), `5` Schema Validation & Protocol.
+- **Đặc tả chi tiết & Dữ liệu chuẩn hóa:**
+  - Đặc tả đầy đủ 105 TCs, sơ đồ State Machine & JSON Schemas (Draft-07): [`submission/tests/fr17/fr17-testcases-spec.md`](tests/fr17/fr17-testcases-spec.md).
+  - Tập test data JSON chuẩn hóa: [`submission/tests/fr17/fr17-testdata.json`](tests/fr17/fr17-testdata.json) (**115 users** + **67 seeded coupons** + **28 `cleanupCouponCodes`** + **24 usages**, **0 trùng lặp**, không đụng dữ liệu gốc SUT).
+  - Script quản lý test data trực tiếp trên SQLite (không gửi chuỗi HTTP request dựng điều kiện): [`submission/tests/fr17/fr17-db-manager.js`](tests/fr17/fr17-db-manager.js) — đã kiểm chứng vòng đời `seed` → `status` → `verify` → `cleanup` → `status` trên `eshop-sut/backend/database.sqlite` (sạch `0/115` users, `0/95` coupons, `0` usages, bảo toàn `users=2/2`, `coupons=4/4`).
 
 ### 5.2 Bước 2: Audit — Human Review (ID 12)
 *(Chờ thực hiện — đối chiếu `FR-17`, `FR-12`, `SEC-02`, `SEC-03`.)*

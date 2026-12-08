@@ -172,8 +172,8 @@
       "source": "§6 Bước 1, §15 Mục 3, tr. 4, 8",
       "mandatory": true,
       "acceptance_criteria": "Số lượng >= 35 test cases cho FR-17; bao phủ đủ 4 nhóm: domain partitions trên mọi tham số (code duy nhất, type percent/fixed, discount_value > 0, min_order_amount >= 0, expired_at, max_uses_per_user >= 1, path param :id), state transitions vòng đời CRUD (chưa tồn tại -> tạo mới -> xem danh sách/áp dụng -> xóa -> kiểm tra sau xóa), security (FR-12, SEC-02, SEC-03: không token, token sai, role escalation từ user thường lên API Admin, SQLi/XSS) và schema validation.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/tests/fr17/fr17-testcases-spec.md (105 TCs = 35 GET /api/coupons FR17-GET-TC01..35 + 35 POST /api/admin/coupons FR17-POST-TC01..35 + 35 DELETE /api/admin/coupons/:id FR17-DEL-TC01..35), submission/tests/fr17/fr17-testdata.json, submission/tests/fr17/fr17-db-manager.js (direct SQLite seed/verify/cleanup verified: 115 unique users, 67 seeded coupons, 28 cleanupCouponCodes, 24 usages, 0 collisions, protected SUT defaults users=2/2 & coupons=4/4 intact), submission/Main-Report.md §5.1."
     },
     {
       "id": 12,
