@@ -21,7 +21,14 @@
 const path = require("path");
 const fs = require("fs");
 
-const repoRoot = path.resolve(__dirname, "../../..");
+const candidateRoots = [
+  path.resolve(__dirname, "../.."),
+  path.resolve(__dirname, "../../.."),
+];
+const repoRoot =
+  candidateRoots.find((r) => fs.existsSync(path.join(r, "eshop-sut/backend/node_modules/sqlite3"))) ||
+  candidateRoots.find((r) => fs.existsSync(path.join(r, "eshop-sut/backend/package.json"))) ||
+  candidateRoots[0];
 const sqlite3Path = path.join(repoRoot, "eshop-sut/backend/node_modules/sqlite3");
 const sqlite3 = require(sqlite3Path).verbose();
 

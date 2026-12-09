@@ -1,0 +1,4 @@
+node_modules/
+tests/ci/.tmp-*
+tests/ci/EShop-CI.postman_environment.json
+tests/ci/results/

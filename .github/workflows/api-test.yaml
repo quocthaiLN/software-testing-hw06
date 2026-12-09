@@ -1,0 +1,78 @@
+name: EShop API Tests (Newman CI/CD)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    name: Run Newman API Regression Suite (FR-02, FR-09, FR-17)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository with eshop-sut submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install SUT backend dependencies
+        working-directory: eshop-sut/backend
+        run: npm ci
+
+      - name: Install Newman CLI & HTML reporter
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: Start EShop SUT backend server
+        working-directory: eshop-sut/backend
+        run: |
+          nohup node server.js > /tmp/eshop-backend.log 2>&1 &
+          echo $! > /tmp/eshop-backend.pid
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000/api/products > /dev/null; then
+              echo "EShop SUT backend is ready on http://localhost:3000 (attempt $i)"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "ERROR: EShop SUT backend failed to start within 30s"
+          cat /tmp/eshop-backend.log
+          exit 1
+
+      - name: Seed isolated SQLite test data & build CI Postman environment
+        run: node tests/ci/prepare-ci-env.js seed
+
+      - name: Run Newman API test suite
+        run: |
+          mkdir -p tests/ci/results
+          newman run tests/ci/EShop-CI-Regression.postman_collection.json \
+            -e tests/ci/EShop-CI.postman_environment.json \
+            --reporters cli,json,htmlextra \
+            --reporter-json-export tests/ci/results/ci-newman-report.json \
+            --reporter-htmlextra-export tests/ci/results/ci-newman-report.html \
+            --color off
+
+      - name: Cleanup isolated SQLite test data & stop SUT backend
+        if: always()
+        run: |
+          node tests/ci/prepare-ci-env.js cleanup || true
+          if [ -f /tmp/eshop-backend.pid ]; then
+            kill "$(cat /tmp/eshop-backend.pid)" 2>/dev/null || true
+          fi
+
+      - name: Upload Newman test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-api-test-reports
+          path: |
+            tests/ci/results/ci-newman-report.json
+            tests/ci/results/ci-newman-report.html
+          if-no-files-found: warn
