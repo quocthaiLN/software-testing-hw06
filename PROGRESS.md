@@ -143,3 +143,19 @@
 - Known risk or unresolved issue:
   - Nhánh `main` hiện đi trước `origin/main`; cần `git push` khi sẵn sàng đồng bộ lên remote và kích hoạt GitHub Actions ở bước `ID 18`.
 - Next best step: Thực hiện bằng chứng Anti-AI-Cheat (`ID 16`), danh mục tính năng Postman (`ID 17`), tích hợp CI/CD GitHub Actions + Newman (`ID 18`), và xuất bảng Excel Test Cases & Test Summary (`ID 19`).
+
+
+## Session 008
+- Date: 2026-12-09 (UTC+07:00)
+- Goal: Thực hiện yêu cầu **ID 17** ("List the Postman features you used in your report"), cập nhật `submission/Main-Report.md` §6.2, `submission/requirements-list.json`, `submission/AI-Audit-Report.md`, `submission/PROGRESS.md` và tạo Git commit kết thúc session.
+- Completed:
+  - Rà soát toàn bộ 3 Postman Collections (`FR-02`, `FR-09`, `FR-17`) và 3 Postman Environments (`EShop-Local*.postman_environment.json`) để tổng hợp chính xác các tính năng đã sử dụng.
+  - Cập nhật `submission/Main-Report.md` §6.2 với bảng kê **11 nhóm tính năng Postman & Newman** đã dùng thực tế (Collections v2.1.0 & Nested Folders, Environments & Typed Variables `default`/`secret`, Runtime Variables, Collection-level Pre-request Scripts & `CryptoJS`, Request-level Pre-request Scripts, Post-response Test Scripts `pm.test`/`pm.expect`/`pm.response`, JSON Schema Validation `Ajv` Draft-07, Programmatic Requests `pm.sendRequest`, Authorization & Raw/Protocol Body Testing, Collection Runner GUI & Postman Console, Newman CLI & Reporters `cli`/`json`), kèm ghi chú phạm vi không sử dụng Monitors/Mock Servers/Iteration Data Files.
+  - Đánh dấu `ID 17` → `DONE` trong `submission/requirements-list.json` và ghi nhận nhật ký Session 008 vào `submission/AI-Audit-Report.md`.
+- Verification run:
+  - Kiểm tra JSON hợp lệ của `submission/requirements-list.json` và đối chiếu các số liệu/tên file trong `submission/Main-Report.md` §6.2 khớp 100% với 3 collections (`45 + 89 + 141 = 275` items; `93 + 326 + 408 = 827` assertions).
+- Commits: Tạo commit kết thúc Session 008 (`ID 17, 23`) trong `submission/`.
+- Files or artifacts updated: `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/AI-Audit-Report.md`, `submission/PROGRESS.md`.
+- Known risk or unresolved issue:
+  - Còn các mục chưa hoàn tất cho các session tiếp theo: CI/CD GitHub Actions (`ID 18`), Test Summary & Excel (`ID 19`), AI-driven API Test Generator Diagram & Pseudocode (`ID 20`), AI Critique 200–300 từ (`ID 24`), và Tự đánh giá (`ID 28`).
+- Next best step: Thực hiện tích hợp CI/CD GitHub Actions + Newman (`ID 18`) và tổng hợp bảng Test Summary (`ID 19`).

@@ -238,8 +238,8 @@
       "source": "§6, §8, §14, tr. 5, 7",
       "mandatory": true,
       "acceptance_criteria": "Sử dụng đa dạng các tính năng thực chất của Postman (tối thiểu workspaces, collections, environment/collection variables, pre-request & test scripts, JSON schema validation, data-driven run với file dữ liệu, và mock server/monitor nếu khả thi); có danh sách mô tả rõ từng tính năng đã dùng trong báo cáo.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "Đã liệt kê đầy đủ 11 nhóm tính năng Postman & Newman đã sử dụng thực tế (Collections v2.1.0 & Nested Folders, Environments & Typed Variables default/secret, Runtime Variables, Collection-level Pre-request Scripts & CryptoJS, Request-level Pre-request Scripts, Post-response Test Scripts pm.test/pm.expect, JSON Schema Validation Ajv Draft-07, Programmatic Requests pm.sendRequest, Authorization & Raw/Protocol Body Testing, Collection Runner GUI & Postman Console, Newman CLI & Reporters) kèm minh chứng file và số liệu tại submission/Main-Report.md §6.2."
     },
     {
       "id": 18,

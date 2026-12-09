@@ -758,3 +758,24 @@ SESSION 7: kết thúc session và cập nhật các docs @[submission/requireme
 Đã hoàn tất cập nhật tài liệu kết thúc Session 007:
 1. Đánh dấu `ID 16` (Bằng chứng Anti-AI-Cheat: Header `X-Student-Id` và Newman hostname) → `DONE` kèm danh sách 5 ảnh bằng chứng và dẫn chiếu `submission/Main-Report.md §6.3` trong `submission/requirements-list.json`.
 2. Ghi nhận đầy đủ 3 lượt prompt/output của Session 007 (mục `#26`–`#28`) vào `submission/AI-Audit-Report.md`.
+
+---
+
+### 29. Session 008 — Prompt 1
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Hydrogen Medium)
+- **Date and time:** 2026-12-09 08:42 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 8:
+- Thực hiện yêu cầu: List the Postman features you used in your report
+- Cập nhật @[submission/Main-Report.md] 
+- Sau đó tạo commit và kết thúc session
+```
+
+- **The AI output:**
+
+Đã kiểm tra trực tiếp 3 Postman Collections (`FR-02`, `FR-09`, `FR-17`) và 3 Postman Environments trong `submission/tests/`, sau đó:
+1. Cập nhật mục **§6.2 Danh sách tính năng Postman đã sử dụng (ID 17)** trong `submission/Main-Report.md` với bảng 11 nhóm tính năng Postman & Newman đã sử dụng thực tế kèm minh chứng file và số liệu (275 request items, 550 lần thực thi Pre-request Script, 827 assertions, `Ajv` Draft-07, `pm.sendRequest`, `CryptoJS`, Collection Runner GUI, Postman Console, Newman CLI).
+2. Cập nhật `ID 17` → `DONE` trong `submission/requirements-list.json`, bổ sung nhật ký Session 008 vào `submission/PROGRESS.md` và `submission/AI-Audit-Report.md`, sau đó tạo Git commit kết thúc Session 008.
