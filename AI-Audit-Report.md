@@ -814,3 +814,40 @@ pipeline run shows one test case failing
    - **Sample Commit 2 (`5f111f8`):** Run `#2` (`48219159832`) — **FAILURE** (`30/31 TCs PASS`, đúng **1 TC FAIL**: `FR17-GET-TC27` / `BUG-FR17-01` Issue `#18`, `2` assertions failed, exit code `1`).
 4. Thu thập 5 ảnh chụp bằng chứng (`submission/evidences/cicd-*.png` gồm tổng quan Actions, Run #1 Pass, Run #2 Fail và 2 Newman HTML Dashboards), hoàn thiện báo cáo CI/CD tại `submission/Main-Report.md` §8, đánh dấu `ID 18` → `DONE` trong `submission/requirements-list.json`, cập nhật `submission/PROGRESS.md` và khôi phục baseline xanh trên nhánh `main`.
 
+---
+
+### 31. Session 010 — Prompt 1
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon Medium)
+- **Date and time:** 2026-12-09 10:20 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 9: 
+- Tổng hợp toàn bộ test cases của cả 3 API (trạng thái audit, bản sửa, các case mở rộng, kết quả thực thi) và bảng Test Summary vào file Excel, đồng thời đưa bảng tóm tắt vào Markdown.
+- File Excel (.xlsx) chứa chi tiết test cases & test summary, cùng các bảng tổng hợp tương ứng trong Main-Report.md và README.md.
+- Bổ sung Newman / HTML report còn bỏ sót ở yêu cầu
+```
+4. Execute. Run the test cases with Postman + Newman (or Karate /
+RestAssured). Every request must carry the header X-Student-Id: {StudentID}
+(for example, via a pre-request script). Produce the Newman / HTML
+report.
+```
+```
+
+- **The AI output:**
+
+Đã hoàn tất yêu cầu **ID 19** (bảng Excel Test Cases & Test Summary + bảng tổng hợp Markdown) và bổ sung đầy đủ **3 báo cáo Newman HTML (`htmlextra`)** còn thiếu ở Bước 4:
+1. **Bổ sung Newman HTML Reports (`htmlextra`) cho cả 3 API:**
+   - Cập nhật `tests/fr02/run-fr02-newman.js`, `tests/fr09/run-fr09-newman.js`, `tests/fr17/run-fr17-newman.js` bật reporter `htmlextra` và chạy thực tế trên SUT cục bộ `http://localhost:3000`:
+     - `submission/tests/fr02/results/fr02-newman-report.html` (`1.1 MB`, `49/49` requests có `X-Student-Id: 23120352`, `84/93` assertions PASS, `28/40` PASS / `12` FAIL).
+     - `submission/tests/fr09/results/fr09-newman-report.html` (`2.3 MB`, `93/93` requests có `X-Student-Id: 23120352`, `237/326` assertions PASS, `45/80` PASS / `35` FAIL).
+     - `submission/tests/fr17/results/fr17-newman-report.html` (`4.2 MB`, `141/141` requests có `X-Student-Id: 23120352`, `290/408` assertions PASS, `75/120` PASS / `45` FAIL).
+2. **Xuất file Excel `submission/EShop-API-Test-Cases-and-Summary.xlsx` (`57 KB`):**
+   - Tạo script `submission/tests/generate-excel-report.js` tổng hợp tự động 5 sheets có công thức Excel (`COUNTIF`/`COUNTIFS`/`SUM`): `Test Summary`, `FR-02 Test Cases` (40 TCs), `FR-09 Test Cases` (80 TCs), `FR-17 Test Cases` (120 TCs) và `Bug Summary` (26 bugs `#1`–`#26`).
+   - Khớp 100% số liệu thực thi: **240 TCs** (`210` AI [206 `VALID`, 4 `INCOMPLETE` đã sửa, 0 `INVALID`] + `30` Student-Extended), **283/283** requests có `X-Student-Id: 23120352`, **611/827** assertions PASS, **148/240 PASS (61.7%) / 92/240 FAIL (38.3%)**, **26 bugs thực tế** (`11` bugs chỉ Student-Extended phát hiện).
+3. **Cập nhật Markdown & hồ sơ theo dõi:**
+   - Hoàn thiện bảng Test Summary tại `submission/Main-Report.md` §6.1 và `submission/README.md` §1; bổ sung liên kết 3 báo cáo Newman HTML vào `Main-Report.md` (§3.4.1, §4.4, §5.4, §6.2, §6.3) và `README.md` §2.
+   - Đánh dấu `ID 19` → `DONE`, `ID 28` → `IN PROGRESS` trong `submission/requirements-list.json`, cập nhật `submission/PROGRESS.md` (`Session 010`) và tạo Git commit đẩy lên `main`.
+
+

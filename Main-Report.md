@@ -89,7 +89,8 @@ Sau khi rà soát bộ 35 test cases do AI sinh, sinh viên bổ sung **5 test c
 - **Postman Collection:** [tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json](tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json) (`FR-02: Login and account lockout`, 5 thư mục, 45 request items bao phủ đủ 40 TCs, 100% request có Pre-request Script gắn `X-Student-Id: 23120352` + ký HMAC-SHA256 và Post-response Script dùng `pm.test()` / `pm.expect()` + `Ajv`).
 - **Postman Environment:** [tests/fr02/postman/EShop-Local.postman_environment.json](tests/fr02/postman/EShop-Local.postman_environment.json) (`EShop Local - FR-02`, `baseUrl = http://localhost:3000`, `studentId = 23120352`).
 - **Script tự động chạy Newman & tổng hợp JSON:** [tests/fr02/run-fr02-newman.js](tests/fr02/run-fr02-newman.js).
-- **Kết quả xuất JSON:**
+- **Kết quả xuất JSON & HTML:**
+  - Newman HTML Report (`htmlextra`): [tests/fr02/results/fr02-newman-report.html](tests/fr02/results/fr02-newman-report.html)
   - Newman raw JSON: [tests/fr02/results/fr02-newman-raw.json](tests/fr02/results/fr02-newman-raw.json)
   - Kết quả tổng hợp từng testcase (40 TCs — API + DB): [tests/fr02/results/fr02-testcases-results.json](tests/fr02/results/fr02-testcases-results.json)
   - Bản xuất Postman Runner GUI: [tests/fr02/postman/FR-02- Login and account lockout.postman_test_run.json](tests/fr02/postman/FR-02-%20Login%20and%20account%20lockout.postman_test_run.json)
@@ -238,7 +239,8 @@ Sinh viên bổ sung **10 test cases mới (5 cho mỗi API)** — nâng tổng 
 - **Postman Collection:** [`tests/fr09/FR09-Discount-Coupons.postman_collection.json`](tests/fr09/FR09-Discount-Coupons.postman_collection.json) (tên `FR-09: Discount coupons`, Postman v2.1.0, **2 thư mục API × 5 nhóm kỹ thuật**, **89 request items** bao phủ 80 TCs; 100% có Pre-request Script gắn `X-Student-Id: 23120352`, ký `X-Request-Signature` HMAC-SHA256, sinh JWT theo `auth.mode` & giải mã ID động; 100% có Post-response Tests dùng `pm.test()`, `pm.expect()`, `Ajv` JSON Schema).
 - **Postman Environment:** [`tests/fr09/EShop-Local-FR09.postman_environment.json`](tests/fr09/EShop-Local-FR09.postman_environment.json) (`EShop Local - FR-09`, 10 biến gồm `baseUrl`, `studentId: 23120352`, `signingSecret`, `jwtSecret`, `userIdsJson`, `userRolesJson`, `couponIdsJson`).
 - **Script tự động hóa & tổng hợp JSON:** [`tests/fr09/run-fr09-newman.js`](tests/fr09/run-fr09-newman.js) (kèm generator [`tests/fr09/generate-fr09-postman.js`](tests/fr09/generate-fr09-postman.js)).
-- **Kết quả JSON xuất ra:**
+- **Kết quả JSON & HTML xuất ra:**
+  - Newman HTML Report (`htmlextra`): [`tests/fr09/results/fr09-newman-report.html`](tests/fr09/results/fr09-newman-report.html)
   - Raw Newman JSON: [`tests/fr09/results/fr09-newman-raw.json`](tests/fr09/results/fr09-newman-raw.json)
   - Tổng hợp theo từng testcase (80/80 TCs): [`tests/fr09/results/fr09-testcases-results.json`](tests/fr09/results/fr09-testcases-results.json)
 - **Ảnh chụp bằng chứng Postman GUI:** [`evidences/fr09-collection-postman.png`](evidences/fr09-collection-postman.png), [`evidences/fr09-env-postman.png`](evidences/fr09-env-postman.png), [`evidences/fr09-result-postman.png`](evidences/fr09-result-postman.png).
@@ -348,7 +350,8 @@ Sinh viên bổ sung **15 test cases mới (5 cho mỗi API)** — nâng tổng 
 - **Postman Collection:** [`tests/fr17/postman/FR17-Coupon-Management.postman_collection.json`](tests/fr17/postman/FR17-Coupon-Management.postman_collection.json) (tên `FR-17: Coupon management (CRUD)`, Postman v2.1.0, cấu trúc nhất quán `FR-02`: **3 thư mục API × 5 sub-folder đánh số `01 - ...`..`05 - ...`**, **141 request items** bao phủ 120/120 TCs; Collection-level & Per-request Pre-request Scripts gắn `X-Student-Id: 23120352`, `X-Request-*`, `X-TC-Id`, `X-TC-Signature` HMAC-SHA256, sinh JWT động cho đủ 12 `auth.mode` & giải mã `$COUPON_ID:`; 100% có Post-response Tests dùng `pm.test()`, `pm.expect()`, `Ajv` JSON Schema Draft-07).
 - **Postman Environment:** [`tests/fr17/postman/EShop-Local.postman_environment.json`](tests/fr17/postman/EShop-Local.postman_environment.json) (`EShop Local - FR-17`, 10 biến gồm `baseUrl`, `studentId: 23120352`, `signingSecret`, `jwtSecret`, `userIdsJson`, `userRolesJson`, `couponIdsJson`, `lastRequestId`, `lastRequestTimestamp`, `lastRequestSignature`).
 - **Script tự động hóa & tổng hợp JSON:** [`tests/fr17/run-fr17-newman.js`](tests/fr17/run-fr17-newman.js).
-- **Kết quả JSON xuất ra:**
+- **Kết quả JSON & HTML xuất ra:**
+  - Newman HTML Report (`htmlextra`): [`tests/fr17/results/fr17-newman-report.html`](tests/fr17/results/fr17-newman-report.html)
   - Raw Newman JSON: [`tests/fr17/results/fr17-newman-raw.json`](tests/fr17/results/fr17-newman-raw.json)
   - Tổng hợp theo từng testcase (120/120 TCs): [`tests/fr17/results/fr17-testcases-results.json`](tests/fr17/results/fr17-testcases-results.json)
 - **Ảnh chụp bằng chứng Postman GUI:** [`evidences/fr17-collection-postman.png`](evidences/fr17-collection-postman.png), [`evidences/fr17-env-postman.png`](evidences/fr17-env-postman.png), [`evidences/fr17-result-postman.png`](evidences/fr17-result-postman.png).
@@ -407,7 +410,40 @@ Sinh viên bổ sung **15 test cases mới (5 cho mỗi API)** — nâng tổng 
 ## 6. Tổng hợp thực thi, Tính năng Postman & Anti-AI-Cheat (ID 16, 17, 19)
 
 ### 6.1 Bảng Test Summary (ID 19)
-*(Chờ cập nhật từ file Excel test cases và kết quả chạy Newman.)*
+
+Toàn bộ **240 test cases** của cả 3 API (`FR-02`, `FR-09`, `FR-17`) — bao gồm trạng thái Human Audit, bản sửa các case `INCOMPLETE`, 30 test cases `Student-Extended` kèm lý do AI bỏ sót, kết quả thực thi thực tế từ Newman + hậu kiểm SQLite DB và 26 lỗi thực tế — đã được tổng hợp có công thức tự động (`COUNTIF`/`COUNTIFS`/`SUM`) vào file Excel **[`EShop-API-Test-Cases-and-Summary.xlsx`](EShop-API-Test-Cases-and-Summary.xlsx)** (5 sheets: `Test Summary`, `FR-02 Test Cases`, `FR-09 Test Cases`, `FR-17 Test Cases`, `Bug Summary`; sinh bởi [`tests/generate-excel-report.js`](tests/generate-excel-report.js)).
+
+#### 6.1.1 Bảng tổng hợp theo Tính năng & Endpoint
+
+| Pool | Feature | Endpoint | AI Gen | Audit `VALID` | Audit `INCOMPLETE` (Fixed) | Audit `INVALID` | Student Ext | Total TCs | Newman Reqs (`X-Student-Id`) | Assertions (PASS / Total) | API PASS / FAIL | DB PASS / Checked | Overall PASS / FAIL | Pass Rate |
+| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Pool A** | **FR-02** | `POST /api/login` | 35 | 31 | 4 | 0 | 5 | **40** | 49 (49/49) | 84 / 93 | 34 / 6 | 16 / 23 | **28 / 12** | 70.0% |
+| **Pool B** | **FR-09** | `POST /api/apply-coupon` | 35 | 35 | 0 | 0 | 5 | **40** | 44 (44/44) | 124 / 155 | 24 / 16 | 5 / 5 | **24 / 16** | 60.0% |
+| **Pool B** | **FR-09** | `POST /api/coupon-usage` | 35 | 35 | 0 | 0 | 5 | **40** | 49 (49/49) | 113 / 171 | 21 / 19 | 20 / 38 | **21 / 19** | 52.5% |
+| **Pool C** | **FR-17** | `GET /api/coupons` | 35 | 35 | 0 | 0 | 5 | **40** | 44 (44/44) | 94 / 101 | 36 / 4 | 9 / 9 | **36 / 4** | 90.0% |
+| **Pool C** | **FR-17** | `POST /api/admin/coupons` | 35 | 35 | 0 | 0 | 5 | **40** | 49 (49/49) | 94 / 164 | 15 / 25 | 20 / 39 | **15 / 25** | 37.5% |
+| **Pool C** | **FR-17** | `DELETE /api/admin/coupons/:id` | 35 | 35 | 0 | 0 | 5 | **40** | 48 (48/48) | 102 / 143 | 25 / 15 | 28 / 31 | **24 / 16** | 60.0% |
+| **TOTAL** | **3 APIs** | **6 Endpoints** | **210** | **206** | **4** | **0** | **30** | **240** | **283 (283/283)** | **611 / 827** | **155 / 85** | **98 / 145** | **148 / 92** | **61.7%** |
+
+#### 6.1.2 Phân bổ theo Kỹ thuật Kiểm thử
+
+| Kỹ thuật kiểm thử | FR-02 | FR-09 | FR-17 | Total TCs | Tỷ trọng | Overall PASS | Overall FAIL |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Domain Partitioning & BVA | 12 | 27 | 40 | **79** | 32.9% | 47 | 32 |
+| State Transitions | 9 | 16 | 24 | **49** | 20.4% | 37 | 12 |
+| Security Testing | 9 | 17 | 26 | **52** | 21.7% | 34 | 18 |
+| Schema Validation | 5 | 10 | 15 | **30** | 12.5% | 23 | 7 |
+| Extended Cases (Student) | 5 | 10 | 15 | **30** | 12.5% | 7 | **23** |
+| **TOTAL** | **40** | **80** | **120** | **240** | **100.0%** | **148** | **92** |
+
+#### 6.1.3 Tổng hợp Lỗi Thực Tế (26 Bugs — GitHub Issues `#1`–`#26`)
+
+| Feature | Total Bugs | Critical | High | Medium | Low | AI + Audit | AI + Extended | Student-Ext Only | GitHub Issues |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **FR-02** | **6** | 1 | 3 | 2 | 0 | 4 | 0 | **2** | `#1` – `#6` |
+| **FR-09** | **11** | 5 | 3 | 2 | 1 | 4 | 3 | **4** | `#7` – `#17` |
+| **FR-17** | **9** | 2 | 5 | 1 | 1 | 1 | 3 | **5** | `#18` – `#26` |
+| **TOTAL** | **26** | **8** | **11** | **5** | **2** | **9** | **6** | **11** | **`#1` – `#26`** |
 
 ### 6.2 Danh sách tính năng Postman đã sử dụng (ID 17)
 
@@ -425,7 +461,7 @@ Trong quá trình xây dựng và thực thi bộ kiểm thử cho cả 3 nhóm 
 | 8 | **Programmatic Requests (`pm.sendRequest`)** | Gửi HTTP request phụ từ bên trong script để kiểm thử liên endpoint (`FR02-TC28b` gọi `GET /api/orders/my-orders` xác thực JWT) và mô phỏng gửi đồng thời nhiều request cho kịch bản **Race Condition / TOCTOU** (`FR02-TC38`, `FR09-AC-TC39`, `FR09-CU-TC36`). | Phát hiện trực tiếp lỗi Race Condition `C5` (`BUG-FR09-10`: 5/5 request song song đều trả `200`). |
 | 9 | **Authorization & Raw/Protocol Body Testing** | Khai báo `auth.type: "bearer"` kết hợp ghi đè header `Authorization` thủ công (`Basic <jwt>`, raw token, `Bearer ` rỗng); gửi `raw` JSON hợp lệ, Malformed JSON và `Content-Type: text/plain` để kiểm tra middleware Express. | Phát hiện `BUG-FR02-06`, `BUG-FR09-08`, `BUG-FR17-02`, `BUG-FR17-08`. |
 | 10 | **Collection Runner (GUI) & Postman Console** | Chạy toàn bộ collection trên Postman Desktop GUI, xuất file kết quả Runner JSON và dùng Postman Console (`console.log` / Network inspector) kiểm chứng header `X-Student-Id: 23120352`. | [`FR-02- Login and account lockout.postman_test_run.json`](tests/fr02/postman/FR-02-%20Login%20and%20account%20lockout.postman_test_run.json)<br>Ảnh GUI: [`evidences/fr02-result-postman.png`](evidences/fr02-result-postman.png), [`evidences/fr09-result-postman.png`](evidences/fr09-result-postman.png), [`evidences/fr17-result-postman.png`](evidences/fr17-result-postman.png), [`evidences/console-x-student-id.png`](evidences/console-x-student-id.png) |
-| 11 | **Newman CLI & Reporters (`cli`, `json`)** | Tự động hóa chạy headless toàn bộ 3 collections trên `http://localhost:3000` qua `newman` (`v6.2.3`) kết hợp `*-db-manager.js` (`seed` → `newman` → `verify` → `cleanup`) và xuất raw JSON (`--reporter-json-export`). | [`run-fr02-newman.js`](tests/fr02/run-fr02-newman.js), [`run-fr09-newman.js`](tests/fr09/run-fr09-newman.js), [`run-fr17-newman.js`](tests/fr17/run-fr17-newman.js)<br>Kết quả raw: `tests/{fr02,fr09,fr17}/results/*-newman-raw.json` |
+| 11 | **Newman CLI & Reporters (`cli`, `json`, `htmlextra`)** | Tự động hóa chạy headless toàn bộ 3 collections trên `http://localhost:3000` qua `newman` (`v6.2.3`) kết hợp `*-db-manager.js` (`seed` → `newman` → `verify` → `cleanup`), xuất raw JSON (`--reporter-json-export`) và HTML Dashboard (`--reporter-htmlextra-export`). | [`run-fr02-newman.js`](tests/fr02/run-fr02-newman.js), [`run-fr09-newman.js`](tests/fr09/run-fr09-newman.js), [`run-fr17-newman.js`](tests/fr17/run-fr17-newman.js)<br>Kết quả JSON & HTML: `tests/{fr02,fr09,fr17}/results/*-newman-{raw.json,report.html}` |
 
 > **Ghi chú phạm vi:** Dự án không sử dụng *Postman Monitors*, *Mock Servers* hay *CSV/JSON Iteration Data Files* (`--iteration-data`) vì SUT được chạy và kiểm chứng trực tiếp trên backend thật (`http://localhost:3000`) kết hợp SQLite DB manager (`*-db-manager.js`) để đảm bảo tính cô lập dữ liệu và hậu kiểm tầng CSDL cho từng test case.
 
@@ -435,6 +471,10 @@ Trong quá trình xây dựng và thực thi bộ kiểm thử cho cả 3 nhóm 
 
 ![Postman Console — Header X-Student-Id: 23120352](evidences/console-x-student-id.png)
 
+- **Newman HTML Reports (`htmlextra` — chạy thực tế trên `http://localhost:3000`, chứa đầy đủ header `X-Student-Id: 23120352`):**
+  - `FR-02`: [`tests/fr02/results/fr02-newman-report.html`](tests/fr02/results/fr02-newman-report.html) (`49` requests, `84/93` assertions PASS)
+  - `FR-09`: [`tests/fr09/results/fr09-newman-report.html`](tests/fr09/results/fr09-newman-report.html) (`93` requests, `237/326` assertions PASS)
+  - `FR-17`: [`tests/fr17/results/fr17-newman-report.html`](tests/fr17/results/fr17-newman-report.html) (`141` requests, `290/408` assertions PASS)
 - **Newman Run Output (chạy thực tế trên `localhost` / `127.0.0.1`):**
   - Lệnh thực thi & thông tin host deployment: [`evidences/newman-cmd-&-host-info.png`](evidences/newman-cmd-&-host-info.png)
   - Kết quả thực thi Newman (FR-02, FR-09, FR-17): [`evidences/newman-run-output-1.png`](evidences/newman-run-output-1.png), [`evidences/newman-run-output-2.png`](evidences/newman-run-output-2.png), [`evidences/newman-run-output-3.png`](evidences/newman-run-output-3.png)

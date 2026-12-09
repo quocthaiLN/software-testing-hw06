@@ -260,8 +260,8 @@
       "source": "§14, tr. 7; policies.md dòng 10",
       "mandatory": true,
       "acceptance_criteria": "File Excel có đủ sheet tổng hợp (Test Summary) và danh sách test cases của FR-02, FR-09, FR-17 khớp chính xác với Postman Collection và số liệu chạy Newman; bảng tóm tắt được chép vào báo cáo Markdown.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "submission/EShop-API-Test-Cases-and-Summary.xlsx (5 sheets có công thức động: Test Summary, FR-02 Test Cases 40 rows, FR-09 Test Cases 80 rows, FR-17 Test Cases 120 rows, Bug Summary 26 rows; sinh bởi submission/tests/generate-excel-report.js; khớp 100%: 240 TCs = 210 AI [206 VALID, 4 INCOMPLETE fixed, 0 INVALID] + 30 Student-Extended, 148 PASS / 92 FAIL, 283/283 requests có X-Student-Id: 23120352, 611/827 assertions PASS, 26 bugs #1–#26); bảng tóm tắt tương ứng đã cập nhật tại submission/Main-Report.md §6.1 và submission/README.md §1; đồng thời bổ sung đủ 3 báo cáo Newman HTML (htmlextra) tại submission/tests/{fr02,fr09,fr17}/results/fr{02,09,17}-newman-report.html."
     },
     {
       "id": 20,
@@ -359,8 +359,8 @@
       "source": "§14–15, tr. 7–8; policies.md dòng 23",
       "mandatory": true,
       "acceptance_criteria": "README.md có đủ bảng tự đánh giá 4 tiêu chí (tổng 100 điểm) và thống kê chính xác: số lượng API (3), số test cases generated, added, executed, passed, failed và tổng số bugs khớp với Newman report & Excel.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "IN PROGRESS",
+      "evidence": "submission/README.md (đã hoàn thiện Test Summary Report khớp 100% Excel & Main-Report.md §6.1 cùng danh mục artifacts; chờ hoàn tất bảng tự chấm điểm 30+30+30+10=100 sau ID 20 và ID 24)."
     },
     {
       "id": 29,

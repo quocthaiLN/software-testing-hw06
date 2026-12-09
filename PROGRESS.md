@@ -180,3 +180,29 @@
 - Known risk or unresolved issue:
   - Còn các mục chưa hoàn tất cho các session tiếp theo: Bảng Excel Test Cases & Test Summary (`ID 19`), Thiết kế AI-driven API Test Generator Diagram & Pseudocode (`ID 20`), AI Critique 200–300 từ (`ID 24`), `README.md` tự đánh giá (`ID 28`), xuất PDF và đóng gói ZIP (`ID 25, 26, 29`).
 - Next best step: Thực hiện bảng Excel Test Cases & Test Summary (`ID 19`) và thiết kế AI-driven API Test Generator (`ID 20`).
+
+## Session 010
+- Date: 2026-12-09 (UTC+07:00)
+- Goal: Thực hiện yêu cầu **ID 19** — Tổng hợp toàn bộ **240 test cases** của cả 3 API (`FR-02`, `FR-09`, `FR-17`) cùng bảng Test Summary vào file Excel (`.xlsx`), đưa bảng tóm tắt vào `Main-Report.md` và `README.md`; đồng thời bổ sung đầy đủ 3 báo cáo **Newman HTML (`htmlextra`)** còn bỏ sót ở Bước 4 (`ID 6`, `ID 10`, `ID 14`, `ID 16`).
+- Completed:
+  - Nâng cấp 3 script tự động hóa (`tests/fr02/run-fr02-newman.js`, `tests/fr09/run-fr09-newman.js`, `tests/fr17/run-fr17-newman.js`) bổ sung reporter `htmlextra` và chạy thực tế toàn bộ 3 bộ kiểm thử trên SUT cục bộ `http://localhost:3000`, xuất 3 báo cáo Newman HTML nguyên bản:
+    - `submission/tests/fr02/results/fr02-newman-report.html` (`1.1 MB`, `49/49` requests có `X-Student-Id: 23120352`, `84/93` assertions PASS, `28/40` PASS / `12` FAIL).
+    - `submission/tests/fr09/results/fr09-newman-report.html` (`2.3 MB`, `93/93` requests có `X-Student-Id: 23120352`, `237/326` assertions PASS, `45/80` PASS / `35` FAIL).
+    - `submission/tests/fr17/results/fr17-newman-report.html` (`4.2 MB`, `141/141` requests có `X-Student-Id: 23120352`, `290/408` assertions PASS, `75/120` PASS / `45` FAIL).
+  - Xây dựng script `submission/tests/generate-excel-report.js` (dùng `exceljs`) và xuất file Excel **`submission/EShop-API-Test-Cases-and-Summary.xlsx`** (`57 KB`) gồm 5 sheets có định dạng màu trạng thái, bộ lọc và công thức động (`COUNTIF`, `COUNTIFS`, `SUM`):
+    1. `Test Summary` (Tổng quan theo 3 API / 6 Endpoints, phân bổ theo 5 kỹ thuật kiểm thử, tổng hợp 26 bugs).
+    2. `FR-02 Test Cases` (`40` TCs — gồm 4 case `INCOMPLETE` đã sửa & 5 case Student-Extended).
+    3. `FR-09 Test Cases` (`80` TCs — gồm 70 AI `VALID` & 10 case Student-Extended).
+    4. `FR-17 Test Cases` (`120` TCs — gồm 105 AI `VALID` & 15 case Student-Extended).
+    5. `Bug Summary` (`26` bugs thực tế kèm link trực tiếp GitHub Issues `#1`–`#26`).
+  - Cập nhật `submission/Main-Report.md` (§3.4.1, §4.4, §5.4, §6.1 bảng Test Summary đầy đủ, §6.2 dòng 11 thêm `htmlextra`, §6.3 bổ sung 3 Newman HTML reports) và soạn `submission/README.md` (Test Summary Report khớp 100% Excel & `Main-Report.md` + danh mục artifacts).
+  - Đánh dấu `ID 19` → `DONE`, `ID 28` → `IN PROGRESS` trong `submission/requirements-list.json` và ghi nhật ký Session 010 vào `submission/AI-Audit-Report.md`.
+- Verification run:
+  - Xác nhận cả 3 file `*-newman-report.html` đều chứa `localhost:3000` (`90`, `178`, `282` lần) và `23120352` (`46`, `91`, `142` lần), số liệu PASS/FAIL khớp 100% giữa Newman raw JSON, HTML report, Excel và Markdown (`240 TCs = 148 PASS / 92 FAIL`, `611/827` assertions, `283/283` requests, `26` bugs).
+  - Đọc ngược `EShop-API-Test-Cases-and-Summary.xlsx` bằng `exceljs` xác nhận đủ 5 sheets (`22`, `41`, `81`, `121`, `27` rows) và tổng phân bổ kỹ thuật đúng `79 + 49 + 52 + 30 + 30 = 240`.
+  - Kiểm tra JSON hợp lệ của `submission/requirements-list.json`.
+- Commits: Tạo commit hoàn tất Newman HTML reports & Excel Test Summary (`ID 19, 6, 10, 14, 16, 23`) và đẩy lên `main`.
+- Files or artifacts updated: `submission/tests/{fr02,fr09,fr17}/run-fr*-newman.js`, `submission/tests/{fr02,fr09,fr17}/results/fr*-newman-report.html`, `submission/tests/generate-excel-report.js`, `submission/EShop-API-Test-Cases-and-Summary.xlsx`, `submission/Main-Report.md`, `submission/README.md`, `submission/requirements-list.json`, `submission/AI-Audit-Report.md`, `submission/PROGRESS.md`.
+- Known risk or unresolved issue:
+  - Các mục bắt buộc còn lại cho những session tiếp theo: Thiết kế AI-driven API Test Generator Diagram tự vẽ & Pseudocode (`ID 20`), AI Critique 200–300 từ (`ID 24`), hoàn thiện bảng tự chấm điểm trong `README.md` (`ID 28`), xuất `git-log.txt` (`ID 25`), xuất các file PDF (`Main-Report.pdf`, `AI-Audit-Report.pdf`, `AI-Critique-Report.pdf`) và đóng gói ZIP (`ID 29`).
+- Next best step: Thực hiện thiết kế AI-driven API Test Generator — sơ đồ tự vẽ & pseudocode (`ID 20`).
