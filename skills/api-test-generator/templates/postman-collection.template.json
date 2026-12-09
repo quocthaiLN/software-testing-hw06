@@ -1,0 +1,167 @@
+{
+  "info": {
+    "_postman_id": "00000000-0000-4000-8000-000000000001",
+    "name": "{{FEATURE_ID}}: {{FEATURE_NAME}}",
+    "description": "Data-driven Postman API Test Collection (v2.1.0). Seed isolated DB data via `node <feature>-db-manager.js seed --export-env postman/<Env>.postman_environment.json` before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Collection-level Pre-request Script (Traceability & HMAC Request Signing)",
+          "const customClientId = pm.environment.get(\"studentId\") || pm.environment.get(\"clientId\") || \"\";",
+          "const signingSecret = pm.environment.get(\"signingSecret\") || \"default-signing-secret\";",
+          "const requestId = \"req-\" + Date.now() + \"-\" + Math.floor(Math.random() * 100000);",
+          "const timestamp = new Date().toISOString();",
+          "const method = pm.request.method;",
+          "const reqPath = \"/\" + pm.request.url.path.join(\"/\");",
+          "const payloadToSign = [method, reqPath, timestamp, customClientId].join(\":\");",
+          "const signature = CryptoJS.HmacSHA256(payloadToSign, signingSecret).toString(CryptoJS.enc.Hex);",
+          "",
+          "if (customClientId) {",
+          "  pm.request.headers.upsert({ key: \"X-Student-Id\", value: customClientId });",
+          "}",
+          "pm.request.headers.upsert({ key: \"X-Request-Id\", value: requestId });",
+          "pm.request.headers.upsert({ key: \"X-Request-Timestamp\", value: timestamp });",
+          "pm.request.headers.upsert({ key: \"X-Request-Signature\", value: signature });",
+          "",
+          "pm.environment.set(\"lastRequestId\", requestId);",
+          "pm.environment.set(\"lastRequestTimestamp\", timestamp);",
+          "pm.environment.set(\"lastRequestSignature\", signature);",
+          "console.log(\"[Pre-request] \" + pm.info.requestName + \" | ID: \" + requestId);"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - GET /api/resources",
+      "description": "Endpoint folder organized into 5 testing-technique subfolders.",
+      "item": [
+        {
+          "name": "01 - Domain Partitioning & BVA",
+          "item": [
+            {
+              "name": "{{FEATURE_PREFIX}}-GET-TC01 - Admin retrieves isolated active resource",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Per-request Pre-request Script: Dynamic JWT & DB Placeholder Resolution",
+                      "const tcId = \"{{FEATURE_PREFIX}}-GET-TC01\";",
+                      "const jwtSecret = pm.environment.get(\"jwtSecret\") || \"replace_with_sut_secret\";",
+                      "const userIds = JSON.parse(pm.environment.get(\"userIdsJson\") || \"{}\");",
+                      "const userRoles = JSON.parse(pm.environment.get(\"userRolesJson\") || \"{}\");",
+                      "const entityIds = JSON.parse(pm.environment.get(\"entityIdsJson\") || \"{}\");",
+                      "pm.variables.set(\"tcId\", tcId);",
+                      "",
+                      "function b64url(wordArray) {",
+                      "  return CryptoJS.enc.Base64.stringify(wordArray).replace(/=+$/, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");",
+                      "}",
+                      "function signHs256Jwt(payloadObj, secret) {",
+                      "  const h = b64url(CryptoJS.enc.Utf8.parse(JSON.stringify({ alg: \"HS256\", typ: \"JWT\" })));",
+                      "  const p = b64url(CryptoJS.enc.Utf8.parse(JSON.stringify(payloadObj)));",
+                      "  const s = b64url(CryptoJS.HmacSHA256(h + \".\" + p, secret));",
+                      "  return h + \".\" + p + \".\" + s;",
+                      "}",
+                      "function makeAlgNoneJwt(payloadObj) {",
+                      "  const h = b64url(CryptoJS.enc.Utf8.parse(JSON.stringify({ alg: \"none\", typ: \"JWT\" })));",
+                      "  const p = b64url(CryptoJS.enc.Utf8.parse(JSON.stringify(payloadObj)));",
+                      "  return h + \".\" + p + \".\";",
+                      "}",
+                      "function resolvePathPlaceholders(p) {",
+                      "  return String(p)",
+                      "    .replace(/\\$ENTITY_ID:([^/?#&]+)/g, (_, key) => String(entityIds[key] !== undefined ? entityIds[key] : -1))",
+                      "    .replace(/\\$USER_ID:([^/?#&]+)/g, (_, email) => String(userIds[email] !== undefined ? userIds[email] : -1));",
+                      "}",
+                      "",
+                      "const resolvedPath = resolvePathPlaceholders(\"/api/resources\");",
+                      "pm.variables.set(\"resolvedPathNoSlash\", resolvedPath.replace(/^\\/+/, \"\"));",
+                      "",
+                      "// Build Authorization header according to authCfg.mode",
+                      "const authCfg = { \"mode\": \"valid_admin\", \"userEmail\": \"feat_get_tc01@test.local\" };",
+                      "const nowSec = Math.floor(Date.now() / 1000);",
+                      "const uid = authCfg.userEmail ? (userIds[authCfg.userEmail] || 1) : 1;",
+                      "const dbRole = authCfg.userEmail ? (userRoles[authCfg.userEmail] || \"user\") : \"user\";",
+                      "let authHeaderValue = null;",
+                      "if (authCfg.mode === \"valid_admin\" || authCfg.mode === \"valid_user\") {",
+                      "  authHeaderValue = \"Bearer \" + signHs256Jwt({ id: uid, email: authCfg.userEmail, role: dbRole, iat: nowSec, exp: nowSec + 3600 }, jwtSecret);",
+                      "} else if (authCfg.mode === \"expired_jwt\") {",
+                      "  authHeaderValue = \"Bearer \" + signHs256Jwt({ id: uid, email: authCfg.userEmail, role: dbRole, iat: nowSec - 7200, exp: nowSec - 3600 }, jwtSecret);",
+                      "} else if (authCfg.mode === \"invalid_signature\") {",
+                      "  authHeaderValue = \"Bearer \" + signHs256Jwt({ id: uid, email: authCfg.userEmail, role: dbRole, iat: nowSec, exp: nowSec + 3600 }, \"wrong_secret\");",
+                      "} else if (authCfg.mode === \"alg_none\") {",
+                      "  authHeaderValue = \"Bearer \" + makeAlgNoneJwt({ id: uid, email: authCfg.userEmail, role: dbRole, iat: nowSec, exp: nowSec + 3600 });",
+                      "} else if (authCfg.mode === \"basic_scheme_jwt\") {",
+                      "  authHeaderValue = \"Basic \" + signHs256Jwt({ id: uid, email: authCfg.userEmail, role: dbRole, iat: nowSec, exp: nowSec + 3600 }, jwtSecret);",
+                      "} else if (authCfg.mode === \"raw_jwt_no_prefix\") {",
+                      "  authHeaderValue = signHs256Jwt({ id: uid, email: authCfg.userEmail, role: dbRole, iat: nowSec, exp: nowSec + 3600 }, jwtSecret);",
+                      "} else if (authCfg.mode === \"empty_bearer\") {",
+                      "  authHeaderValue = \"Bearer \";",
+                      "} else if (authCfg.mode === \"orphan_admin_jwt\") {",
+                      "  authHeaderValue = \"Bearer \" + signHs256Jwt({ id: 999991, email: \"deleted@test.local\", role: \"admin\", iat: nowSec, exp: nowSec + 3600 }, jwtSecret);",
+                      "} else if (authCfg.mode === \"downgraded_admin_jwt\") {",
+                      "  authHeaderValue = \"Bearer \" + signHs256Jwt({ id: uid, email: authCfg.userEmail, role: \"admin\", iat: nowSec, exp: nowSec + 3600 }, jwtSecret);",
+                      "}",
+                      "if (authHeaderValue !== null) pm.request.headers.upsert({ key: \"Authorization\", value: authHeaderValue });",
+                      "else pm.request.headers.remove(\"Authorization\");"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Post-response Test Script (Status, Content-Type, Business Logic & Ajv Schema)",
+                      "const tcId = pm.variables.get(\"tcId\");",
+                      "const rawText = pm.response.text();",
+                      "let jsonData = null;",
+                      "let jsonParseError = null;",
+                      "try { jsonData = pm.response.json(); } catch (err) { jsonParseError = err; }",
+                      "",
+                      "pm.test(\"[\" + tcId + \"] Status code is in [200]\", function () {",
+                      "  pm.expect([200], \"Actual: \" + pm.response.code + \", body: \" + rawText.slice(0, 300)).to.include(pm.response.code);",
+                      "});",
+                      "",
+                      "pm.test(\"[\" + tcId + \"] Content-Type includes application/json\", function () {",
+                      "  pm.expect((pm.response.headers.get(\"Content-Type\") || \"\").toLowerCase()).to.include(\"application/json\");",
+                      "});",
+                      "",
+                      "pm.test(\"[\" + tcId + \"] Response matches JSON Schema (Draft-07)\", function () {",
+                      "  pm.expect(jsonParseError, \"Response must be valid JSON\").to.be.null;",
+                      "  const Ajv = require(\"ajv\");",
+                      "  const ajv = new Ajv({ allErrors: true, logger: false });",
+                      "  const schema = { type: \"array\", items: { type: \"object\", required: [\"id\"] } };",
+                      "  const validate = ajv.compile(schema);",
+                      "  pm.expect(validate(jsonData), JSON.stringify(validate.errors)).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/{{resolvedPathNoSlash}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["{{resolvedPathNoSlash}}"]
+                }
+              }
+            }
+          ]
+        },
+        { "name": "02 - State Transitions", "item": [] },
+        { "name": "03 - Security Testing", "item": [] },
+        { "name": "04 - Schema Validation", "item": [] },
+        { "name": "05 - Human-Extended Edge Cases", "item": [] }
+      ]
+    }
+  ]
+}

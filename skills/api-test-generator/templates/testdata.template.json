@@ -1,0 +1,196 @@
+{
+  "feature": "{{FEATURE_ID}}: {{FEATURE_NAME}}",
+  "endpoints": [
+    "GET /api/resources",
+    "POST /api/admin/resources",
+    "DELETE /api/admin/resources/:id"
+  ],
+  "baseUrl": "http://localhost:3000",
+  "customMeta": {
+    "studentId": "{{OPTIONAL_STUDENT_ID}}"
+  },
+  "totalTestCases": 3,
+  "perApiCount": {
+    "list-entities": 1,
+    "create-entity": 1,
+    "delete-entity": 1
+  },
+  "testCases": [
+    {
+      "id": "{{FEATURE_PREFIX}}-GET-TC01",
+      "api": "list-entities",
+      "endpoint": "GET /api/resources",
+      "method": "GET",
+      "path": "/api/resources",
+      "category": "Domain Partitioning & BVA",
+      "technique": "Domain Partitioning (Valid - Active Record)",
+      "requirementRef": "{{SPEC_REF}}",
+      "title": "Admin retrieves resource list containing an isolated valid active record",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "feat_get_tc01@test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "GET TC01 Admin",
+            "email": "feat_get_tc01@test.local",
+            "password": "Password123!",
+            "role": "admin"
+          }
+        ],
+        "entities": [
+          {
+            "key": "FEAT_GET_TC01",
+            "status": "active",
+            "value": 10,
+            "expired_at": "2099-12-31"
+          }
+        ],
+        "childRecords": []
+      },
+      "cleanupKeys": [],
+      "request": {
+        "query": {},
+        "headers": {},
+        "body": null
+      },
+      "expected": {
+        "status": [200],
+        "isArray": true,
+        "containsKeys": ["FEAT_GET_TC01"],
+        "itemMatch": {
+          "key": "FEAT_GET_TC01",
+          "status": "active",
+          "value": 10
+        },
+        "schemaRef": "entityListSchema",
+        "description": "200 OK; returns JSON array containing FEAT_GET_TC01 with exact fields."
+      },
+      "dbPostCheck": null
+    },
+    {
+      "id": "{{FEATURE_PREFIX}}-POST-TC26",
+      "api": "create-entity",
+      "endpoint": "POST /api/admin/resources",
+      "method": "POST",
+      "path": "/api/admin/resources",
+      "category": "Security Testing",
+      "technique": "RBAC - Vertical Privilege Escalation (Normal User)",
+      "requirementRef": "SEC-03",
+      "title": "Non-admin user attempting to create resource is rejected with 403 Forbidden",
+      "auth": {
+        "mode": "valid_user",
+        "userEmail": "feat_post_tc26@test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "POST TC26 Regular User",
+            "email": "feat_post_tc26@test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "entities": [],
+        "childRecords": []
+      },
+      "cleanupKeys": ["FEAT_POST_TC26"],
+      "request": {
+        "query": {},
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "key": "FEAT_POST_TC26",
+          "value": 10,
+          "expired_at": "2099-12-31"
+        }
+      },
+      "expected": {
+        "status": [403],
+        "schemaRef": "apiErrorSchema",
+        "description": "403 Forbidden; regular user cannot create admin resources and no row is inserted."
+      },
+      "dbPostCheck": {
+        "entityExists": [
+          {
+            "key": "FEAT_POST_TC26",
+            "expectedExists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "{{FEATURE_PREFIX}}-DEL-TC36",
+      "api": "delete-entity",
+      "endpoint": "DELETE /api/admin/resources/:id",
+      "method": "DELETE",
+      "path": "/api/admin/resources/$ENTITY_ID:FEAT_DEL_TC36",
+      "category": "Human-Extended Edge Cases",
+      "technique": "State Transition - Referential Integrity (Orphaned Child Records)",
+      "requirementRef": "DB Referential Integrity",
+      "title": "Deleting a parent resource with child usage records removes both parent and dependent children",
+      "auth": {
+        "mode": "valid_admin",
+        "userEmail": "feat_del_tc36@test.local"
+      },
+      "dbSeed": {
+        "users": [
+          {
+            "name": "DEL TC36 Admin",
+            "email": "feat_del_tc36@test.local",
+            "password": "Password123!",
+            "role": "admin"
+          },
+          {
+            "name": "DEL TC36 Buyer",
+            "email": "feat_del_tc36_u1@test.local",
+            "password": "Password123!",
+            "role": "user"
+          }
+        ],
+        "entities": [
+          {
+            "key": "FEAT_DEL_TC36",
+            "status": "active",
+            "value": 50,
+            "expired_at": "2099-12-31"
+          }
+        ],
+        "childRecords": [
+          {
+            "entityKey": "FEAT_DEL_TC36",
+            "userEmail": "feat_del_tc36_u1@test.local",
+            "count": 2
+          }
+        ]
+      },
+      "cleanupKeys": ["FEAT_DEL_TC36"],
+      "request": {
+        "query": {},
+        "headers": {},
+        "body": null
+      },
+      "expected": {
+        "status": [200, 204],
+        "description": "200/204; parent entity deleted and zero orphaned child records remain."
+      },
+      "dbPostCheck": {
+        "entityExists": [
+          {
+            "key": "FEAT_DEL_TC36",
+            "expectedExists": false
+          }
+        ],
+        "childCountByUser": [
+          {
+            "userEmail": "feat_del_tc36_u1@test.local",
+            "expectedCount": 0
+          }
+        ],
+        "tableIntact": true
+      }
+    }
+  ]
+}

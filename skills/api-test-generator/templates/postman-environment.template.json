@@ -1,0 +1,67 @@
+{
+  "id": "00000000-0000-4000-8000-000000000002",
+  "name": "{{SUT_NAME}} Local - {{FEATURE_ID}}",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "studentId",
+      "value": "{{OPTIONAL_STUDENT_ID}}",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "signingSecret",
+      "value": "{{HMAC_SIGNING_SECRET}}",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "jwtSecret",
+      "value": "{{SUT_JWT_SECRET}}",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "userIdsJson",
+      "value": "{}",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "userRolesJson",
+      "value": "{}",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "entityIdsJson",
+      "value": "{}",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "lastRequestId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "lastRequestTimestamp",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "lastRequestSignature",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}
