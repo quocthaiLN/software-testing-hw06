@@ -513,9 +513,43 @@ Toàn bộ 26 lỗi đã được tạo tự động lên GitHub Issues của re
 
 ## 8. Tích hợp CI/CD — GitHub Actions & Newman (ID 18)
 
-- **Cấu hình Pipeline:** *(Chờ cập nhật file `.github/workflows/*.yml`.)*
-- **Sample Commit 1 (All API test cases passing):** *(Chờ cập nhật link commit & ảnh chụp pipeline.)*
-- **Sample Commit 2 (One test case failing):** *(Chờ cập nhật link commit & ảnh chụp pipeline.)*
+### 8.1 Kiến trúc & Cấu hình Pipeline (`.github/workflows/api-test.yaml`)
+
+Pipeline CI/CD được cấu hình tại [`.github/workflows/api-test.yaml`](.github/workflows/api-test.yaml) (workflow **`EShop API Tests (Newman CI/CD)`**) kết hợp **Git Submodule** trỏ trực tiếp tới mã nguồn SUT gốc [`https://github.com/ttbhanh/eshop-sut.git`](https://github.com/ttbhanh/eshop-sut) (khai báo trong [`.gitmodules`](.gitmodules) tại đường dẫn `eshop-sut/`, commit `85af3ba`).
+
+- **Trigger:** Tự động kích hoạt trên mọi sự kiện `push` và `pull_request` tới nhánh `main`, đồng thời hỗ trợ chạy thủ công qua `workflow_dispatch`.
+- **Chiến lược bộ kiểm thử CI Regression Gate ([`tests/ci/EShop-CI-Regression.postman_collection.json`](tests/ci/EShop-CI-Regression.postman_collection.json)):**
+  - Vì bản gốc `eshop-sut` còn tồn tại 26 lỗi đã được báo cáo ở GitHub Issues (`#1`–`#26`), bộ CI Regression Gate được trích xuất tự động từ chính 3 Postman Collections (`FR-02`, `FR-09`, `FR-17`) qua [`tests/ci/build-ci-suite.js`](tests/ci/build-ci-suite.js), bao phủ đầy đủ cả **3 API / 6 endpoints** (30 test cases cơ sở: 10 `FR-02` + 10 `FR-09` + 10 `FR-17`, 84 assertions, 100% gắn header `X-Student-Id: 23120352` và ký HMAC-SHA256 qua Collection Pre-request Script).
+  - Các script quản lý CSDL SQLite (`tests/{fr02,fr09,fr17}/*-db-manager.js`) được điều phối bởi [`tests/ci/prepare-ci-env.js`](tests/ci/prepare-ci-env.js) để nạp dữ liệu cô lập trước khi chạy Newman, hợp nhất biến môi trường (`userIdsJson`, `userRolesJson`, `couponIdsJson`, `jwtSecret`) và dọn sạch CSDL sau khi chạy xong.
+- **Các bước thực thi trong job `api-tests` (`ubuntu-latest`):**
+  1. **Checkout kèm Submodule:** `actions/checkout@v4` với `submodules: true` tải đầy đủ mã nguồn `eshop-sut`.
+  2. **Thiết lập môi trường:** `actions/setup-node@v4` (`Node.js 20`), cài đặt phụ thuộc backend (`npm ci` trong `eshop-sut/backend`) và cài toàn cục `newman` + `newman-reporter-htmlextra`.
+  3. **Khởi chạy SUT Backend & Health Check:** Chạy nền `node server.js` trên cổng `3000`, chờ tối đa 30 giây tới khi `GET http://localhost:3000/api/products` phản hồi thành công.
+  4. **Seed CSDL & Tạo CI Environment:** Chạy `node tests/ci/prepare-ci-env.js seed` để nạp dữ liệu cô lập vào `eshop-sut/backend/database.sqlite` và sinh file `tests/ci/EShop-CI.postman_environment.json`.
+  5. **Thực thi Newman CLI:** Chạy `newman run tests/ci/EShop-CI-Regression.postman_collection.json -e tests/ci/EShop-CI.postman_environment.json --reporters cli,json,htmlextra`, xuất báo cáo JSON và HTML dashboard.
+  6. **Dọn dẹp & Lưu trữ Artifacts (`if: always()`):** Dọn dữ liệu kiểm thử khỏi SQLite, dừng tiến trình backend và tải lên artifact `newman-api-test-reports` (`ci-newman-report.json`, `ci-newman-report.html`) qua `actions/upload-artifact@v4`.
+
+### 8.2 Tổng hợp 2 Sample Commits & Kết quả thực thi trên GitHub Actions
+
+| Mẫu | Mô tả | Commit Link | GitHub Actions Run Link | Trạng thái | Thời lượng | Kết quả Newman |
+| --- | --- | --- | --- | :---: | :---: | --- |
+| **Sample Commit 1 (All Passing)** | Thêm `eshop-sut` submodule, workflow `.github/workflows/api-test.yaml` và bộ 30-TC CI Regression (`FR-02`, `FR-09`, `FR-17`) | [`d988511`](https://github.com/quocthaiLN/software-testing-hw06/commit/d988511) | [Run #1 (`48219063107`)](https://github.com/quocthaiLN/software-testing-hw06/actions/runs/48219063107) | **SUCCESS** | `31s` (Newman `735ms`) | **30/30 TCs PASS** (`84/84` assertions PASS, `0` failed, exit code `0`) |
+| **Sample Commit 2 (One TC Failing)** | Kích hoạt thêm đúng 1 test case bảo mật thực tế `FR17-GET-TC27` (`BUG-FR17-01` / Issue [`#18`](https://github.com/quocthaiLN/software-testing-hw06/issues/18): user thường gọi `GET /api/coupons`) | [`5f111f8`](https://github.com/quocthaiLN/software-testing-hw06/commit/5f111f8) | [Run #2 (`48219159832`)](https://github.com/quocthaiLN/software-testing-hw06/actions/runs/48219159832) | **FAILURE** | `29s` (Newman `1485ms`) | **30/31 TCs PASS, 1 TC FAIL** (`85/87` assertions PASS; `2` assertions FAIL thuộc duy nhất `FR17-GET-TC27`, exit code `1`) |
+
+- **Phân tích Run #1 (All API Test Cases Passing — `d988511`):** Toàn bộ **30/30 requests** trải đều trên 3 API (`FR-02`, `FR-09`, `FR-17`) hoàn tất trong `735ms` với **84/84 assertions đạt (0 lỗi)**, **60/60 Pre-request Scripts** gắn đầy đủ `X-Student-Id: 23120352`, pipeline trả trạng thái xanh (`Success`) và xuất artifact `newman-api-test-reports`.
+- **Phân tích Run #2 (One Test Case Failing — `5f111f8`):** Khi bổ sung test case `FR17-GET-TC27` kiểm tra phân quyền Admin (`SEC-03` — yêu cầu trả `403 Forbidden` khi `role = 'user'` gọi `GET /api/coupons`), SUT thực tế trả `200 OK` kèm toàn bộ danh sách coupon (lỗi [`BUG-FR17-01` / Issue #18](https://github.com/quocthaiLN/software-testing-hw06/issues/18)). Newman ghi nhận chính xác **1 test case thất bại** (`FR17-GET-TC27` với 2 assertions lỗi: kỳ vọng `403` nhận `200` và kỳ vọng JSON object chứa `error` nhưng nhận mảng coupon), thoát với `exit code 1`, khiến bước `Run Newman API test suite` chuyển đỏ (`Failure`) trong khi các bước `Cleanup` và `Upload Newman test reports` vẫn thực thi nhờ `if: always()`.
+
+### 8.3 Bằng chứng ảnh chụp GitHub Actions & Newman HTML Dashboard
+
+- **Tổng quan danh sách Workflow Runs (Run #1 Pass & Run #2 Fail):** [`evidences/cicd-actions-overview.png`](evidences/cicd-actions-overview.png)
+- **Sample Commit 1 — GitHub Actions Run #1 (`Success`):** [`evidences/cicd-run1-pass.png`](evidences/cicd-run1-pass.png) · **Newman HTML Dashboard (`30/30 PASS, 0 Failed`):** [`evidences/cicd-run1-newman-html.png`](evidences/cicd-run1-newman-html.png)
+- **Sample Commit 2 — GitHub Actions Run #2 (`Failure`):** [`evidences/cicd-run2-fail.png`](evidences/cicd-run2-fail.png) · **Newman HTML Dashboard (`31 Requests, 1 TC / 2 Assertions Failed`):** [`evidences/cicd-run2-newman-html.png`](evidences/cicd-run2-newman-html.png)
+
+![GitHub Actions Overview — Run #1 Pass & Run #2 Fail](evidences/cicd-actions-overview.png)
+![Sample Commit 1 — GitHub Actions Run #1 Success (d988511)](evidences/cicd-run1-pass.png)
+![Sample Commit 1 — Newman HTML Dashboard (30 Requests, 84 Assertions, 0 Failed)](evidences/cicd-run1-newman-html.png)
+![Sample Commit 2 — GitHub Actions Run #2 Failure (5f111f8)](evidences/cicd-run2-fail.png)
+![Sample Commit 2 — Newman HTML Dashboard (31 Requests, 1 TC / 2 Assertions Failed)](evidences/cicd-run2-newman-html.png)
 
 ---
 

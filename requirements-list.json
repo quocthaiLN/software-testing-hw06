@@ -249,8 +249,8 @@
       "source": "§6, §14, tr. 5, 7",
       "mandatory": true,
       "acceptance_criteria": "Workflow tự động khởi chạy SUT backend, nạp DB và chạy Newman; báo cáo CI/CD mô tả rõ cấu hình và cung cấp đủ 2 sample commits thực tế kèm ảnh chụp & đường dẫn: (1) commit có toàn bộ API test cases passing, (2) commit có đúng 1 test case failing.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "Đã tích hợp Git submodule eshop-sut (https://github.com/ttbhanh/eshop-sut.git tại commit 85af3ba), cấu hình workflow submission/.github/workflows/api-test.yaml chạy GitHub Actions + Newman (cli, json, htmlextra) cùng bộ CI Regression 30 TCs phủ đủ 3 API (FR-02, FR-09, FR-17) qua submission/tests/ci/{build-ci-suite.js,prepare-ci-env.js,EShop-CI-Regression.postman_collection.json}. Đã thực thi thực tế 2 sample commits trên GitHub Actions: (1) Sample Commit 1 d988511 — Run #1 (https://github.com/quocthaiLN/software-testing-hw06/actions/runs/48219063107) SUCCESS 30/30 TCs PASS (84/84 assertions, 0 failed); (2) Sample Commit 2 5f111f8 — Run #2 (https://github.com/quocthaiLN/software-testing-hw06/actions/runs/48219159832) FAILURE 30/31 TCs PASS & 1 TC FAIL (FR17-GET-TC27 / BUG-FR17-01 Issue #18, 2 failed assertions, exit code 1). Đã báo cáo đầy đủ tại submission/Main-Report.md §8 kèm 5 ảnh chụp bằng chứng (submission/evidences/cicd-*.png)."
     },
     {
       "id": 19,

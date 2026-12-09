@@ -779,3 +779,38 @@ SESSION 8:
 Đã kiểm tra trực tiếp 3 Postman Collections (`FR-02`, `FR-09`, `FR-17`) và 3 Postman Environments trong `submission/tests/`, sau đó:
 1. Cập nhật mục **§6.2 Danh sách tính năng Postman đã sử dụng (ID 17)** trong `submission/Main-Report.md` với bảng 11 nhóm tính năng Postman & Newman đã sử dụng thực tế kèm minh chứng file và số liệu (275 request items, 550 lần thực thi Pre-request Script, 827 assertions, `Ajv` Draft-07, `pm.sendRequest`, `CryptoJS`, Collection Runner GUI, Postman Console, Newman CLI).
 2. Cập nhật `ID 17` → `DONE` trong `submission/requirements-list.json`, bổ sung nhật ký Session 008 vào `submission/PROGRESS.md` và `submission/AI-Audit-Report.md`, sau đó tạo Git commit kết thúc Session 008.
+
+---
+
+### 30. Session 009 — Prompt 1
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon Medium)
+- **Date and time:** 2026-12-09 10:06 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 9: tích hợp CI/CD bằng GitHub Actions
+Yêu cầu:
+- Requirement id: 18
+- Viết file api-test.yaml tại .github/workflows/
+- Sử dụng submodule để lấy mã nguồn của eshop-sut phục vụ cho việc dựng backend. Link github của submodule tại https://github.com/ttbhanh/eshop-sut
+
+Yêu cầu gốc:
+Integrate into CI/CD. Add your API test cases to a CI/CD pipeline for the
+SUT (for example, run Newman in GitHub Actions in your repository), and
+write a short CI/CD report describing the pipeline configuration and the two
+runs below, with screenshots and links. Provide two sample commits: one
+whose pipeline run shows all API test cases passing, and another whose
+pipeline run shows one test case failing
+```
+
+- **The AI output:**
+
+Đã hoàn tất tích hợp CI/CD GitHub Actions + Newman (`ID 18`):
+1. Thêm Git submodule `eshop-sut` (`https://github.com/ttbhanh/eshop-sut.git`, commit `85af3ba`) vào `submission/eshop-sut` và cập nhật `tests/{fr02,fr09,fr17}/*-db-manager.js` để phân giải linh hoạt đường dẫn `eshop-sut` trên cả môi trường cục bộ và GitHub Actions.
+2. Xây dựng bộ CI Regression Suite (`submission/tests/ci/{build-ci-suite.js,prepare-ci-env.js,EShop-CI-Regression.postman_collection.json}`) gồm 30 test cases thực tế từ cả 3 API (`FR-02`, `FR-09`, `FR-17`, 100% gắn header `X-Student-Id: 23120352`) và viết workflow `submission/.github/workflows/api-test.yaml`.
+3. Thực thi thực tế 2 sample commits trên GitHub Actions:
+   - **Sample Commit 1 (`d988511`):** Run `#1` (`48219063107`) — **SUCCESS** (`30/30 TCs PASS`, `84/84` assertions PASS, `0` failed).
+   - **Sample Commit 2 (`5f111f8`):** Run `#2` (`48219159832`) — **FAILURE** (`30/31 TCs PASS`, đúng **1 TC FAIL**: `FR17-GET-TC27` / `BUG-FR17-01` Issue `#18`, `2` assertions failed, exit code `1`).
+4. Thu thập 5 ảnh chụp bằng chứng (`submission/evidences/cicd-*.png` gồm tổng quan Actions, Run #1 Pass, Run #2 Fail và 2 Newman HTML Dashboards), hoàn thiện báo cáo CI/CD tại `submission/Main-Report.md` §8, đánh dấu `ID 18` → `DONE` trong `submission/requirements-list.json`, cập nhật `submission/PROGRESS.md` và khôi phục baseline xanh trên nhánh `main`.
+

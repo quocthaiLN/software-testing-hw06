@@ -159,3 +159,24 @@
 - Known risk or unresolved issue:
   - Còn các mục chưa hoàn tất cho các session tiếp theo: CI/CD GitHub Actions (`ID 18`), Test Summary & Excel (`ID 19`), AI-driven API Test Generator Diagram & Pseudocode (`ID 20`), AI Critique 200–300 từ (`ID 24`), và Tự đánh giá (`ID 28`).
 - Next best step: Thực hiện tích hợp CI/CD GitHub Actions + Newman (`ID 18`) và tổng hợp bảng Test Summary (`ID 19`).
+
+## Session 009
+- Date: 2026-12-09 (UTC+07:00)
+- Goal: Thực hiện yêu cầu **ID 18** — Tích hợp CI/CD bằng GitHub Actions (`.github/workflows/api-test.yaml`) kết hợp Git submodule `eshop-sut` (`https://github.com/ttbhanh/eshop-sut`), chạy Newman tự động với 2 sample commits (1 run tất cả PASS, 1 run có đúng 1 test case FAIL), thu thập ảnh chụp & đường dẫn, cập nhật `Main-Report.md` §8, `requirements-list.json`, `AI-Audit-Report.md` và `PROGRESS.md`.
+- Completed:
+  - Thêm Git submodule `eshop-sut` (`https://github.com/ttbhanh/eshop-sut.git`, commit `85af3ba`) vào `submission/eshop-sut` và `.gitmodules`.
+  - Cập nhật cơ chế phân giải đường dẫn `eshop-sut` trong `tests/{fr02,fr09,fr17}/*-db-manager.js` để hoạt động đồng nhất cả cục bộ lẫn trong GitHub Actions runner.
+  - Xây dựng bộ CI Regression Suite tại `submission/tests/ci/` (`build-ci-suite.js`, `prepare-ci-env.js`, `EShop-CI-Regression.postman_collection.json`) gồm **30 test cases** thực tế từ cả 3 API (`10 FR-02 + 10 FR-09 + 10 FR-17`, 84 assertions, 100% `X-Student-Id: 23120352`).
+  - Viết workflow `submission/.github/workflows/api-test.yaml` (`EShop API Tests (Newman CI/CD)`) tự động checkout submodule, cài đặt & khởi chạy `eshop-sut/backend`, seed SQLite, chạy Newman (`cli,json,htmlextra`), dọn dẹp DB và tải lên artifact `newman-api-test-reports`.
+  - Tạo & đẩy **2 sample commits** thực tế lên `main`:
+    - **Sample Commit 1 (`d988511` — All Passing):** Run `#1` (`48219063107`) **SUCCESS** (`31s`) — **30/30 TCs PASS**, `84/84` assertions PASS, `0` failed.
+    - **Sample Commit 2 (`5f111f8` — One TC Failing):** Kích hoạt thêm `FR17-GET-TC27` (`BUG-FR17-01` / Issue `#18`) — Run `#2` (`48219159832`) **FAILURE** (`29s`, exit code `1`) — **30/31 TCs PASS, đúng 1 TC FAIL** (`FR17-GET-TC27`, 2 assertions failed).
+  - Khôi phục `EShop-CI-Regression.postman_collection.json` về baseline 30-TC xanh, chụp 5 ảnh bằng chứng (`submission/evidences/cicd-*.png`), hoàn thiện `submission/Main-Report.md` §8, đánh dấu `ID 18` → `DONE` trong `submission/requirements-list.json`, và ghi nhật ký Session 009 vào `submission/AI-Audit-Report.md`.
+- Verification run:
+  - Chạy thực tế trên GitHub Actions: Run `#1` (`https://github.com/quocthaiLN/software-testing-hw06/actions/runs/48219063107`, `Success`) và Run `#2` (`https://github.com/quocthaiLN/software-testing-hw06/actions/runs/48219159832`, `Failure` do duy nhất `FR17-GET-TC27`).
+  - Kiểm tra JSON hợp lệ của `submission/requirements-list.json` và xác nhận trực quan 5 ảnh chụp trong `submission/evidences/cicd-*.png`.
+- Commits: `d988511` (Sample Commit 1 — All Passing), `5f111f8` (Sample Commit 2 — 1 TC Failing), và commit hoàn tất báo cáo & bằng chứng CI/CD Session 009 (`ID 18, 23`).
+- Files or artifacts updated: `submission/.gitmodules`, `submission/eshop-sut`, `submission/.gitignore`, `submission/.github/workflows/api-test.yaml`, `submission/tests/ci/*`, `submission/tests/{fr02,fr09,fr17}/*-db-manager.js`, `submission/evidences/cicd-*.png`, `submission/Main-Report.md`, `submission/requirements-list.json`, `submission/AI-Audit-Report.md`, `submission/PROGRESS.md`.
+- Known risk or unresolved issue:
+  - Còn các mục chưa hoàn tất cho các session tiếp theo: Bảng Excel Test Cases & Test Summary (`ID 19`), Thiết kế AI-driven API Test Generator Diagram & Pseudocode (`ID 20`), AI Critique 200–300 từ (`ID 24`), `README.md` tự đánh giá (`ID 28`), xuất PDF và đóng gói ZIP (`ID 25, 26, 29`).
+- Next best step: Thực hiện bảng Excel Test Cases & Test Summary (`ID 19`) và thiết kế AI-driven API Test Generator (`ID 20`).
