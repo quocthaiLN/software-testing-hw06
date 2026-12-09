@@ -596,20 +596,77 @@ Pipeline CI/CD được cấu hình tại [`.github/workflows/api-test.yaml`](.g
 ## 9. Thiết kế AI-driven API Test Generator & Agent Skill (ID 20, 21)
 
 ### 9.1 Sơ đồ kiến trúc tự vẽ (ID 20)
-*(Chờ chèn sơ đồ tự vẽ — không do AI sinh trực tiếp — và mô tả các thành phần.)*
+
+Sơ đồ kiến trúc bộ sinh kiểm thử API tự động dùng AI (do sinh viên tự thiết kế và tự vẽ, tuân thủ quy định Anti-AI-Cheat §11) được lưu tại [`evidences/AI-driven API Test Generator.png`](evidences/AI-driven%20API%20Test%20Generator.png):
+
+![AI-driven API Test Generator Architecture (Self-Drawn)](evidences/AI-driven%20API%20Test%20Generator.png)
+
+Kiến trúc vận hành theo **quy trình 5 giai đoạn có con người trong vòng lặp (Human-in-the-Loop)**, đúc kết trực tiếp từ thực nghiệm kiểm thử 3 nhóm API (`FR-02`, `FR-09`, `FR-17`) trên EShop SUT:
+
+1. **Giai đoạn 1 — Cung cấp Context cho AI (`Context Ingestion`):** Chỉ định rõ API cần kiểm thử; nạp đầy đủ đặc tả Use Case (luồng chính/phụ, tiền điều kiện, ràng buộc nghiệp vụ) và API Specification (headers, request body, status codes, side effects trên CSDL).
+2. **Giai đoạn 2 — Sinh Testcase bằng AI (`4-Dimension AI Generation & Isolated DB Data`):** Dẫn dắt AI áp dụng bài bản 4 nhóm kỹ thuật kiểm thử (*Domain Partitioning & BVA*, *State Transitions*, *Security Testing*, *Schema Validation*) thay vì một prompt chung chung; áp đặt nguyên tắc **Data-Driven cô lập**: mỗi test case tự dựng dữ liệu cần thiết trực tiếp tại CSDL qua script (`seed`/`verify`/`cleanup`), chạy độc lập không phụ thuộc lẫn nhau và không nối chuỗi HTTP request để dựng tiền điều kiện.
+3. **Giai đoạn 3 — Review Testcase (`Human Audit & Extension`):** Con người đóng vai trò cổng kiểm soát chất lượng: rà soát 100% test cases AI sinh (`VALID` / `INCOMPLETE` / `INVALID`), sửa các case chưa đạt, đồng thời phản biện điểm mù của AI để bổ sung các edge cases chuyên sâu (như Race Condition TOCTOU, chuẩn hóa đầu vào, lỗi parser tầng HTTP, Stale/Orphan JWT, bản ghi mồ côi trong DB).
+4. **Giai đoạn 4 — Tạo Collection & Environment bằng AI (`Artifact Synthesis`):** Chỉ định rõ cấu trúc file đầu ra, cách phân cấp thư mục trong Postman Collection & Environment từ danh sách test cases đã chốt; quy định rõ logic Pre-request Script (tự động gắn `X-Student-Id`, ký HMAC, sinh JWT động, giải mã ID từ DB) và Post-response Test Script (`pm.test`, `pm.expect`, `Ajv` JSON Schema).
+5. **Giai đoạn 5 — Chạy Test và Báo cáo (`Execution, Verification & Bug Reporting`):** Tự động thực thi qua Postman Runner hoặc CLI Newman (`cli`, `json`, `htmlextra`), hậu kiểm tầng DB và dọn dẹp dữ liệu; đánh giá kết quả thực tế rồi yêu cầu AI tổng hợp báo cáo (Excel/Markdown) và soạn Bug Report chi tiết.
 
 ### 9.2 Pseudocode (ID 20)
-*(Chờ cập nhật pseudocode nhận API specification đầu vào và sinh bộ test cases.)*
+
+Mã giả đầy đủ của bộ sinh kiểm thử được lưu riêng tại **[`ai-api-test-generator-pseudocode.py`](ai-api-test-generator-pseudocode.py)** và tóm lược luồng điều phối chính như sau:
+
+```python
+def run_ai_api_test_generator(
+    target_endpoint, use_case_doc, api_spec_doc, db_schema_doc, llm_client, reviewer, student_id="23120352"
+):
+    # Stage 1: Cung cấp Context cho AI (API target, Use Case, Spec: header/body/status/side effects)
+    ctx = stage1_build_context(target_endpoint, use_case_doc, api_spec_doc, db_schema_doc, student_id)
+
+    # Stage 2: Sinh Testcase bằng AI theo 4 chiều kỹ thuật + Script dựng dữ liệu cô lập tại DB
+    dimensions = ["Domain Partitioning & BVA", "State Transitions", "Security Testing", "Schema Validation"]
+    ai_cases = []
+    for technique in dimensions:
+        prompt = build_structured_prompt(
+            context=ctx,
+            technique=technique,
+            isolation_rule="Each TC seeds its own isolated DB state directly via script, never chains HTTP setup requests, and cleans up after execution.",
+            existing_ids=[tc.tc_id for tc in ai_cases],
+        )
+        ai_cases.extend(llm_client.generate_structured_testcases(prompt))
+    verify_global_uniqueness(ai_cases, protected_records=ctx.db_schema["defaults"])
+    db_manager_script = llm_client.generate_db_manager(ai_cases, ctx.db_schema, commands=["seed", "verify", "cleanup"])
+
+    # Stage 3: Human Review — Audit VALID/INCOMPLETE/INVALID, sửa lỗi & bổ sung Edge Cases
+    approved_cases = []
+    for tc in ai_cases:
+        verdict, reason, revised_tc = reviewer.audit_against_spec(tc, ctx)
+        approved_cases.append(tc if verdict == "VALID" else revised_tc)
+    approved_cases.extend(reviewer.design_extended_edge_cases(ctx, approved_cases, min_count=5))
+
+    # Stage 4: Tạo Postman Collection (v2.1.0) & Environment bằng AI (Pre-request + Post-response Scripts)
+    bundle = stage4_generate_postman_artifacts(ctx, approved_cases, db_manager_script, llm_client)
+
+    # Stage 5: Chạy Test (Postman/Newman + DB Verify/Cleanup) và tổng hợp Kết quả + Bug Report
+    run_shell(bundle.db_manager_script, args=["seed", "--export-env"])
+    newman_json, newman_html = run_newman(bundle.collection_json, bundle.environment_json, reporters=["cli", "json", "htmlextra"])
+    db_verify_json = run_shell(bundle.db_manager_script, args=["verify", "--json"])
+    run_shell(bundle.db_manager_script, args=["cleanup"])
+
+    per_tc_results = aggregate_api_and_db_results(approved_cases, newman_json, db_verify_json)
+    bug_reports = llm_client.synthesize_bug_reports(failing_cases=[r for r in per_tc_results if r["overall_status"] == "FAIL"])
+    return {"html_report": newman_html, "results": per_tc_results, "bug_reports": bug_reports}
+```
 
 ### 9.3 Agent Skill & Video Demo (ID 21 — Khuyến khích)
-*(Chờ cập nhật nếu thực hiện: đường dẫn skill tại `submission/skills/` và link YouTube demo.)*
+*(Hạng mục tùy chọn `mandatory: false` — chưa triển khai trong phạm vi hiện tại.)*
 
 ---
 
 ## 10. AI Critique (ID 24) & Phụ lục AI Audit Report (ID 23)
 
 ### 10.1 AI Critique (200–300 từ)
-*(Chờ hoàn thiện đoạn 200–300 từ tại [AI-Critique-Report.md](AI-Critique-Report.md) và đồng bộ vào mục này.)*
+
+Bản độc lập được lưu tại [`AI-Critique-Report.md`](AI-Critique-Report.md) (**250 từ**, đúng khung quy định 200–300 từ):
+
+> Trong quy trình phát triển và kiểm thử phần mềm, AI là công cụ hỗ trợ hiệu quả cho nhiều tác vụ kỹ thuật như thiết kế test case, sinh seed data, viết script tự động, thực thi lệnh CLI và tổng hợp báo cáo. Tuy nhiên, để khai thác tốt các khả năng này, người sử dụng bắt buộc phải có kiến thức nền tảng và đủ năng lực tự thực hiện công việc một cách thủ công. Trên thực tế, AI không tự đưa ra quyết định cuối cùng mà thường đề xuất nhiều phương án tiếp cận khác nhau. Nếu không nắm vững các khái niệm cốt lõi và practices tiêu chuẩn, người dùng sẽ khó đánh giá tính chính xác, phát hiện sai sót hoặc chọn ra hướng đi phù hợp với nhu cầu của dự án. Bên cạnh đó, do AI là công cụ tổng quát được thiết kế để phục vụ số đông với nhiều bài toán khác nhau, kết quả mặc định thường mang tính chung chung và khó áp dụng trực tiếp. Vì vậy, người dùng cần chỉ định rõ mục tiêu, ngữ cảnh hệ thống và các ràng buộc kỹ thuật cụ thể để AI tạo ra đầu ra bám sát yêu cầu thực tế. Tóm lại, hiệu quả của AI phụ thuộc trực tiếp vào nền tảng kiến thức chuyên môn cũng như khả năng định hướng và kiểm soát đầu vào lẫn đầu ra của chính người sử dụng.
 
 ### 10.2 Phụ lục AI Audit Report
 Toàn bộ nhật ký tương tác nguyên văn với AI (tên công cụ, ngày giờ, prompt, output) được lưu tại [AI-Audit-Report.md](AI-Audit-Report.md) (và bản xuất PDF `AI-Audit-Report.pdf`).

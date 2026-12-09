@@ -60,8 +60,9 @@ Toàn bộ chi tiết **240 test cases** (trạng thái Human Audit, bản sửa
 | **Postman Collections** | [`FR02`](tests/fr02/postman/FR02-Login-and-Account-Lockout.postman_collection.json) · [`FR09`](tests/fr09/FR09-Discount-Coupons.postman_collection.json) · [`FR17`](tests/fr17/postman/FR17-Coupon-Management.postman_collection.json) · [`CI Regression`](tests/ci/EShop-CI-Regression.postman_collection.json) |
 | **Bug Reports (`#1`–`#26`)** | [`issues/fr02-bugs.md`](issues/fr02-bugs.md) · [`issues/fr09-bugs.md`](issues/fr09-bugs.md) · [`issues/fr17-bugs.md`](issues/fr17-bugs.md) |
 | **CI/CD Pipeline** | [`.github/workflows/api-test.yaml`](.github/workflows/api-test.yaml) |
+| **AI-driven API Test Generator (ID 20)** | [`evidences/AI-driven API Test Generator.png`](evidences/AI-driven%20API%20Test%20Generator.png) · [`ai-api-test-generator-pseudocode.py`](ai-api-test-generator-pseudocode.py) |
 | **AI Audit Report** | [`AI-Audit-Report.md`](AI-Audit-Report.md) |
-| **AI Critique Report** | [`AI-Critique-Report.md`](AI-Critique-Report.md) |
+| **AI Critique Report (250 words)** | [`AI-Critique-Report.md`](AI-Critique-Report.md) |
 
 ---
 

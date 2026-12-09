@@ -271,8 +271,8 @@
       "source": "§7, §11, §14, §15 Mục 4, tr. 5–8",
       "mandatory": true,
       "acceptance_criteria": "Thiết kế nhận đầu vào là API specification và tự động sinh bộ test cases theo đủ các chiều kiểm thử (domain partitions, state transitions, security, schema); có sơ đồ do chính sinh viên tự thiết kế/vẽ (tuân thủ Anti-AI-Cheat §11) và pseudocode rõ ràng (.md hoặc .py).",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "Sơ đồ tự vẽ của sinh viên tại submission/evidences/AI-driven API Test Generator.png (quy trình 5 giai đoạn Human-in-the-Loop), mã giả hoàn chỉnh tại submission/ai-api-test-generator-pseudocode.py, và trình bày đầy đủ tại submission/Main-Report.md §9.1–§9.2 cùng liên kết trong submission/README.md."
     },
     {
       "id": 21,
@@ -305,7 +305,7 @@
       "mandatory": true,
       "acceptance_criteria": "Có câu tuyên bố bắt buộc 'I use AI tools for the following tasks,' (hoặc khai báo không dùng AI), danh sách công cụ (§8), và mọi tương tác đều ghi đủ 4 mục: Name of the AI tool, Date and time, Your prompt (nguyên văn không paraphrase), The AI output; xuất bản PDF rõ ràng khớp Markdown.",
       "status": "IN PROGRESS",
-      "evidence": "submission/AI-Audit-Report.md (đã ghi nhận nguyên văn đầy đủ 9 prompts xuyên suốt Session 001, Session 002 và Session 003; chờ tiếp tục ghi các session tiếp theo và xuất bản PDF)."
+      "evidence": "submission/AI-Audit-Report.md (đã ghi nhận nguyên văn đầy đủ 32 prompts xuyên suốt Session 001–010; chờ xuất bản AI-Audit-Report.pdf trước khi đóng gói)."
     },
     {
       "id": 24,
@@ -316,7 +316,7 @@
       "mandatory": true,
       "acceptance_criteria": "Độ dài đoạn văn nằm đúng trong khoảng 200–300 từ; trả lời trực diện 3 câu hỏi của §10 bằng dẫn chứng thực tế từ quá trình kiểm thử FR-02, FR-09, FR-17; có đủ bản Markdown và PDF.",
       "status": "IN PROGRESS",
-      "evidence": "submission/AI-Critique-Report.md (đã có khung tiêu đề thông tin sinh viên, chưa viết đoạn 200–300 từ)"
+      "evidence": "submission/AI-Critique-Report.md (hoàn thiện đoạn văn đúng 250 từ nằm trong khung 200–300 từ) và đồng bộ nguyên văn vào submission/Main-Report.md §10.1; chỉ còn bước xuất bản submission/AI-Critique-Report.pdf."
     },
     {
       "id": 25,

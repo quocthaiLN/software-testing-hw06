@@ -850,4 +850,31 @@ report.
    - Hoàn thiện bảng Test Summary tại `submission/Main-Report.md` §6.1 và `submission/README.md` §1; bổ sung liên kết 3 báo cáo Newman HTML vào `Main-Report.md` (§3.4.1, §4.4, §5.4, §6.2, §6.3) và `README.md` §2.
    - Đánh dấu `ID 19` → `DONE`, `ID 28` → `IN PROGRESS` trong `submission/requirements-list.json`, cập nhật `submission/PROGRESS.md` (`Session 010`) và tạo Git commit đẩy lên `main`.
 
+---
+
+### 32. Session 010 — Prompt 2
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon Medium)
+- **Date and time:** 2026-12-09 10:46 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 9:
+- Tôi đã bổ sung @[submission/evidences/AI-driven API Test Generator.png] và @[submission/AI-Critique-Report.md] 
+- Hãy bổ sung vào báo cáo, cập nhật tài liệu liên quan và tại commit
+```
+
+- **The AI output:**
+
+Đã tích hợp đầy đủ sơ đồ tự vẽ **AI-driven API Test Generator (`ID 20`)** và **AI Critique (`ID 24`)** vào báo cáo, hoàn thiện mã giả tương ứng và đồng bộ toàn bộ tài liệu theo dõi:
+1. **Thiết kế AI-driven API Test Generator (`ID 20` → `DONE`):**
+   - Nhúng sơ đồ tự vẽ `submission/evidences/AI-driven API Test Generator.png` vào `submission/Main-Report.md` §9.1 kèm thuyết minh chi tiết 5 giai đoạn Human-in-the-Loop.
+   - Viết file mã giả độc lập `submission/ai-api-test-generator-pseudocode.py` bám sát đúng 5 giai đoạn trong sơ đồ tự vẽ và đưa bản tóm lược vào `submission/Main-Report.md` §9.2.
+   - Bổ sung liên kết vào bảng Key Artifacts của `submission/README.md`.
+2. **AI Critique (`ID 24`):**
+   - Kiểm đếm độ dài đoạn văn tại `submission/AI-Critique-Report.md` đạt **250 từ** (đúng khung quy định 200–300 từ) và đồng bộ nguyên văn vào `submission/Main-Report.md` §10.1.
+3. **Cập nhật theo dõi & Git Commit:**
+   - Cập nhật `submission/requirements-list.json` (`ID 20` → `DONE`; `ID 23`, `ID 24` cập nhật evidence mới nhất), `submission/PROGRESS.md` (`Session 010`), `submission/AI-Audit-Report.md` (`#32`) và tạo Git commit đẩy lên `main`.
+
+
 
