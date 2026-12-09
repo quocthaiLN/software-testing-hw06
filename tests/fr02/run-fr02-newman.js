@@ -36,6 +36,7 @@ const environmentPath = path.join(
 );
 const resultsDir = path.join(fr02Dir, "results");
 const rawNewmanJsonPath = path.join(resultsDir, "fr02-newman-raw.json");
+const htmlReportPath = path.join(resultsDir, "fr02-newman-report.html");
 const tcSummaryJsonPath = path.join(resultsDir, "fr02-testcases-results.json");
 
 const args = new Set(process.argv.slice(2));
@@ -311,7 +312,7 @@ function main() {
   fs.mkdirSync(resultsDir, { recursive: true });
 
   console.log("[1/5] Checking Newman CLI availability...");
-  const ver = runCmd("npx", ["--yes", "newman", "--version"]);
+  const ver = runCmd("newman", ["--version"]);
   if (ver.status !== 0) {
     console.error("[ERROR] Newman CLI unavailable:", ver.stderr || ver.stdout);
     process.exit(1);
@@ -325,20 +326,22 @@ function main() {
     process.exit(1);
   }
 
-  console.log("[3/5] Running Newman collection with JSON reporter...");
+  console.log("[3/5] Running Newman collection with CLI, JSON & HTMLextra reporters...");
   const newman = runCmd(
-    "npx",
+    "newman",
     [
-      "--yes",
-      "newman",
       "run",
       collectionPath,
       "-e",
       environmentPath,
       "--reporters",
-      "cli,json",
+      "cli,json,htmlextra",
       "--reporter-json-export",
       rawNewmanJsonPath,
+      "--reporter-htmlextra-export",
+      htmlReportPath,
+      "--reporter-htmlextra-title",
+      "FR-02: Login and Account Lockout — Newman Report (23120352)",
       "--color",
       "off",
     ],

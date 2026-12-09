@@ -36,6 +36,7 @@ const environmentPath = path.join(
 );
 const resultsDir = path.join(fr17Dir, "results");
 const rawNewmanJsonPath = path.join(resultsDir, "fr17-newman-raw.json");
+const htmlReportPath = path.join(resultsDir, "fr17-newman-report.html");
 const tcSummaryJsonPath = path.join(resultsDir, "fr17-testcases-results.json");
 
 const args = new Set(process.argv.slice(2));
@@ -269,7 +270,7 @@ function main() {
   fs.mkdirSync(resultsDir, { recursive: true });
 
   console.log("[1/6] Warming up Newman CLI...");
-  const ver = runCmd("npx", ["--yes", "newman", "--version"]);
+  const ver = runCmd("newman", ["--version"]);
   if (ver.status !== 0) {
     console.error("[ERROR] Newman CLI unavailable:", ver.stderr || ver.stdout);
     process.exit(1);
@@ -295,18 +296,20 @@ function main() {
       .join("\n") + "\n"
   );
 
-  console.log("[3/6] Running Newman against http://localhost:3000...");
-  const newmanRes = runCmd("npx", [
-    "--yes",
-    "newman",
+  console.log("[3/6] Executing FR-17 Postman Collection via Newman (JSON & HTMLextra)...");
+  const newmanRes = runCmd("newman", [
     "run",
     collectionPath,
     "-e",
     environmentPath,
     "--reporters",
-    "json",
+    "json,htmlextra",
     "--reporter-json-export",
     rawNewmanJsonPath,
+    "--reporter-htmlextra-export",
+    htmlReportPath,
+    "--reporter-htmlextra-title",
+    "FR-17: Coupon Management (CRUD) — Newman Report (23120352)",
     "--suppress-exit-code",
   ]);
   if (!fs.existsSync(rawNewmanJsonPath)) {
@@ -318,6 +321,9 @@ function main() {
   }
   console.log(
     `      Raw Newman JSON saved: ${path.relative(repoRoot, rawNewmanJsonPath)}`
+  );
+  console.log(
+    `      Newman HTML saved:     ${path.relative(repoRoot, htmlReportPath)}`
   );
 
   console.log("[4/6] Verifying SQLite DB post-conditions...");

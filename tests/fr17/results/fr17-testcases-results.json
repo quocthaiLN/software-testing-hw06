@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T16:09:19.160Z",
+  "generatedAt": "2026-12-09T03:23:37.388Z",
   "feature": "FR-17: Coupon management (CRUD)",
   "studentId": "23120352",
   "baseUrl": "http://localhost:3000",
@@ -978,8 +978,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC03 - Reject creation when mandatory code field is missing] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":204}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC03 - Reject creation when mandatory code field is missing] Error response contains non-empty error string: expected { message: 'Coupon created', id: 204 } to have property 'error'",
+        "[API] [FR17-POST-TC03 - Reject creation when mandatory code field is missing] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":151}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC03 - Reject creation when mandatory code field is missing] Error response contains non-empty error string: expected { message: 'Coupon created', id: 151 } to have property 'error'",
         "[DB] noNullCodeInserted: expected=0, actual=4"
       ]
     },
@@ -1003,8 +1003,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC04 - Reject creation when code is empty string ''] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":205}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC04 - Reject creation when code is empty string ''] Error response contains non-empty error string: expected { message: 'Coupon created', id: 205 } to have property 'error'",
+        "[API] [FR17-POST-TC04 - Reject creation when code is empty string ''] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":152}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC04 - Reject creation when code is empty string ''] Error response contains non-empty error string: expected { message: 'Coupon created', id: 152 } to have property 'error'",
         "[DB] couponExists: expected=false, actual=true"
       ]
     },
@@ -1049,8 +1049,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC06 - Reject creation when type is invalid ('cashback')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":207}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC06 - Reject creation when type is invalid ('cashback')] Error response contains non-empty error string: expected { message: 'Coupon created', id: 207 } to have property 'error'",
+        "[API] [FR17-POST-TC06 - Reject creation when type is invalid ('cashback')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":154}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC06 - Reject creation when type is invalid ('cashback')] Error response contains non-empty error string: expected { message: 'Coupon created', id: 154 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC06: expected=false, actual=true"
       ]
     },
@@ -1074,8 +1074,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC07 - Reject creation when mandatory type field is missing] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":208}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC07 - Reject creation when mandatory type field is missing] Error response contains non-empty error string: expected { message: 'Coupon created', id: 208 } to have property 'error'",
+        "[API] [FR17-POST-TC07 - Reject creation when mandatory type field is missing] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":155}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC07 - Reject creation when mandatory type field is missing] Error response contains non-empty error string: expected { message: 'Coupon created', id: 155 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC07: expected=false, actual=true"
       ]
     },
@@ -1099,8 +1099,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC08 - Reject creation when discount_value is 0 (non-positive boundary)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":209}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC08 - Reject creation when discount_value is 0 (non-positive boundary)] Error response contains non-empty error string: expected { message: 'Coupon created', id: 209 } to have property 'error'",
+        "[API] [FR17-POST-TC08 - Reject creation when discount_value is 0 (non-positive boundary)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":156}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC08 - Reject creation when discount_value is 0 (non-positive boundary)] Error response contains non-empty error string: expected { message: 'Coupon created', id: 156 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC08: expected=false, actual=true"
       ]
     },
@@ -1124,8 +1124,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC09 - Reject creation when discount_value is negative (-10)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":210}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC09 - Reject creation when discount_value is negative (-10)] Error response contains non-empty error string: expected { message: 'Coupon created', id: 210 } to have property 'error'",
+        "[API] [FR17-POST-TC09 - Reject creation when discount_value is negative (-10)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":157}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC09 - Reject creation when discount_value is negative (-10)] Error response contains non-empty error string: expected { message: 'Coupon created', id: 157 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC09: expected=false, actual=true"
       ]
     },
@@ -1191,8 +1191,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC12 - Reject percent coupon when discount_value = 101 exceeds 100%] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":213}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC12 - Reject percent coupon when discount_value = 101 exceeds 100%] Error response contains non-empty error string: expected { message: 'Coupon created', id: 213 } to have property 'error'",
+        "[API] [FR17-POST-TC12 - Reject percent coupon when discount_value = 101 exceeds 100%] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":160}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC12 - Reject percent coupon when discount_value = 101 exceeds 100%] Error response contains non-empty error string: expected { message: 'Coupon created', id: 160 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC12: expected=false, actual=true"
       ]
     },
@@ -1237,8 +1237,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC14 - Reject creation when min_order_amount = -1 is below 0] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":215}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC14 - Reject creation when min_order_amount = -1 is below 0] Error response contains non-empty error string: expected { message: 'Coupon created', id: 215 } to have property 'error'",
+        "[API] [FR17-POST-TC14 - Reject creation when min_order_amount = -1 is below 0] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":162}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC14 - Reject creation when min_order_amount = -1 is below 0] Error response contains non-empty error string: expected { message: 'Coupon created', id: 162 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC14: expected=false, actual=true"
       ]
     },
@@ -1262,8 +1262,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC15 - Reject creation when expired_at is not a valid date string] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":216}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC15 - Reject creation when expired_at is not a valid date string] Error response contains non-empty error string: expected { message: 'Coupon created', id: 216 } to have property 'error'",
+        "[API] [FR17-POST-TC15 - Reject creation when expired_at is not a valid date string] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":163}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC15 - Reject creation when expired_at is not a valid date string] Error response contains non-empty error string: expected { message: 'Coupon created', id: 163 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC15: expected=false, actual=true"
       ]
     },
@@ -1287,8 +1287,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC16 - Reject creation when max_uses_per_user = 0 (exposes '|| 1' bug)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":217}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC16 - Reject creation when max_uses_per_user = 0 (exposes '|| 1' bug)] Error response contains non-empty error string: expected { message: 'Coupon created', id: 217 } to have property 'error'",
+        "[API] [FR17-POST-TC16 - Reject creation when max_uses_per_user = 0 (exposes '|| 1' bug)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":164}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC16 - Reject creation when max_uses_per_user = 0 (exposes '|| 1' bug)] Error response contains non-empty error string: expected { message: 'Coupon created', id: 164 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC16: expected=false, actual=true"
       ]
     },
@@ -1423,8 +1423,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC22 - Reject creation of coupon with past expired_at ('2020-01-01')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":220}: expected [ 400 ] to include 200",
-        "[API] [FR17-POST-TC22 - Reject creation of coupon with past expired_at ('2020-01-01')] Error response contains non-empty error string: expected { message: 'Coupon created', id: 220 } to have property 'error'",
+        "[API] [FR17-POST-TC22 - Reject creation of coupon with past expired_at ('2020-01-01')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":167}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC22 - Reject creation of coupon with past expired_at ('2020-01-01')] Error response contains non-empty error string: expected { message: 'Coupon created', id: 167 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC22: expected=false, actual=true"
       ]
     },
@@ -1511,8 +1511,8 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC26 - Reject POST /api/admin/coupons when called by valid non-admin user (role='user')] Status code is in [403]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":221}: expected [ 403 ] to include 200",
-        "[API] [FR17-POST-TC26 - Reject POST /api/admin/coupons when called by valid non-admin user (role='user')] Error response contains non-empty error string: expected { message: 'Coupon created', id: 221 } to have property 'error'",
+        "[API] [FR17-POST-TC26 - Reject POST /api/admin/coupons when called by valid non-admin user (role='user')] Status code is in [403]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":168}: expected [ 403 ] to include 200",
+        "[API] [FR17-POST-TC26 - Reject POST /api/admin/coupons when called by valid non-admin user (role='user')] Error response contains non-empty error string: expected { message: 'Coupon created', id: 168 } to have property 'error'",
         "[DB] couponExists:FR17_POST_TC26: expected=false, actual=true"
       ]
     },
@@ -1557,7 +1557,7 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC28 - Prevent XSS script payload in coupon code] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":223}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC28 - Prevent XSS script payload in coupon code] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":170}: expected [ 400 ] to include 200",
         "[DB] couponExists:FR17_POST_TC28<script>alert(1)</script>: expected=false, actual=true"
       ]
     },
@@ -1692,7 +1692,7 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC34 - Reject non-numeric strings for discount_value and min_order_amount] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":226}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC34 - Reject non-numeric strings for discount_value and min_order_amount] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":173}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC34 - Reject non-numeric strings for discount_value and min_order_amount] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
         "[DB] couponExists:FR17_POST_TC34: expected=false, actual=true"
       ]
@@ -1717,7 +1717,7 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC35 - Reject empty JSON object {} with 400 error schema] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":227}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC35 - Reject empty JSON object {} with 400 error schema] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":174}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC35 - Reject empty JSON object {} with 400 error schema] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
         "[DB] noNullCodeInserted: expected=0, actual=4"
       ]
@@ -1746,15 +1746,15 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC36a (Missing discount_value)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":228}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36a (Missing discount_value)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":175}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC36a (Missing discount_value)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
-        "[API] [FR17-POST-TC36b (Missing expired_at)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":229}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36b (Missing expired_at)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":176}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC36b (Missing expired_at)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
-        "[API] [FR17-POST-TC36c (Missing min_order_amount)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":230}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36c (Missing min_order_amount)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":177}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC36c (Missing min_order_amount)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
-        "[API] [FR17-POST-TC36d (Missing max_uses_per_user)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":231}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36d (Missing max_uses_per_user)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":178}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC36d (Missing max_uses_per_user)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
-        "[API] [FR17-POST-TC36e (max_uses_per_user: null)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":232}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC36e (max_uses_per_user: null)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":179}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC36e (max_uses_per_user: null)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
         "[DB] couponExists:FR17_POST_TC36_A: expected=false, actual=true",
         "[DB] couponExists:FR17_POST_TC36_B: expected=false, actual=true",
@@ -1784,9 +1784,9 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC37a (max_uses_per_user = -1)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":233}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC37a (max_uses_per_user = -1)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":180}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC37a (max_uses_per_user = -1)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
-        "[API] [FR17-POST-TC37b (max_uses_per_user = 1.5)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":234}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC37b (max_uses_per_user = 1.5)] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":181}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC37b (max_uses_per_user = 1.5)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
         "[DB] couponExists:FR17_POST_TC37_NEG: expected=false, actual=true",
         "[DB] couponExists:FR17_POST_TC37_FLT: expected=false, actual=true"
@@ -1814,11 +1814,11 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC38a (Whitespace-only code '   ')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":235}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC38a (Whitespace-only code '   ')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":182}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC38a (Whitespace-only code '   ')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
-        "[API] [FR17-POST-TC38b (Case-insensitive duplicate 'fr17_post_tc38_dup')] Status code is in [400, 409]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":236}: expected [ 400, 409 ] to include 200",
+        "[API] [FR17-POST-TC38b (Case-insensitive duplicate 'fr17_post_tc38_dup')] Status code is in [400, 409]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":183}: expected [ 400, 409 ] to include 200",
         "[API] [FR17-POST-TC38b (Case-insensitive duplicate 'fr17_post_tc38_dup')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
-        "[API] [FR17-POST-TC38c (Padded duplicate ' FR17_POST_TC38_DUP ')] Status code is in [400, 409]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":237}: expected [ 400, 409 ] to include 200",
+        "[API] [FR17-POST-TC38c (Padded duplicate ' FR17_POST_TC38_DUP ')] Status code is in [400, 409]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":184}: expected [ 400, 409 ] to include 200",
         "[API] [FR17-POST-TC38c (Padded duplicate ' FR17_POST_TC38_DUP ')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
         "[DB] couponExists:   : expected=false, actual=true",
         "[DB] couponExists:fr17_post_tc38_dup: expected=false, actual=true",
@@ -1847,11 +1847,11 @@
       "dbStatus": "FAIL",
       "overallStatus": "FAIL",
       "failureReasons": [
-        "[API] [FR17-POST-TC39a (10,000-char code)] Status code is in [400, 413]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":238}: expected [ 400, 413 ] to include 200",
+        "[API] [FR17-POST-TC39a (10,000-char code)] Status code is in [400, 413]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":185}: expected [ 400, 413 ] to include 200",
         "[API] [FR17-POST-TC39a (10,000-char code)] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
-        "[API] [FR17-POST-TC39b (type = 'PERCENT')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":239}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC39b (type = 'PERCENT')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":186}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC39b (type = 'PERCENT')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
-        "[API] [FR17-POST-TC39c (type = 'Fixed')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":240}: expected [ 400 ] to include 200",
+        "[API] [FR17-POST-TC39c (type = 'Fixed')] Status code is in [400]: Actual status: 200 | Body: {\"message\":\"Coupon created\",\"id\":187}: expected [ 400 ] to include 200",
         "[API] [FR17-POST-TC39c (type = 'Fixed')] Response matches Ajv Draft-07 schema (apiError): Ajv errors: [{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"message\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"additionalProperties\",\"dataPath\":\"\",\"schemaPath\":\"#/additionalProperties\",\"params\":{\"additionalProperty\":\"id\"},\"message\":\"should NOT have additional properties\"},{\"keyword\":\"required\",\"dataPath\":\"\",\"schemaPath\":\"#/required\",\"params\":{\"missingProperty\":\"error\"},\"message\":\"should have required property 'error'\"}]: expected false to be true",
         "[DB] couponExists:FR17_POST_TC39_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX: expected=false, actual=true",
         "[DB] couponExists:FR17_POST_TC39_UPPER: expected=false, actual=true",
@@ -1882,10 +1882,10 @@
       "overallStatus": "FAIL",
       "failureReasons": [
         "[API] [FR17-POST-TC40a (Malformed JSON)] Clean JSON error response (no HTML stack trace): Content-Type must include application/json: expected 'text/html; charset=utf-8' to include 'application/json'",
-        "[API] [FR17-POST-TC40a (Malformed JSON)] Response matches Ajv Draft-07 schema (apiError): Response must be valid JSON for schema validation: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>SyntaxError: Unexpected end of JSON input<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/eshop-sut/backend: expected JSONError: Unexpected token '<' at 1:1\n<!… { row: 1 } to be null",
-        "[API] [FR17-POST-TC40b (Content-Type: text/plain)] Status code is in [400, 415]: Actual status: 500 | Body: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;code&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/eshop-sut/backend/ser: expected [ 400, 415 ] to include 500",
+        "[API] [FR17-POST-TC40a (Malformed JSON)] Response matches Ajv Draft-07 schema (apiError): Response must be valid JSON for schema validation: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>SyntaxError: Unexpected end of JSON input<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/submission/eshop-: expected JSONError: Unexpected token '<' at 1:1\n<!… { row: 1 } to be null",
+        "[API] [FR17-POST-TC40b (Content-Type: text/plain)] Status code is in [400, 415]: Actual status: 500 | Body: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;code&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/submission/eshop-sut/: expected [ 400, 415 ] to include 500",
         "[API] [FR17-POST-TC40b (Content-Type: text/plain)] Clean JSON error response (no HTML stack trace): Content-Type must include application/json: expected 'text/html; charset=utf-8' to include 'application/json'",
-        "[API] [FR17-POST-TC40b (Content-Type: text/plain)] Response matches Ajv Draft-07 schema (apiError): Response must be valid JSON for schema validation: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;code&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/eshop-sut/backend/ser: expected JSONError: Unexpected token '<' at 1:1\n<!… { row: 1 } to be null"
+        "[API] [FR17-POST-TC40b (Content-Type: text/plain)] Response matches Ajv Draft-07 schema (apiError): Response must be valid JSON for schema validation: <!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>TypeError: Cannot destructure property &#39;code&#39; of &#39;req.body&#39; as it is undefined.<br> &nbsp; &nbsp;at /home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/submission/eshop-sut/: expected JSONError: Unexpected token '<' at 1:1\n<!… { row: 1 } to be null"
       ]
     },
     {
