@@ -8,6 +8,8 @@
 | Tài liệu | AI Critique (ID 24) |
 | Báo cáo chính | [Main-Report.md](Main-Report.md) |
 | AI Audit Report | [AI-Audit-Report.md](AI-Audit-Report.md) |
+| Public GitHub Repo | [quocthaiLN/software-testing-hw06](https://github.com/quocthaiLN/software-testing-hw06) |
+| Độ dài đoạn phê bình | **250 từ** (quy định: 200–300 từ) |
 
 ---
 

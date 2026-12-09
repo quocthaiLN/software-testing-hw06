@@ -208,3 +208,17 @@
 - Known risk or unresolved issue:
   - Các mục bắt buộc còn lại trước khi nộp bài: hoàn thiện bảng tự chấm điểm trong `README.md` & `Main-Report.md` §11 (`ID 28`), xác nhận không trùng lặp trong nhóm tại `Main-Report.md` §1.2, xuất `git-log.txt` (`ID 25`), xuất các file PDF (`Main-Report.pdf`, `AI-Audit-Report.pdf`, `AI-Critique-Report.pdf`) và đóng gói ZIP (`ID 29`).
 - Next best step: Hoàn thiện bảng tự chấm điểm (`ID 28`), xuất `git-log.txt` (`ID 25`), xuất toàn bộ bản PDF (`ID 23, 24, 26`) và đóng gói file ZIP nộp Moodle (`ID 29`).
+
+---
+
+## Session 011 (2026-12-09) — Tổng kết tài liệu nộp bài & Chuẩn bị vị trí Agent Skill / Video thuyết minh
+
+- Đã hoàn tất 5 tài liệu cốt lõi trước khi triển khai Agent Skill & Video Demo (`ID 21`):
+  - `submission/Main-Report.md`: hoàn thiện §1.2 (xác nhận không trùng lặp trong nhóm), §9.3 (vị trí sẵn cho Agent Skill & Video Demo YouTube), §11.1 (bảng tự chấm điểm §15: `30 + 30 + 30 + 8* = 98*/100`) và §11.2 (tổng kết & danh mục deliverables §14).
+  - `submission/README.md`: hoàn thiện §2 (bổ sung `skills/` và `git-log.txt`), §3 (bảng tự chấm điểm §15) và §4 (vị trí sẵn cho Agent Skill & Video Demo).
+  - `submission/skills/README.md`: tạo sẵn thư mục `skills/` và khung cấu trúc `api-test-generator/SKILL.md` + slot link YouTube thuyết minh.
+  - `submission/AI-Critique-Report.md`: bổ sung metadata (Public GitHub Repo, độ dài **250 từ**), giữ nguyên văn 100% đoạn phê bình của sinh viên.
+  - `submission/AI-Audit-Report.md`: hoàn thiện bảng thông tin đầu trang, giữ nguyên tuyên bố bắt buộc `I use AI tools for the following tasks,` và cập nhật nhật ký `#33`.
+  - `submission/git-log.txt`: xuất đầy đủ lịch sử commit qua `git log --graph --all --stat > git-log.txt`.
+- Cập nhật `submission/requirements-list.json`: `ID 28` → `DONE`; đồng bộ evidence mới nhất cho `ID 1`, `ID 21`, `ID 23`, `ID 24`, `ID 25`, `ID 26`, `ID 27`.
+- Next best step: Triển khai Agent Skill (`submission/skills/api-test-generator/`) & quay Video thuyết minh YouTube (`ID 21`), cập nhật điểm tự đánh giá lên `100/100`, cập nhật lại `git-log.txt`, xuất bản PDF (`Main-Report.pdf`, `AI-Audit-Report.pdf`, `AI-Critique-Report.pdf`) và đóng gói ZIP nộp Moodle (`ID 29`).

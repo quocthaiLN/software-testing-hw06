@@ -61,11 +61,26 @@ Toàn bộ chi tiết **240 test cases** (trạng thái Human Audit, bản sửa
 | **Bug Reports (`#1`–`#26`)** | [`issues/fr02-bugs.md`](issues/fr02-bugs.md) · [`issues/fr09-bugs.md`](issues/fr09-bugs.md) · [`issues/fr17-bugs.md`](issues/fr17-bugs.md) |
 | **CI/CD Pipeline** | [`.github/workflows/api-test.yaml`](.github/workflows/api-test.yaml) |
 | **AI-driven API Test Generator (ID 20)** | [`evidences/AI-driven API Test Generator.png`](evidences/AI-driven%20API%20Test%20Generator.png) · [`ai-api-test-generator-pseudocode.py`](ai-api-test-generator-pseudocode.py) |
+| **Agent Skill & Video Demo (ID 21)** | [`skills/`](skills/README.md) *(đã chuẩn bị sẵn vị trí cho Agent Skill & link YouTube Demo)* |
 | **AI Audit Report** | [`AI-Audit-Report.md`](AI-Audit-Report.md) |
 | **AI Critique Report (250 words)** | [`AI-Critique-Report.md`](AI-Critique-Report.md) |
+| **Git Commit Log** | [`git-log.txt`](git-log.txt) |
 
 ---
 
 ## 3. Self-Assessment (§15 — ID 28)
 
-*(Sẽ hoàn thiện bảng tự chấm điểm `30 + 30 + 30 + 10 = 100` sau khi hoàn tất `ID 20` — AI-driven API Test Generator và `ID 24` — AI Critique.)*
+| No. | Criteria | Grade | Self-Assessed Grade | Evidence & Justification |
+| :---: | :--- | :---: | :---: | :--- |
+| **1** | **API 1 — full pipeline (`FR-02`: generate + audit + extend + execute + bugs)** | 30 | **30** | `35` AI TCs → `100%` Audit (`31 VALID`, `4 INCOMPLETE` fixed) → `+5` Student-Extended (`40` TCs) → Postman + Newman (`49/49` reqs `X-Student-Id: 23120352`, HTML report, DB verify) → **6 real bugs** (`#1`–`#6`, `2` Student-Ext only). |
+| **2** | **API 2 — full pipeline (`FR-09`: generate + audit + extend + execute + bugs)** | 30 | **30** | `70` AI TCs (`apply-coupon` + `coupon-usage`) → `100%` Audit (`70/70 VALID`) → `+10` Student-Extended (`80` TCs) → Postman + Newman (`93/93` reqs `X-Student-Id: 23120352`, HTML report, DB verify) → **11 real bugs** (`#7`–`#17`, `4` Student-Ext only). |
+| **3** | **API 3 — full pipeline (`FR-17`: generate + audit + extend + execute + bugs)** | 30 | **30** | `105` AI TCs (`GET` + `POST` + `DELETE`) → `100%` Audit (`105/105 VALID`) → `+15` Student-Extended (`120` TCs) → Postman + Newman (`141/141` reqs `X-Student-Id: 23120352`, HTML report, DB verify) → **9 real bugs** (`#18`–`#26`, `5` Student-Ext only) + CI/CD GitHub Actions (2 sample commits Pass/Fail). |
+| **4** | **Agent Skills (AI-driven test generator)** | 10 | **8*** | Completed mandatory self-drawn architecture diagram ([`evidences/AI-driven API Test Generator.png`](evidences/AI-driven%20API%20Test%20Generator.png)) and pseudocode ([`ai-api-test-generator-pseudocode.py`](ai-api-test-generator-pseudocode.py)). Ready slot prepared for reusable Agent Skill & YouTube Demo (`ID 21` — to be updated to **10/10** once added). |
+| | **Total** | **100** | **98*** | *(Preliminary self-assessed score prior to adding Agent Skill & Video Demo: **098/100**.)* |
+
+---
+
+## 4. Agent Skill & Video Demo (`ID 21` — Ready Slot)
+
+- **Agent Skill Directory:** [`skills/`](skills/README.md) *(sẽ chứa `skills/api-test-generator/SKILL.md` cùng templates/scripts khi hoàn tất `ID 21`)*.
+- **YouTube Demo Video:** *(Chờ cập nhật đường dẫn YouTube sau khi quay và tải video thuyết minh)*

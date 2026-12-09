@@ -1,10 +1,18 @@
 # AI Audit Report
 
+| Thông tin | Giá trị |
+| --- | --- |
+| **Sinh viên** | Le Nguyen Quoc Thai |
+| **MSSV** | 23120352 |
+| **Bài tập** | HW06-AI — API Testing (EShop SUT) |
+| **Public GitHub Repository** | [quocthaiLN/software-testing-hw06](https://github.com/quocthaiLN/software-testing-hw06) |
+| **Báo cáo chính** | [Main-Report.md](Main-Report.md) · [README.md](README.md) · [AI-Critique-Report.md](AI-Critique-Report.md) |
+
 ## Tool Declaration (§8 & §9)
 
 I use AI tools for the following tasks, alongside the declared testing toolchain:
-- **AI Tool:** Google Antigravity (Gemini 4 Carbon)
-- **API Testing & Execution Tool:** Postman + Newman
+- **AI Tool:** Google Antigravity (Gemini 4 Carbon / Hydrogen / Neon)
+- **API Testing & Execution Tool:** Postman + Newman (`v6.2.3`)
 
 ---
 
@@ -875,6 +883,32 @@ SESSION 9:
    - Kiểm đếm độ dài đoạn văn tại `submission/AI-Critique-Report.md` đạt **250 từ** (đúng khung quy định 200–300 từ) và đồng bộ nguyên văn vào `submission/Main-Report.md` §10.1.
 3. **Cập nhật theo dõi & Git Commit:**
    - Cập nhật `submission/requirements-list.json` (`ID 20` → `DONE`; `ID 23`, `ID 24` cập nhật evidence mới nhất), `submission/PROGRESS.md` (`Session 010`), `submission/AI-Audit-Report.md` (`#32`) và tạo Git commit đẩy lên `main`.
+
+---
+
+### 33. Session 011 — Prompt 1
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-09 10:53 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 9:
+- Tổng kết bài nộp và trước khi chuẩn bị skill và video thuyết minh
+- Yêu cầu
+ - Hoàn tất @[/home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/submission/AI-Audit-Report.md] , @[submission/AI-Critique-Report.md] , @[submission/git-log.txt] , @[/home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/submission/Main-Report.md] , @[/home/le-nguyen-quoc-thai/src/school/testing/homework/hw06/submission/README.md] 
+ - Chuẩn bị sẵn vị trí cho skill và video thuyết minh
+```
+
+- **The AI output:**
+
+Đã hoàn tất tổng kết toàn bộ 5 tài liệu nộp bài chính và chuẩn bị sẵn vị trí cho hạng mục Agent Skill + Video thuyết minh (`ID 21`):
+1. **`submission/Main-Report.md`:** Hoàn thiện §1.2 (xác nhận không trùng lặp bộ 3 API trong nhóm), §9.3 (vị trí chuẩn bị sẵn cho Agent Skill `skills/` và link YouTube Demo), §11.1 (bảng tự chấm điểm §15 `30 + 30 + 30 + 8* = 98*/100` trước khi bổ sung `ID 21`), và §11.2 (tổng kết & đối chiếu danh mục Deliverables §14).
+2. **`submission/README.md`:** Bổ sung liên kết `skills/` và `git-log.txt` trong §2 Key Artifacts, hoàn thiện bảng tự đánh giá §3 (`30 + 30 + 30 + 8* = 98*/100`) và thêm mục §4 chuẩn bị sẵn vị trí cho Agent Skill & Video Demo YouTube.
+3. **`submission/skills/README.md`:** Khởi tạo thư mục `submission/skills/` cùng khung tài liệu hướng dẫn cấu trúc `api-test-generator/SKILL.md` và slot link YouTube thuyết minh.
+4. **`submission/AI-Critique-Report.md`:** Bổ sung thông tin metadata (Public GitHub Repo, xác nhận độ dài **250 từ** nằm đúng khung 200–300 từ), giữ nguyên 100% nội dung đoạn phê bình của sinh viên.
+5. **`submission/AI-Audit-Report.md`:** Hoàn thiện bảng thông tin đầu trang (giữ nguyên tuyên bố bắt buộc `I use AI tools for the following tasks,`) và ghi nhận nguyên văn prompt `#33`.
+6. **`submission/git-log.txt`:** Trích xuất đầy đủ lịch sử commit bằng `git log --graph --all --stat > git-log.txt`, cập nhật `submission/requirements-list.json` (`ID 25`, `ID 27`, `ID 28` → `DONE`), `submission/PROGRESS.md` (`Session 011`), tạo commit và đẩy lên `main`.
 
 
 

@@ -63,7 +63,7 @@
       "mandatory": true,
       "acceptance_criteria": "Đủ 3 API thuộc 3 Pool A, B, C (không dùng Pool D); mỗi tính năng gắn đúng method, path, tham số và yêu cầu FR/SEC từ api_specification.md & README.md; có xác nhận không trùng bộ 3 API trong nhóm.",
       "status": "DONE",
-      "evidence": "Đã chốt FR-02 (POST /api/login), FR-09 (POST /api/apply-coupon + POST /api/coupon-usage), FR-17 (GET /api/coupons, POST /api/admin/coupons, DELETE /api/admin/coupons/:id) trong requirements-list.json; chờ đưa bảng ánh xạ và xác nhận nhóm vào Main-Report.md."
+      "evidence": "Đã chốt và đối chiếu FR-02 (POST /api/login), FR-09 (POST /api/apply-coupon + POST /api/coupon-usage), FR-17 (GET /api/coupons, POST /api/admin/coupons, DELETE /api/admin/coupons/:id) tại submission/Main-Report.md §1.1–§1.2 (kèm xác nhận không trùng lặp trong nhóm)."
     },
     {
       "id": 2,
@@ -283,7 +283,7 @@
       "mandatory": false,
       "acceptance_criteria": "Agent Skill chạy được thực tế từ đặc tả API và video YouTube trình diễn rõ quy trình dùng skill sinh test cases cho 1 API của SUT (giúp tối đa hóa điểm mức Create G9.5 ở mục 4).",
       "status": "NOT START",
-      "evidence": ""
+      "evidence": "Đã chuẩn bị sẵn vị trí thư mục submission/skills/README.md, submission/Main-Report.md §9.3 và submission/README.md §4 cho Agent Skill & Video Demo YouTube."
     },
     {
       "id": 22,
@@ -305,7 +305,7 @@
       "mandatory": true,
       "acceptance_criteria": "Có câu tuyên bố bắt buộc 'I use AI tools for the following tasks,' (hoặc khai báo không dùng AI), danh sách công cụ (§8), và mọi tương tác đều ghi đủ 4 mục: Name of the AI tool, Date and time, Your prompt (nguyên văn không paraphrase), The AI output; xuất bản PDF rõ ràng khớp Markdown.",
       "status": "IN PROGRESS",
-      "evidence": "submission/AI-Audit-Report.md (đã ghi nhận nguyên văn đầy đủ 32 prompts xuyên suốt Session 001–010; chờ xuất bản AI-Audit-Report.pdf trước khi đóng gói)."
+      "evidence": "submission/AI-Audit-Report.md (hoàn thiện bảng thông tin đầu trang, giữ nguyên tuyên bố §8–§9 và ghi nhận nguyên văn đầy đủ 33 prompts xuyên suốt Session 001–011; chờ xuất bản AI-Audit-Report.pdf trước khi đóng gói)."
     },
     {
       "id": 24,
@@ -316,7 +316,7 @@
       "mandatory": true,
       "acceptance_criteria": "Độ dài đoạn văn nằm đúng trong khoảng 200–300 từ; trả lời trực diện 3 câu hỏi của §10 bằng dẫn chứng thực tế từ quá trình kiểm thử FR-02, FR-09, FR-17; có đủ bản Markdown và PDF.",
       "status": "IN PROGRESS",
-      "evidence": "submission/AI-Critique-Report.md (hoàn thiện đoạn văn đúng 250 từ nằm trong khung 200–300 từ) và đồng bộ nguyên văn vào submission/Main-Report.md §10.1; chỉ còn bước xuất bản submission/AI-Critique-Report.pdf."
+      "evidence": "submission/AI-Critique-Report.md (hoàn thiện metadata & đoạn văn đúng 250 từ nằm trong khung 200–300 từ) và đồng bộ nguyên văn vào submission/Main-Report.md §10.1; chỉ còn bước xuất bản submission/AI-Critique-Report.pdf."
     },
     {
       "id": 25,
@@ -326,8 +326,8 @@
       "source": "§12, §14, tr. 6–7; submission/AGENTS.md; policies.md",
       "mandatory": true,
       "acceptance_criteria": "Mỗi bước trong quy trình của từng API và các hạng mục chính đều có commit riêng biệt, thông điệp rõ nghĩa; file git-log.txt phản ánh trung thực lịch sử Git thực tế.",
-      "status": "IN PROGRESS",
-      "evidence": "Đã tạo commit tách bước theo quy trình: 2878f2d (Init), 7bbace7 (Session 001 checklist & Main-Report skeleton), 17dc9bc (Session 002 FR-02 Steps 1-3), 3aecb20 (Session 003 FR-02 Step 4 Execute), và commit tổng kết Session 003 (FR-02 Bug Reports + AI-Audit-Report); git-log.txt sẽ được xuất đầy đủ trước khi đóng gói."
+      "status": "DONE",
+      "evidence": "Đã trích xuất đầy đủ toàn bộ lịch sử commit tách bước theo quy trình (Session 001–011) vào submission/git-log.txt bằng lệnh git log --graph --all --stat > git-log.txt (sẽ cập nhật lại một lần cuối sau khi hoàn tất ID 21 & đóng gói)."
     },
     {
       "id": 26,
@@ -338,7 +338,7 @@
       "mandatory": true,
       "acceptance_criteria": "Nội dung đầy đủ, tự chứa (không phụ thuộc quá mức vào link ngoài thay cho minh chứng), bảng biểu và hình ảnh hiển thị tốt trên cả bản Markdown và bản xuất PDF.",
       "status": "IN PROGRESS",
-      "evidence": "submission/Main-Report.md (đã hoàn thiện khung 11 mục, toàn bộ §3 FR-02 Steps 1–4 với bảng kết quả 40 TCs và §7.1 6 bugs FR-02; chờ hoàn thiện FR-09, FR-17, CI/CD, Generator, AI Critique và xuất PDF)."
+      "evidence": "submission/Main-Report.md (hoàn tất toàn bộ 11 mục nội dung: §1–§11 gồm 3 API FR-02/FR-09/FR-17, Test Summary, Postman Features, Anti-AI-Cheat, 26 Bug Reports & GitHub Issues, CI/CD 2 sample commits, AI Test Generator + slot sẵn ID 21, AI Critique 250 từ, và bảng tự đánh giá §15; chỉ còn bước xuất bản Main-Report.pdf)."
     },
     {
       "id": 27,
@@ -348,8 +348,8 @@
       "source": "§6, §14, tr. 5, 7",
       "mandatory": true,
       "acceptance_criteria": "Repository ở chế độ Public, truy cập được không cần quyền riêng, chứa đầy đủ collections, scripts, CI/CD pipeline runs, GitHub Issues và reports khớp với gói ZIP nộp Moodle.",
-      "status": "IN PROGRESS",
-      "evidence": "Đã kết nối remote origin https://github.com/quocthaiLN/software-testing-hw06.git (branch main); chờ đẩy đầy đủ collections, workflows, issues và báo cáo."
+      "status": "DONE",
+      "evidence": "Repository công khai https://github.com/quocthaiLN/software-testing-hw06 (branch main) đã đồng bộ đầy đủ toàn bộ collections, scripts, Newman HTML reports, Excel, CI/CD workflow + 2 sample runs, 26 GitHub Issues (#1–#26), báo cáo Markdown và git-log.txt."
     },
     {
       "id": 28,
@@ -359,8 +359,8 @@
       "source": "§14–15, tr. 7–8; policies.md dòng 23",
       "mandatory": true,
       "acceptance_criteria": "README.md có đủ bảng tự đánh giá 4 tiêu chí (tổng 100 điểm) và thống kê chính xác: số lượng API (3), số test cases generated, added, executed, passed, failed và tổng số bugs khớp với Newman report & Excel.",
-      "status": "IN PROGRESS",
-      "evidence": "submission/README.md (đã hoàn thiện Test Summary Report khớp 100% Excel & Main-Report.md §6.1 cùng danh mục artifacts; chờ hoàn tất bảng tự chấm điểm 30+30+30+10=100 sau ID 20 và ID 24)."
+      "status": "DONE",
+      "evidence": "submission/README.md (hoàn thiện đầy đủ Test Summary Report khớp 100% Excel & Main-Report.md §6.1, Key Artifacts, bảng tự đánh giá §15 30+30+30+8*=98*/100 và vị trí sẵn cho Agent Skill & Video Demo ID 21)."
     },
     {
       "id": 29,
