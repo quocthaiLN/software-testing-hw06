@@ -1,3 +1,49 @@
+* commit 0f3609a2b8fb57b34462bc93c91e41a08ed2505c
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 12:20:01 2026 +0700
+| 
+|     docs(report): finalize reports (100/100), Chromium PDFs, AI audit log and progress
+| 
+|  AI-Audit-Report.md     |  88 +++++++++++++++++++++++++++++++++++++++++++++++
+|  AI-Audit-Report.pdf    | Bin 0 -> 1103597 bytes
+|  AI-Critique-Report.pdf | Bin 0 -> 35548 bytes
+|  Main-Report.md         |  26 +++++++-------
+|  Main-Report.pdf        | Bin 0 -> 6484396 bytes
+|  PROGRESS.md            |  22 +++++++++++-
+|  README.md              |  18 +++++-----
+|  requirements-list.json |  26 +++++++-------
+|  8 files changed, 145 insertions(+), 35 deletions(-)
+| 
+* commit 2695ea5aa40010d31761f570f3e2c31bc1f916e1
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 12:20:00 2026 +0700
+| 
+|     feat(skill): implement api-test-generator Agent Skill and YouTube demo (ID 21)
+| 
+|  skills/README.md                                  |  48 ++-
+|  skills/api-test-generator/SKILL.md                | 204 ++++++++++
+|  skills/api-test-generator/references/bva.md       |  74 ++++
+|  skills/api-test-generator/references/domain.md    |  63 ++++
+|  skills/api-test-generator/references/schema.md    |  80 ++++
+|  skills/api-test-generator/references/security.md  |  58 +++
+|  .../references/state-transitions.md               |  42 +++
+|  .../templates/bug-report.template.md              |  56 +++
+|  .../templates/db-manager.template.js              | 388 ++++++++++++++++++++
+|  .../templates/postman-collection.template.json    | 167 +++++++++
+|  .../templates/postman-environment.template.json   |  67 ++++
+|  .../templates/run-newman.template.js              | 224 +++++++++++
+|  .../templates/testdata.template.json              | 196 ++++++++++
+|  13 files changed, 1654 insertions(+), 13 deletions(-)
+| 
+* commit 94576f855784d70021f33fcd79a36cfa0a329b2a
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 10:56:15 2026 +0700
+| 
+|     HW06 Session 011: export complete Git commit history to git-log.txt (ID 25)
+| 
+|  git-log.txt | 396 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+|  1 file changed, 396 insertions(+)
+| 
 * commit ae3a06eae3131ad6925a141ccc8a26c59110f9e4
 | Author: quocthaLN <quocthailenguyen41@gmail.com>
 | Date:   Wed Dec 9 10:56:15 2026 +0700
