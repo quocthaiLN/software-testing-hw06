@@ -698,3 +698,63 @@ SESSION 6: cập nhật báo cáo về github issue
 1. **Cập nhật báo cáo chính & hồ sơ lỗi (`ID 15`):** Gắn link trực tiếp `#1`–`#26` vào `submission/Main-Report.md` (§7.1–§7.3) và `submission/issues/{fr02,fr09,fr17}-bugs.md`; bổ sung mục **§7.4 Bằng chứng GitHub Issues** kèm nhúng 2 ảnh chụp [`evidences/github-issue-overview.png`](evidences/github-issue-overview.png) và [`evidences/github-issue-BUG-FR17-01.png`](evidences/github-issue-BUG-FR17-01.png).
 2. **Cập nhật theo dõi & nhật ký AI (`ID 15`, `ID 23`):** Đánh dấu `ID 15` → `DONE` trong `submission/requirements-list.json`, ghi đầy đủ các prompt/output của Session 006 vào `submission/AI-Audit-Report.md` và cập nhật `submission/PROGRESS.md`.
 3. **Git Commit (`ID 25`):** Stage toàn bộ file đã cập nhật cùng 2 ảnh chụp bằng chứng GitHub Issues và tạo commit trong `submission/`.
+
+---
+
+### 26. Session 007 — Prompt 1
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-09 08:25 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 7:
+Thực hiện yêu cầu:
+ - The X-Student-Id: {StudentID} header, evidenced by a console screenshot
+from your pre-request script.
+ - The Newman run output, whose hostname matches your deployment
+( localhost / 127.0.0.1 is accepted).
+ - ID16
+---
+Đoạn này sẽ do tôi tự làm hãy hướng dẫn tôi thực hiện 2 ý này
+```
+
+- **The AI output:**
+
+Đã kiểm tra cấu trúc Postman Collection (`X-Student-Id: 23120352` đã được gắn tự động trong Pre-request Script) và các script chạy Newman trong `submission/tests/` (`run-fr02-newman.js`, `run-fr09-newman.js`, `run-fr17-newman.js`), sau đó cung cấp hướng dẫn chi tiết từng bước để sinh viên tự thực hiện và chụp ảnh bằng chứng cho 2 yêu cầu của `ID 16`:
+1. Mở Postman Console (`Ctrl + Alt + C`), chạy request với Environment cục bộ và chụp ảnh Console hiển thị log Pre-request Script cùng Request Headers chứa `X-Student-Id: 23120352`.
+2. Khởi động SUT trên `localhost` / `127.0.0.1`, chạy Newman CLI/script cho các FR và chụp ảnh terminal thể hiện rõ lệnh chạy, hostname deployment và bảng tổng kết Newman.
+
+---
+
+### 27. Session 007 — Prompt 2
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-09 08:37 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 7: đã hoàn tất ảnh chụp tại @[submission/evidences] , hãy include các ảnh này vào báo cáo @[submission/Main-Report.md] 
+```
+
+- **The AI output:**
+
+Đã kiểm tra 5 ảnh chụp mới thêm trong `submission/evidences/` (`console-x-student-id.png`, `newman-cmd-&-host-info.png`, `newman-run-output-1.png`, `newman-run-output-2.png`, `newman-run-output-3.png`) và nhúng đầy đủ vào mục **§6.3 Bằng chứng Anti-AI-Cheat (ID 16)** trong `submission/Main-Report.md`.
+
+---
+
+### 28. Session 007 — Prompt 3
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-09 08:38 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 7: kết thúc session và cập nhật các docs @[submission/requirements-list.json] , @[submission/AI-Audit-Report.md] 
+```
+
+- **The AI output:**
+
+Đã hoàn tất cập nhật tài liệu kết thúc Session 007:
+1. Đánh dấu `ID 16` (Bằng chứng Anti-AI-Cheat: Header `X-Student-Id` và Newman hostname) → `DONE` kèm danh sách 5 ảnh bằng chứng và dẫn chiếu `submission/Main-Report.md §6.3` trong `submission/requirements-list.json`.
+2. Ghi nhận đầy đủ 3 lượt prompt/output của Session 007 (mục `#26`–`#28`) vào `submission/AI-Audit-Report.md`.

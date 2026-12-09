@@ -2,7 +2,7 @@
   "project": "HW06",
   "exercise_id": "HW06-AI",
   "version": "1.0",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-09",
   "selected_tool": "Postman + Newman",
   "github_repository": "https://github.com/quocthaiLN/software-testing-hw06",
   "selected_apis": [
@@ -227,8 +227,8 @@
       "source": "§6 Bước 4, §11, tr. 4, 6",
       "mandatory": true,
       "acceptance_criteria": "Pre-request script tự động gắn X-Student-Id: 23120352 cho mọi request và có ảnh chụp console xác thực; log và HTML report của Newman là kết quả chạy thật trên localhost/127.0.0.1, tuyệt đối không chỉnh sửa/ngụy tạo.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "Đã bổ sung đầy đủ bằng chứng Anti-AI-Cheat tại submission/Main-Report.md §6.3 gồm ảnh chụp Postman Console từ Pre-request Script thể hiện header X-Student-Id: 23120352 (submission/evidences/console-x-student-id.png) và 4 ảnh chụp thực thi Newman trên localhost/127.0.0.1 (submission/evidences/newman-cmd-&-host-info.png, submission/evidences/newman-run-output-1.png, submission/evidences/newman-run-output-2.png, submission/evidences/newman-run-output-3.png)."
     },
     {
       "id": 17,

@@ -413,8 +413,19 @@ Sinh viên bổ sung **15 test cases mới (5 cho mỗi API)** — nâng tổng 
 *(Chờ cập nhật: Workspaces, Collections, Environments, Variables, Pre-request & Test Scripts, Data-driven Runner, Monitors/Mock Servers...)*
 
 ### 6.3 Bằng chứng Anti-AI-Cheat (ID 16)
-- **Header `X-Student-Id: 23120352`:** *(Chờ chèn ảnh chụp Postman Console từ pre-request script.)*
-- **Newman Run Output:** *(Chờ chèn kết quả chạy trên `localhost` / `127.0.0.1`.)*
+
+- **Header `X-Student-Id: 23120352` (Postman Console từ Pre-request Script):** [`evidences/console-x-student-id.png`](evidences/console-x-student-id.png)
+
+![Postman Console — Header X-Student-Id: 23120352](evidences/console-x-student-id.png)
+
+- **Newman Run Output (chạy thực tế trên `localhost` / `127.0.0.1`):**
+  - Lệnh thực thi & thông tin host deployment: [`evidences/newman-cmd-&-host-info.png`](evidences/newman-cmd-&-host-info.png)
+  - Kết quả thực thi Newman (FR-02, FR-09, FR-17): [`evidences/newman-run-output-1.png`](evidences/newman-run-output-1.png), [`evidences/newman-run-output-2.png`](evidences/newman-run-output-2.png), [`evidences/newman-run-output-3.png`](evidences/newman-run-output-3.png)
+
+![Newman Command & Host Info](evidences/newman-cmd-&-host-info.png)
+![Newman Run Output 1](evidences/newman-run-output-1.png)
+![Newman Run Output 2](evidences/newman-run-output-2.png)
+![Newman Run Output 3](evidences/newman-run-output-3.png)
 
 ---
 
