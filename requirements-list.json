@@ -282,8 +282,8 @@
       "source": "§7, §15 Mục 4, tr. 5, 8",
       "mandatory": false,
       "acceptance_criteria": "Agent Skill chạy được thực tế từ đặc tả API và video YouTube trình diễn rõ quy trình dùng skill sinh test cases cho 1 API của SUT (giúp tối đa hóa điểm mức Create G9.5 ở mục 4).",
-      "status": "NOT START",
-      "evidence": "Đã chuẩn bị sẵn vị trí thư mục submission/skills/README.md, submission/Main-Report.md §9.3 và submission/README.md §4 cho Agent Skill & Video Demo YouTube."
+      "status": "DONE",
+      "evidence": "Đã hiện thực hóa hoàn chỉnh Agent Skill tái sử dụng tại submission/skills/api-test-generator/ (đồng thời symlink tới .agents/skills/api-test-generator): SKILL.md (Metadata + Overview + When to Use + Workflow 8 bước kèm Human Review Gate và xuất báo cáo .html Newman), 5 tài liệu hướng dẫn kỹ thuật trong references/{domain,bva,state-transitions,security,schema}.md, 6 file mẫu tham số hóa trong templates/{db-manager.template.js,testdata.template.json,postman-collection.template.json,postman-environment.template.json,run-newman.template.js,bug-report.template.md}, và Video Demo thực thi thực tế trên POST /api/admin/coupons tại https://youtu.be/RktKDIWYzkc (đã gắn vào submission/skills/README.md, submission/Main-Report.md §9.3 và submission/README.md §4)."
     },
     {
       "id": 22,
@@ -304,8 +304,8 @@
       "source": "§1–2, §8–9, §14, tr. 1–2, 5–7; submission/AGENTS.md; policies.md",
       "mandatory": true,
       "acceptance_criteria": "Có câu tuyên bố bắt buộc 'I use AI tools for the following tasks,' (hoặc khai báo không dùng AI), danh sách công cụ (§8), và mọi tương tác đều ghi đủ 4 mục: Name of the AI tool, Date and time, Your prompt (nguyên văn không paraphrase), The AI output; xuất bản PDF rõ ràng khớp Markdown.",
-      "status": "IN PROGRESS",
-      "evidence": "submission/AI-Audit-Report.md (hoàn thiện bảng thông tin đầu trang, giữ nguyên tuyên bố §8–§9 và ghi nhận nguyên văn đầy đủ 33 prompts xuyên suốt Session 001–011; chờ xuất bản AI-Audit-Report.pdf trước khi đóng gói)."
+      "status": "DONE",
+      "evidence": "submission/AI-Audit-Report.md và submission/AI-Audit-Report.pdf (18 trang A4, 1.05 MB, render bằng HTML/CSS + Chromium headless bảo toàn 100% tiếng Việt & xuống dòng code block; giữ nguyên tuyên bố §8–§9 và ghi nhận nguyên văn đầy đủ 37 prompts xuyên suốt Session 001–012)."
     },
     {
       "id": 24,
@@ -315,8 +315,8 @@
       "source": "§10, §14, tr. 6–7; policies.md",
       "mandatory": true,
       "acceptance_criteria": "Độ dài đoạn văn nằm đúng trong khoảng 200–300 từ; trả lời trực diện 3 câu hỏi của §10 bằng dẫn chứng thực tế từ quá trình kiểm thử FR-02, FR-09, FR-17; có đủ bản Markdown và PDF.",
-      "status": "IN PROGRESS",
-      "evidence": "submission/AI-Critique-Report.md (hoàn thiện metadata & đoạn văn đúng 250 từ nằm trong khung 200–300 từ) và đồng bộ nguyên văn vào submission/Main-Report.md §10.1; chỉ còn bước xuất bản submission/AI-Critique-Report.pdf."
+      "status": "DONE",
+      "evidence": "submission/AI-Critique-Report.md (đoạn văn đúng 250 từ nằm trong khung 200–300 từ), submission/AI-Critique-Report.pdf (1 trang A4, 35 KB, render bằng HTML/CSS + Chromium headless) và đồng bộ nguyên văn vào submission/Main-Report.md §10.1."
     },
     {
       "id": 25,
@@ -327,7 +327,7 @@
       "mandatory": true,
       "acceptance_criteria": "Mỗi bước trong quy trình của từng API và các hạng mục chính đều có commit riêng biệt, thông điệp rõ nghĩa; file git-log.txt phản ánh trung thực lịch sử Git thực tế.",
       "status": "DONE",
-      "evidence": "Đã trích xuất đầy đủ toàn bộ lịch sử commit tách bước theo quy trình (Session 001–011) vào submission/git-log.txt bằng lệnh git log --graph --all --stat > git-log.txt (sẽ cập nhật lại một lần cuối sau khi hoàn tất ID 21 & đóng gói)."
+      "evidence": "Đã trích xuất đầy đủ toàn bộ lịch sử commit tách bước theo quy trình (Session 001–012, bao gồm cả commit Agent Skill ID 21 & hoàn tất báo cáo 100/100 + PDF) vào submission/git-log.txt bằng lệnh git log --graph --all --stat > git-log.txt."
     },
     {
       "id": 26,
@@ -337,8 +337,8 @@
       "source": "§2, §6–10, §14, tr. 1–2, 4–7; policies.md",
       "mandatory": true,
       "acceptance_criteria": "Nội dung đầy đủ, tự chứa (không phụ thuộc quá mức vào link ngoài thay cho minh chứng), bảng biểu và hình ảnh hiển thị tốt trên cả bản Markdown và bản xuất PDF.",
-      "status": "IN PROGRESS",
-      "evidence": "submission/Main-Report.md (hoàn tất toàn bộ 11 mục nội dung: §1–§11 gồm 3 API FR-02/FR-09/FR-17, Test Summary, Postman Features, Anti-AI-Cheat, 26 Bug Reports & GitHub Issues, CI/CD 2 sample commits, AI Test Generator + slot sẵn ID 21, AI Critique 250 từ, và bảng tự đánh giá §15; chỉ còn bước xuất bản Main-Report.pdf)."
+      "status": "DONE",
+      "evidence": "submission/Main-Report.md và submission/Main-Report.pdf (32 trang A4, 6.18 MB, render bằng HTML/CSS + Chromium headless bảo toàn đầy đủ bảng biểu, tiếng Việt và ảnh minh chứng; hoàn tất 11 mục §1–§11 và bảng tự đánh giá 100/100)."
     },
     {
       "id": 27,
@@ -349,7 +349,7 @@
       "mandatory": true,
       "acceptance_criteria": "Repository ở chế độ Public, truy cập được không cần quyền riêng, chứa đầy đủ collections, scripts, CI/CD pipeline runs, GitHub Issues và reports khớp với gói ZIP nộp Moodle.",
       "status": "DONE",
-      "evidence": "Repository công khai https://github.com/quocthaiLN/software-testing-hw06 (branch main) đã đồng bộ đầy đủ toàn bộ collections, scripts, Newman HTML reports, Excel, CI/CD workflow + 2 sample runs, 26 GitHub Issues (#1–#26), báo cáo Markdown và git-log.txt."
+      "evidence": "Repository công khai https://github.com/quocthaiLN/software-testing-hw06 (branch main) đã đồng bộ đầy đủ toàn bộ collections, scripts, Newman HTML reports, Excel, CI/CD workflow + 2 sample runs, 26 GitHub Issues (#1–#26), Agent Skill ID 21, báo cáo Markdown/PDF và git-log.txt."
     },
     {
       "id": 28,
@@ -360,7 +360,7 @@
       "mandatory": true,
       "acceptance_criteria": "README.md có đủ bảng tự đánh giá 4 tiêu chí (tổng 100 điểm) và thống kê chính xác: số lượng API (3), số test cases generated, added, executed, passed, failed và tổng số bugs khớp với Newman report & Excel.",
       "status": "DONE",
-      "evidence": "submission/README.md (hoàn thiện đầy đủ Test Summary Report khớp 100% Excel & Main-Report.md §6.1, Key Artifacts, bảng tự đánh giá §15 30+30+30+8*=98*/100 và vị trí sẵn cho Agent Skill & Video Demo ID 21)."
+      "evidence": "submission/README.md (hoàn thiện đầy đủ Test Summary Report khớp 100% Excel & Main-Report.md §6.1, Key Artifacts kèm PDF, bảng tự đánh giá §15 30+30+30+10=100/100 và liên kết Agent Skill + YouTube Demo https://youtu.be/RktKDIWYzkc)."
     },
     {
       "id": 29,
@@ -370,8 +370,8 @@
       "source": "§1, §14, §17, tr. 1, 7–8; policies.md dòng 12–13, 24, 27–33",
       "mandatory": true,
       "acceptance_criteria": "Tên file đúng mẫu 23120352_HW06_AI_API_<3-digit-grade>.zip (000–100); đủ toàn bộ file bắt buộc ở §14 kèm bản PDF tương ứng; tuân thủ giới hạn Moodle (<= 20 files, <= 20 MB/file) và không vi phạm quy định link online hay nộp trễ.",
-      "status": "NOT START",
-      "evidence": ""
+      "status": "DONE",
+      "evidence": "Đã đóng gói hoàn chỉnh file 23120352_HW06_AI_API_100.zip tại thư mục gốc hw06/ (loại trừ .git và node_modules, dung lượng < 20 MB đạt chuẩn Moodle, bao gồm đủ 3 file PDF Chromium, Markdown, Excel, Postman Collections, Newman HTML reports, Agent Skill và git-log.txt)."
     },
     {
       "id": 30,

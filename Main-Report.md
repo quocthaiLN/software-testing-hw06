@@ -657,12 +657,14 @@ def run_ai_api_test_generator(
 
 ### 9.3 Agent Skill tái sử dụng & Video Demo thuyết minh (ID 21 — Khuyến khích)
 
-Vị trí lưu trữ và tích hợp cho hạng mục mở rộng **Agent Skill + Video thuyết minh** đã được chuẩn bị sẵn tại thư mục **[`skills/`](skills/README.md)** để bổ sung trực tiếp ngay sau phiên tổng kết này:
+Thiết kế 5 giai đoạn ở §9.1–§9.2 đã được hiện thực hóa thành **Agent Skill tái sử dụng** hoàn chỉnh tại thư mục **[`skills/api-test-generator/`](skills/README.md)** (kèm symlink `.agents/skills/api-test-generator` để Antigravity tự động nhận diện trong workspace):
 
-- **Vị trí Agent Skill:** [`skills/api-test-generator/SKILL.md`](skills/README.md) *(đã chuẩn bị cấu trúc thư mục `skills/` và tài liệu hướng dẫn tại [`skills/README.md`](skills/README.md); sẽ nạp định nghĩa Skill và script thực thi khi hoàn tất `ID 21`)*.
+- **Định nghĩa Agent Skill:** [`skills/api-test-generator/SKILL.md`](skills/api-test-generator/SKILL.md) (YAML frontmatter `name` + `description`, `Overview`, `When to Use`, bảng tham số cấu hình và quy trình 8 bước có **Human-in-the-Loop Review Gate** bắt buộc, cô lập dữ liệu trực tiếp qua DB không dùng HTTP setup chaining, và xuất báo cáo `.html` Newman qua `htmlextra`).
+- **Tài liệu kỹ thuật kiểm thử (`references/`):** [`domain.md`](skills/api-test-generator/references/domain.md), [`bva.md`](skills/api-test-generator/references/bva.md), [`state-transitions.md`](skills/api-test-generator/references/state-transitions.md), [`security.md`](skills/api-test-generator/references/security.md), [`schema.md`](skills/api-test-generator/references/schema.md).
+- **Bộ 6 file mẫu tham số hóa (`templates/`):** [`db-manager.template.js`](skills/api-test-generator/templates/db-manager.template.js), [`testdata.template.json`](skills/api-test-generator/templates/testdata.template.json), [`postman-collection.template.json`](skills/api-test-generator/templates/postman-collection.template.json), [`postman-environment.template.json`](skills/api-test-generator/templates/postman-environment.template.json), [`run-newman.template.js`](skills/api-test-generator/templates/run-newman.template.js), [`bug-report.template.md`](skills/api-test-generator/templates/bug-report.template.md).
 - **Video thuyết minh & Demo (YouTube):**
-  - **Đường dẫn YouTube:** *(Chờ cập nhật link YouTube sau khi quay và tải video thuyết minh)*
-  - **Phạm vi trình diễn dự kiến:** Giới thiệu kiến trúc 5 giai đoạn Human-in-the-Loop, thực thi Agent Skill từ đặc tả `eshop-sut/api_specification.md` sinh tự động bộ test cases + Postman Collection/Environment cho 1 API của EShop SUT, và minh họa chạy Newman (`X-Student-Id: 23120352`) cùng tổng hợp báo cáo.
+  - **Đường dẫn YouTube:** [`https://youtu.be/RktKDIWYzkc`](https://youtu.be/RktKDIWYzkc)
+  - **Nội dung đã trình diễn:** Giới thiệu kiến trúc Human-in-the-Loop của `api-test-generator`, chạy thực tế Agent Skill trên API `POST /api/admin/coupons` (đọc đặc tả + backend + UI), dừng tại bước Human Review Gate để audit và bổ sung edge cases, sinh Postman Collection/Environment, chạy Newman trên `localhost:3000` kèm `X-Student-Id: 23120352`, xuất báo cáo `.html` (`htmlextra`), xác nhận DB sạch sau cleanup và tổng hợp Bug Report.
 
 ---
 
@@ -670,13 +672,13 @@ Vị trí lưu trữ và tích hợp cho hạng mục mở rộng **Agent Skill 
 
 ### 10.1 AI Critique (200–300 từ)
 
-Bản độc lập được lưu tại [`AI-Critique-Report.md`](AI-Critique-Report.md) (**250 từ**, đúng khung quy định 200–300 từ):
+Bản độc lập được lưu tại [`AI-Critique-Report.md`](AI-Critique-Report.md) và [`AI-Critique-Report.pdf`](AI-Critique-Report.pdf) (**250 từ**, đúng khung quy định 200–300 từ):
 
 > Trong quy trình phát triển và kiểm thử phần mềm, AI là công cụ hỗ trợ hiệu quả cho nhiều tác vụ kỹ thuật như thiết kế test case, sinh seed data, viết script tự động, thực thi lệnh CLI và tổng hợp báo cáo. Tuy nhiên, để khai thác tốt các khả năng này, người sử dụng bắt buộc phải có kiến thức nền tảng và đủ năng lực tự thực hiện công việc một cách thủ công. Trên thực tế, AI không tự đưa ra quyết định cuối cùng mà thường đề xuất nhiều phương án tiếp cận khác nhau. Nếu không nắm vững các khái niệm cốt lõi và practices tiêu chuẩn, người dùng sẽ khó đánh giá tính chính xác, phát hiện sai sót hoặc chọn ra hướng đi phù hợp với nhu cầu của dự án. Bên cạnh đó, do AI là công cụ tổng quát được thiết kế để phục vụ số đông với nhiều bài toán khác nhau, kết quả mặc định thường mang tính chung chung và khó áp dụng trực tiếp. Vì vậy, người dùng cần chỉ định rõ mục tiêu, ngữ cảnh hệ thống và các ràng buộc kỹ thuật cụ thể để AI tạo ra đầu ra bám sát yêu cầu thực tế. Tóm lại, hiệu quả của AI phụ thuộc trực tiếp vào nền tảng kiến thức chuyên môn cũng như khả năng định hướng và kiểm soát đầu vào lẫn đầu ra của chính người sử dụng.
 
 ### 10.2 Phụ lục AI Audit Report
 
-Toàn bộ nhật ký tương tác nguyên văn với AI (khai báo công cụ §8–§9, tên công cụ, ngày giờ, prompt nguyên văn không paraphrase và AI output qua toàn bộ các phiên làm việc) được lưu tại **[`AI-Audit-Report.md`](AI-Audit-Report.md)** (và bản xuất PDF `AI-Audit-Report.pdf`).
+Toàn bộ nhật ký tương tác nguyên văn với AI (khai báo công cụ §8–§9, tên công cụ, ngày giờ, prompt nguyên văn không paraphrase và AI output qua toàn bộ các phiên làm việc) được lưu tại **[`AI-Audit-Report.md`](AI-Audit-Report.md)** và **[`AI-Audit-Report.pdf`](AI-Audit-Report.pdf)**.
 
 ---
 
@@ -689,20 +691,20 @@ Toàn bộ nhật ký tương tác nguyên văn với AI (khai báo công cụ �
 | **1** | **API 1 — full pipeline (`FR-02`: generate + audit + extend + execute + bugs)** | 30 | **30** | Đủ 4 bước: `35` AI TCs (đủ 4 kỹ thuật) → Audit `100%` (`31 VALID`, `4 INCOMPLETE` đã sửa) → Extend `+5` TCs (`FR02-TC36..40`) → Thực thi Postman + Newman (`49/49` reqs có `X-Student-Id: 23120352`, `84/93` assertions, HTML report + DB verify) → **6 bugs thực tế** (`2` do Student-Extended phát hiện độc lập, GitHub Issues `#1`–`#6`). |
 | **2** | **API 2 — full pipeline (`FR-09`: generate + audit + extend + execute + bugs)** | 30 | **30** | Đủ 4 bước cho cả 2 endpoint (`POST /api/apply-coupon` + `POST /api/coupon-usage`): `70` AI TCs → Audit `100%` (`70/70 VALID`) → Extend `+10` TCs → Thực thi Postman + Newman (`93/93` reqs có `X-Student-Id: 23120352`, `237/326` assertions, HTML report + DB verify) → **11 bugs thực tế** (`4` do Student-Extended phát hiện độc lập, GitHub Issues `#7`–`#17`). |
 | **3** | **API 3 — full pipeline (`FR-17`: generate + audit + extend + execute + bugs)** | 30 | **30** | Đủ 4 bước cho cả 3 endpoint CRUD (`GET`, `POST`, `DELETE`): `105` AI TCs → Audit `100%` (`105/105 VALID`) → Extend `+15` TCs → Thực thi Postman + Newman (`141/141` reqs có `X-Student-Id: 23120352`, `290/408` assertions, HTML report + DB verify) → **9 bugs thực tế** (`5` do Student-Extended phát hiện độc lập, GitHub Issues `#18`–`#26`). Tích hợp CI/CD GitHub Actions (`api-test.yaml` + submodule `eshop-sut`, 2 sample commits Pass/Fail). |
-| **4** | **Agent Skills (AI-driven test generator)** | 10 | **8*** | Đã hoàn tất đầy đủ phần bắt buộc (`ID 20`): sơ đồ kiến trúc tự vẽ ([`evidences/AI-driven API Test Generator.png`](evidences/AI-driven%20API%20Test%20Generator.png)) và mã giả hoàn chỉnh ([`ai-api-test-generator-pseudocode.py`](ai-api-test-generator-pseudocode.py)). Đã chuẩn bị sẵn vị trí tại [`skills/`](skills/README.md) & §9.3 cho Agent Skill + Video Demo YouTube (`ID 21` — dự kiến nâng lên **10/10** sau khi bổ sung). |
-| | **Total** | **100** | **98*** | *(Điểm tự đánh giá hiện tại trước khi bổ sung Agent Skill & Video Demo: **098/100**; sẽ cập nhật sau khi hoàn tất `ID 21` và trước khi đóng gói ZIP.)* |
+| **4** | **Agent Skills (AI-driven test generator)** | 10 | **10** | Hoàn tất trọn vẹn cả phần bắt buộc (`ID 20`: sơ đồ tự vẽ [`evidences/AI-driven API Test Generator.png`](evidences/AI-driven%20API%20Test%20Generator.png) + mã giả [`ai-api-test-generator-pseudocode.py`](ai-api-test-generator-pseudocode.py)) và phần khuyến khích (`ID 21`: Agent Skill tái sử dụng [`skills/api-test-generator/SKILL.md`](skills/api-test-generator/SKILL.md) kèm 5 guide + 6 templates và Video Demo thực thi thực tế trên YouTube: [`https://youtu.be/RktKDIWYzkc`](https://youtu.be/RktKDIWYzkc)). |
+| | **Total** | **100** | **100** | **Điểm tự đánh giá cuối cùng: `100/100`.** |
 
 ### 11.2 Tổng kết & Đối chiếu Danh mục Deliverables (§14)
 
 - **Kết quả tổng thể:** Hoàn tất quy trình kiểm thử API chuẩn mực trên **3 tính năng / 6 endpoints** của EShop SUT với **240 test cases** (`210` AI + `30` Student-Extended), **283/283 requests** gắn `X-Student-Id: 23120352`, **611/827 assertions PASS**, **148/240 PASS (61.7%) / 92/240 FAIL (38.3%)** và phát hiện **26 bugs thực tế** (100% test cases FAIL là lỗi thật của SUT; **11/26 bugs** do sinh viên mở rộng phát hiện độc lập).
 - **Danh mục hồ sơ đã hoàn thiện:**
-  - Báo cáo chính: [`Main-Report.md`](Main-Report.md) *(sẵn sàng xuất PDF)*
+  - Báo cáo chính: [`Main-Report.md`](Main-Report.md) & [`Main-Report.pdf`](Main-Report.pdf)
   - Tổng hợp & Tự đánh giá: [`README.md`](README.md)
   - Bảng Excel Test Cases & Test Summary: [`EShop-API-Test-Cases-and-Summary.xlsx`](EShop-API-Test-Cases-and-Summary.xlsx)
   - Postman Collections & Newman HTML Reports (`htmlextra`): `tests/{fr02,fr09,fr17}/` & `tests/ci/`
   - Hồ sơ 26 Bug Reports & GitHub Issues (`#1`–`#26`): [`issues/`](issues/) & [`evidences/github-issue-*.png`](evidences/github-issue-overview.png)
   - Pipeline CI/CD GitHub Actions (2 sample commits Pass/Fail): [`.github/workflows/api-test.yaml`](.github/workflows/api-test.yaml)
-  - Thiết kế AI-driven API Test Generator: [`evidences/AI-driven API Test Generator.png`](evidences/AI-driven%20API%20Test%20Generator.png) & [`ai-api-test-generator-pseudocode.py`](ai-api-test-generator-pseudocode.py)
-  - Vị trí chuẩn bị sẵn cho Agent Skill & Video Demo (`ID 21`): [`skills/README.md`](skills/README.md) & §9.3
-  - AI Audit Report & AI Critique (250 từ): [`AI-Audit-Report.md`](AI-Audit-Report.md) & [`AI-Critique-Report.md`](AI-Critique-Report.md) *(sẵn sàng xuất PDF)*
+  - Thiết kế AI-driven API Test Generator (`ID 20`): [`evidences/AI-driven API Test Generator.png`](evidences/AI-driven%20API%20Test%20Generator.png) & [`ai-api-test-generator-pseudocode.py`](ai-api-test-generator-pseudocode.py)
+  - Agent Skill tái sử dụng & Video Demo YouTube (`ID 21`): [`skills/api-test-generator/SKILL.md`](skills/api-test-generator/SKILL.md), [`skills/README.md`](skills/README.md) & [`https://youtu.be/RktKDIWYzkc`](https://youtu.be/RktKDIWYzkc)
+  - AI Audit Report & AI Critique (250 từ): [`AI-Audit-Report.md`](AI-Audit-Report.md) / [`AI-Audit-Report.pdf`](AI-Audit-Report.pdf) & [`AI-Critique-Report.md`](AI-Critique-Report.md) / [`AI-Critique-Report.pdf`](AI-Critique-Report.pdf)
   - Lịch sử Git Commit theo từng bước: [`git-log.txt`](git-log.txt)

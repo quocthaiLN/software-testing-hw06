@@ -912,3 +912,91 @@ SESSION 9:
 
 
 
+---
+
+### 34. Session 012 — Prompt 1
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-09 11:45 (UTC+07:00)
+- **User prompt:**
+
+```text
+/grill-me /plan 
+SESSION 10: tạo skill theo yêu cầu
+Cấu trúc skill:
+- SKILL.md: gồm 3 phần
+ - Metadata: name + description
+ - Details: 
+  - Overview
+  - When to use
+  - Workflow:
+   - API specification collecting in details from spec, source code, ui
+   - Usecase specification collecting in details from spec, source code, ui
+   - Testcase design
+    - Apply Domain partitioning, BVA on input, output (create bva.md and domain.md as skills guide to apply techniques)
+    - Think over about Security Requirements and dedrive security testcase
+    - Include schema testcase
+   - Data driven (template @[submission/tests/fr17/fr17-db-manager.js] , @[submission/tests/fr17/fr17-testdata.json]  )
+    - Specific test data follow principals: inject test data to database directly, independent to other testcase, clean server status after test
+    - Do not create HTTP request to backend in order to create testcase scenarios.
+   - Require human in process: require user to review testcase and point out illogical testcase, derive edge testcase
+   - If human accept, go to next step: create collections and variables (template @[submission/tests/fr17/postman/FR17-Coupon-Management.postman_collection.json] and @[submission/tests/fr17/postman/EShop-Local.postman_environment.json]  )
+   - Implement test via Newman, generate automation script @[submission/tests/fr17/run-fr17-newman.js] 
+   - Generate bug report (template @[submission/issues/fr17-bugs.md] )
+```
+
+- **The AI output:**
+
+Đã phỏng vấn từng nhánh thiết kế (`/grill-me`), lập kế hoạch chi tiết (`implementation_plan.md`) và sau khi người dùng phê duyệt đã triển khai hoàn chỉnh Agent Skill `api-test-generator` tại `submission/skills/api-test-generator/` (gắn symlink tại `.agents/skills/api-test-generator`):
+- `SKILL.md`: cấu trúc chuẩn 3 phần (YAML frontmatter `name` + `description`, `Overview` + `When to Use` + bảng cấu hình tham số hóa, và `Workflow` 8 bước kèm Human-in-the-Loop Review Gate bắt buộc và nguyên tắc Direct-DB Isolation không dùng HTTP setup chaining).
+- `references/`: 5 tài liệu hướng dẫn kỹ thuật (`domain.md`, `bva.md`, `state-transitions.md`, `security.md`, `schema.md`).
+- `templates/`: 6 file mẫu tham số hóa rút trích từ bộ FR-17 (`db-manager.template.js`, `testdata.template.json`, `postman-collection.template.json`, `postman-environment.template.json`, `run-newman.template.js`, `bug-report.template.md`).
+
+---
+
+### 35. Session 012 — Prompt 2
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-09 11:49 (UTC+07:00)
+- **User prompt:**
+
+```text
+Bổ sung thêm bước xuất báo cáo .html của newman
+```
+
+- **The AI output:**
+
+Đã cập nhật Step 7 trong `submission/skills/api-test-generator/SKILL.md` và `templates/run-newman.template.js` để quy định rõ việc chạy Newman với `--reporters cli,json,htmlextra`, xuất báo cáo trực quan `.html` (`results/<feature>-newman-report.html`), kiểm tra sự tồn tại của file `.html` và xác thực toàn bộ 16 liên kết tương đối, cú pháp JS (`node -c`) và JSON (`JSON.parse`).
+
+---
+
+### 36. Session 012 — Prompt 3
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-09 11:53 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 10: chuẩn bị kịch bản demo và prompt cho demo test trên API POST /api/admin/coupons
+```
+
+- **The AI output:**
+
+Đã chuẩn bị kịch bản quay video demo 6 cảnh (~6 phút), checklist khởi động SUT/Newman, và bộ 2 prompt copy-paste đúng quy trình Human-in-the-Loop (Prompt 1 chạy Step 1–5 đọc đủ Spec/Backend/UI rồi dừng tại Human Review Gate; Prompt 2 thực hiện Audit + bổ sung 4 edge cases thực tế trên `POST /api/admin/coupons` rồi phê duyệt chạy Step 6–8 xuất báo cáo `.html` Newman và Bug Report).
+
+---
+
+### 37. Session 012 — Prompt 4
+
+- **Name of the AI tool:** Google Antigravity (Gemini 4 Neon)
+- **Date and time:** 2026-12-09 12:14 (UTC+07:00)
+- **User prompt:**
+
+```text
+SESSION 10: Bổ sung hoàn tất skill và youtube demo link: https://youtu.be/RktKDIWYzkc
+Rà soát lần cuối và tạo bài nộp
+```
+
+- **The AI output:**
+
+Đã tích hợp hoàn chỉnh Agent Skill (`ID 21`) và đường dẫn Video Demo YouTube (`https://youtu.be/RktKDIWYzkc`) vào toàn bộ hồ sơ (`submission/skills/README.md`, `submission/Main-Report.md` §9.3 & §11.1 nâng điểm tự đánh giá lên `100/100`, `submission/README.md`, `submission/AI-Audit-Report.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`), xuất bản đầy đủ 3 file PDF (`Main-Report.pdf`, `AI-Audit-Report.pdf`, `AI-Critique-Report.pdf`), tạo Git commit hoàn thiện, xuất lại `submission/git-log.txt`, và đóng gói file nộp bài `23120352_HW06_AI_API_100.zip` đạt đầy đủ yêu cầu §14–§17.

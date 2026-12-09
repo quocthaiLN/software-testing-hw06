@@ -222,3 +222,23 @@
   - `submission/git-log.txt`: xuất đầy đủ lịch sử commit qua `git log --graph --all --stat > git-log.txt`.
 - Cập nhật `submission/requirements-list.json`: `ID 28` → `DONE`; đồng bộ evidence mới nhất cho `ID 1`, `ID 21`, `ID 23`, `ID 24`, `ID 25`, `ID 26`, `ID 27`.
 - Next best step: Triển khai Agent Skill (`submission/skills/api-test-generator/`) & quay Video thuyết minh YouTube (`ID 21`), cập nhật điểm tự đánh giá lên `100/100`, cập nhật lại `git-log.txt`, xuất bản PDF (`Main-Report.pdf`, `AI-Audit-Report.pdf`, `AI-Critique-Report.pdf`) và đóng gói ZIP nộp Moodle (`ID 29`).
+
+---
+
+## Session 012 (2026-12-09) — Hoàn tất Agent Skill `api-test-generator`, Video Demo YouTube (`ID 21`), Xuất PDF Chromium & Đóng gói bài nộp (`ID 29`)
+
+- Date: 2026-12-09
+- Goal: Xây dựng hoàn chỉnh Agent Skill tái sử dụng `api-test-generator` (`ID 21`), tích hợp link Video Demo YouTube (`https://youtu.be/RktKDIWYzkc`), nâng điểm tự đánh giá lên `100/100`, xuất 3 file PDF chất lượng cao bằng HTML/CSS + Chromium headless (`ID 23, 24, 26`), tạo Git commits tách bước, trích xuất `git-log.txt` (`ID 25`) và đóng gói `23120352_HW06_AI_API_100.zip` (`ID 29`).
+- Completed:
+  - Tạo `submission/skills/api-test-generator/SKILL.md`, 5 guide trong `references/{domain,bva,state-transitions,security,schema}.md`, 6 template tham số hóa trong `templates/` (kèm bước xuất báo cáo `.html` Newman qua `htmlextra`), và symlink `.agents/skills/api-test-generator`.
+  - Chuẩn bị kịch bản & bộ 2 prompt demo trên `POST /api/admin/coupons`, gắn đường dẫn Video Demo YouTube [`https://youtu.be/RktKDIWYzkc`](https://youtu.be/RktKDIWYzkc) vào `submission/skills/README.md`, `submission/Main-Report.md` (§9.3, §11.1–§11.2) và `submission/README.md` (§2–§4), cập nhật điểm tự đánh giá cuối cùng lên **`100/100`**.
+  - Ghi nhận nguyên văn đầy đủ 4 prompts Session 012 (`#34`–`#37`) vào `submission/AI-Audit-Report.md`.
+  - Xuất bản thành công 3 file PDF bằng HTML/CSS tối ưu A4 + Chromium headless (không mất chữ, bảng & code tự co giãn chuẩn xác): `AI-Critique-Report.pdf` (1 trang, 35 KB), `AI-Audit-Report.pdf` (18 trang, 1.05 MB), `Main-Report.pdf` (32 trang, 6.18 MB).
+  - Cập nhật `submission/requirements-list.json`: đánh dấu `DONE` cho toàn bộ các mục bắt buộc (`ID 1`–`ID 20`, `ID 23`–`ID 29`) và khuyến khích (`ID 21`).
+  - Tạo các Git commit tách bước cho Agent Skill (`ID 21`), bộ báo cáo hoàn chỉnh + 3 PDF, và xuất lại `submission/git-log.txt`.
+  - Đóng gói file nộp bài `23120352_HW06_AI_API_100.zip` tại thư mục gốc `hw06/` (loại trừ `.git/` và `node_modules/`).
+- Verification run:
+  - Kiểm tra trực quan `AI-Critique-Report.pdf`, xác nhận `pdfinfo` cho cả 3 PDF, kiểm tra JSON hợp lệ của `requirements-list.json`, kiểm tra 16/16 liên kết trong `SKILL.md`, kiểm tra `git status` và kiểm tra dung lượng + danh sách file trong `23120352_HW06_AI_API_100.zip` (`< 20 MB`).
+- Files or artifacts updated: `submission/skills/**`, `submission/Main-Report.{md,pdf}`, `submission/AI-Audit-Report.{md,pdf}`, `submission/AI-Critique-Report.pdf`, `submission/README.md`, `submission/requirements-list.json`, `submission/PROGRESS.md`, `submission/git-log.txt`, `23120352_HW06_AI_API_100.zip`.
+- Known risk or unresolved issue: Không còn hạng mục bắt buộc nào tồn đọng.
+- Next best step: Chạy `git -C submission push` để đồng bộ lên GitHub Public Repo và nộp `23120352_HW06_AI_API_100.zip` lên Moodle.
