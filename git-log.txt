@@ -1,0 +1,396 @@
+* commit ae3a06eae3131ad6925a141ccc8a26c59110f9e4
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 10:56:15 2026 +0700
+| 
+|     HW06 Session 011: finalize reports, self-assessment (ID 28), and prepare Agent Skill & Demo Video slots
+| 
+|  AI-Audit-Report.md     | 38 ++++++++++++++++++++++++++++++++++++--
+|  AI-Critique-Report.md  |  2 ++
+|  Main-Report.md         | 40 +++++++++++++++++++++++++++++++++++-----
+|  PROGRESS.md            | 16 +++++++++++++++-
+|  README.md              | 17 ++++++++++++++++-
+|  requirements-list.json | 22 +++++++++++-----------
+|  skills/README.md       | 22 ++++++++++++++++++++++
+|  7 files changed, 137 insertions(+), 20 deletions(-)
+| 
+* commit 284f0b92951b9f4fff09a4a5b978a64486e4e17e
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 10:48:51 2026 +0700
+| 
+|     HW06 Session 010: integrate AI-driven API Test Generator diagram & pseudocode (ID 20) and 250-word AI Critique (ID 24)
+| 
+|  AI-Audit-Report.md                         |  27 +++
+|  AI-Critique-Report.md                      |   6 +-
+|  Main-Report.md                             |  65 ++++++-
+|  PROGRESS.md                                |  14 +-
+|  README.md                                  |   3 +-
+|  ai-api-test-generator-pseudocode.py        | 269 +++++++++++++++++++++++++++
+|  evidences/AI-driven API Test Generator.png | Bin 0 -> 715144 bytes
+|  requirements-list.json                     |   8 +-
+|  8 files changed, 376 insertions(+), 16 deletions(-)
+| 
+* commit 053784a549f28772168f9e66580be6f220903c7b
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 10:28:28 2026 +0700
+| 
+|     HW06 Session 010: add Excel Test Cases & Test Summary workbook and update Main-Report, README & tracking (ID 19, 23, 28)
+| 
+|  AI-Audit-Report.md                    |   37 ++
+|  EShop-API-Test-Cases-and-Summary.xlsx |  Bin 0 -> 57404 bytes
+|  Main-Report.md                        |   50 +-
+|  PROGRESS.md                           |   28 +-
+|  README.md                             |   70 ++
+|  requirements-list.json                |    8 +-
+|  tests/generate-excel-report.js        | 1072 +++++++++++++++++++++++++++++++
+|  7 files changed, 1255 insertions(+), 10 deletions(-)
+| 
+* commit 0397f93c34d421749185d6d1ee9fd49e012721a9
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 10:28:27 2026 +0700
+| 
+|     HW06 Session 010: generate Newman HTML (htmlextra) reports for FR-02, FR-09, FR-17 (ID 6, 10, 14, 16)
+| 
+|  tests/fr02/results/fr02-newman-raw.json           |  5221 +-
+|  tests/fr02/results/fr02-newman-report.html        | 14680 ++++++
+|  tests/fr02/results/fr02-testcases-results.json    |    76 +-
+|  tests/fr02/run-fr02-newman.js                     |    15 +-
+|  .../EShop-Local-FR09.postman_environment.json     |     2 +-
+|  tests/fr09/results/fr09-newman-raw.json           | 15849 +++---
+|  tests/fr09/results/fr09-newman-report.html        | 30958 ++++++++++++
+|  tests/fr09/results/fr09-testcases-results.json    |     2 +-
+|  tests/fr09/run-fr09-newman.js                     |    16 +-
+|  .../postman/EShop-Local.postman_environment.json  |     4 +-
+|  tests/fr17/results/fr17-newman-raw.json           | 47421 +++++++++---------
+|  tests/fr17/results/fr17-newman-report.html        | 46620 +++++++++++++++++
+|  tests/fr17/results/fr17-testcases-results.json    |    88 +-
+|  tests/fr17/run-fr17-newman.js                     |    18 +-
+|  14 files changed, 126461 insertions(+), 34509 deletions(-)
+| 
+* commit 5693388c71ee61e8c327a5ca3c0c0fed7714ed2e
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 10:16:19 2026 +0700
+| 
+|     HW06 Session 009: restore passing CI baseline, add CI/CD report (§8), screenshots, update requirements, PROGRESS & AI Audit (ID 18, 23)
+| 
+|  AI-Audit-Report.md                                |  35 ++++
+|  Main-Report.md                                    |  40 ++++-
+|  PROGRESS.md                                       |  23 ++-
+|  evidences/cicd-actions-overview.png               | Bin 0 -> 114274 bytes
+|  evidences/cicd-run1-newman-html.png               | Bin 0 -> 143991 bytes
+|  evidences/cicd-run1-pass.png                      | Bin 0 -> 111478 bytes
+|  evidences/cicd-run2-fail.png                      | Bin 0 -> 107658 bytes
+|  evidences/cicd-run2-newman-html.png               | Bin 0 -> 146253 bytes
+|  requirements-list.json                            |   4 +-
+|  .../EShop-CI-Regression.postman_collection.json   | 174 +-------------------
+|  10 files changed, 97 insertions(+), 179 deletions(-)
+| 
+* commit 5f111f8656246e96d0860d3c15bcdc9383e6ea8f
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 10:12:51 2026 +0700
+| 
+|     HW06 Session 009 (CI/CD Sample Commit 2 - 1 TC Failing): enable FR17-GET-TC27 (BUG-FR17-01 / Issue #18 RBAC) to demonstrate failing CI gate (ID 18)
+| 
+|  .../EShop-CI-Regression.postman_collection.json   | 174 +++++++++++++++++++-
+|  1 file changed, 173 insertions(+), 1 deletion(-)
+| 
+* commit d988511ba46c0c58ead3e2bb788fe09632cde496
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 10:11:33 2026 +0700
+| 
+|     HW06 Session 009 (CI/CD Sample Commit 1 - All Passing): add eshop-sut submodule, GitHub Actions Newman workflow & 30-TC regression suite (ID 18)
+| 
+|  .github/workflows/api-test.yaml                   |   78 +
+|  .gitignore                                        |    4 +
+|  .gitmodules                                       |    3 +
+|  eshop-sut                                         |    1 +
+|  .../EShop-CI-Regression.postman_collection.json   | 4676 +++++++++++++++++++
+|  tests/ci/build-ci-suite.js                        |  134 +
+|  tests/ci/prepare-ci-env.js                        |  113 +
+|  tests/fr02/fr02-db-manager.js                     |    9 +-
+|  tests/fr09/fr09-db-manager.js                     |    9 +-
+|  tests/fr17/fr17-db-manager.js                     |    9 +-
+|  10 files changed, 5033 insertions(+), 3 deletions(-)
+| 
+* commit 7cc38bda95fdc040b50524d0d4520dd5e8c81945
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 08:43:09 2026 +0700
+| 
+|     HW06 Session 008: document Postman & Newman features used in Main-Report §6.2, update requirements, PROGRESS & AI Audit (ID 17, 23)
+| 
+|  AI-Audit-Report.md     | 21 +++++++++++++++++++++
+|  Main-Report.md         | 19 ++++++++++++++++++-
+|  PROGRESS.md            | 18 +++++++++++++++++-
+|  requirements-list.json |  4 ++--
+|  4 files changed, 58 insertions(+), 4 deletions(-)
+| 
+* commit d844e8b19bf0a75ef1bcd993826562e85ff693a8
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Wed Dec 9 08:39:10 2026 +0700
+| 
+|     HW06 Session 007: add Anti-AI-Cheat evidences (X-Student-Id console & Newman outputs), update Main-Report, requirements & AI Audit (ID 16, 23)
+| 
+|  AI-Audit-Report.md                             |   60 +
+|  Main-Report.md                                 |   15 +-
+|  evidences/console-x-student-id.png             |  Bin 0 -> 133179 bytes
+|  evidences/newman-cmd-&-host-info.png           |  Bin 0 -> 247675 bytes
+|  evidences/newman-run-output-1.png              |  Bin 0 -> 188548 bytes
+|  evidences/newman-run-output-2.png              |  Bin 0 -> 274833 bytes
+|  evidences/newman-run-output-3.png              |  Bin 0 -> 247635 bytes
+|  requirements-list.json                         |    6 +-
+|  tests/fr02/results/fr02-newman-raw.json        | 4480 +++++++++++-----------
+|  tests/fr02/results/fr02-testcases-results.json |   78 +-
+|  10 files changed, 2355 insertions(+), 2284 deletions(-)
+| 
+* commit 427c71acb8fb421344f1cfcecbb4629cb83cd2cf
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 23:26:53 2026 +0700
+| 
+|     HW06 Session 006: publish 26 GitHub Issues (#1-#26), embed evidences, update reports & AI Audit (ID 15, 23)
+| 
+|  AI-Audit-Report.md                     |  60 +++++++++++++++++++++++++++++
+|  Main-Report.md                         |  64 ++++++++++++++++++-------------
+|  PROGRESS.md                            |  22 ++++++++++-
+|  evidences/github-issue-BUG-FR17-01.png | Bin 0 -> 346898 bytes
+|  evidences/github-issue-overview.png    | Bin 0 -> 304551 bytes
+|  issues/fr02-bugs.md                    |  26 ++++++-------
+|  issues/fr09-bugs.md                    |  46 +++++++++++-----------
+|  issues/fr17-bugs.md                    |  38 +++++++++---------
+|  requirements-list.json                 |   4 +-
+|  9 files changed, 175 insertions(+), 85 deletions(-)
+| 
+* commit 412fea04a95ac181ce67439a37a1aeb6bb5677c1
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 23:16:57 2026 +0700
+| 
+|     HW06 Session 005: add FR-17 bug reports (9 bugs) and wrap up Session 005 (ID 15, 23)
+| 
+|  AI-Audit-Report.md     |  32 +++++
+|  Main-Report.md         |  19 ++-
+|  PROGRESS.md            |   8 +-
+|  issues/fr17-bugs.md    | 307 +++++++++++++++++++++++++++++++++++++++++++++++
+|  requirements-list.json |   2 +-
+|  5 files changed, 363 insertions(+), 5 deletions(-)
+| 
+* commit 65767902c97c08e73b558a491fa811a0ae1976a7
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 23:12:02 2026 +0700
+| 
+|     HW06 Session 005: execute FR-17 Newman suite and update Main-Report §5.4 (ID 14)
+| 
+|  AI-Audit-Report.md                                |     22 +
+|  Main-Report.md                                    |     60 +-
+|  PROGRESS.md                                       |     11 +-
+|  requirements-list.json                            |      4 +-
+|  tests/fr17/fr17-db-manager.js                     |     69 +-
+|  .../postman/EShop-Local.postman_environment.json  |      4 +-
+|  tests/fr17/results/fr17-newman-raw.json           | 849159 +++++++++++++++++
+|  tests/fr17/results/fr17-testcases-results.json    |   2797 +
+|  tests/fr17/run-fr17-newman.js                     |    408 +
+|  9 files changed, 852511 insertions(+), 23 deletions(-)
+| 
+* commit 55b99df4a4da3a3fa7a8ad8d3df91bdea0ece944
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 23:06:49 2026 +0700
+| 
+|     HW06 Session 005: add FR-17 Postman collection, environment, and Postman evidences (ID 14)
+| 
+|  AI-Audit-Report.md                                |    50 +
+|  PROGRESS.md                                       |     6 +-
+|  evidences/fr17-collection-postman.png             |   Bin 0 -> 240630 bytes
+|  evidences/fr17-env-postman.png                    |   Bin 0 -> 194090 bytes
+|  evidences/fr17-result-postman.png                 |   Bin 0 -> 258922 bytes
+|  .../postman/EShop-Local.postman_environment.json  |    69 +
+|  ...FR17-Coupon-Management.postman_collection.json | 25467 ++++++++++++++++++
+|  7 files changed, 25591 insertions(+), 1 deletion(-)
+| 
+* commit ff6c445d5eee0fdfc3cf475e270d9bf4e742bfe9
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 22:48:53 2026 +0700
+| 
+|     HW06 Session 005: complete FR-17 Human Audit (105/105 VALID) & add 15 student-extended TCs (120 TCs total) (ID 12, ID 13)
+| 
+|  AI-Audit-Report.md                |   55 +
+|  Main-Report.md                    |   31 +-
+|  PROGRESS.md                       |    6 +-
+|  requirements-list.json            |    8 +-
+|  tests/fr17/fr17-db-manager.js     |   34 +-
+|  tests/fr17/fr17-testcases-spec.md |   89 ++
+|  tests/fr17/fr17-testdata.json     | 2869 ++++++++++++++++++++++++++---------
+|  7 files changed, 2326 insertions(+), 766 deletions(-)
+| 
+* commit 4670bc8b67064da8014806555037fc2d5c8580bd
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 22:33:58 2026 +0700
+| 
+|     HW06 Session 005: generate FR-17 Coupon CRUD test suite (105 TCs, 35/API) & SQLite DB manager (ID 11)
+| 
+|  AI-Audit-Report.md                |   37 +
+|  Main-Report.md                    |    9 +-
+|  PROGRESS.md                       |   21 +-
+|  requirements-list.json            |    4 +-
+|  tests/fr17/fr17-db-manager.js     |  523 +++
+|  tests/fr17/fr17-testcases-spec.md |  370 +++
+|  tests/fr17/fr17-testdata.json     | 6107 +++++++++++++++++++++++++++++++++++
+|  7 files changed, 7067 insertions(+), 4 deletions(-)
+| 
+* commit 392f5b1826d259d76fff3e5823aa6979982da849
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 21:55:52 2026 +0700
+| 
+|     HW06 Session 004: finalize Session 004 log in PROGRESS.md
+| 
+|  PROGRESS.md | 5 +++--
+|  1 file changed, 3 insertions(+), 2 deletions(-)
+| 
+* commit 0d2d66d22608e1096db5c37def596b02ba13a5a9
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 21:50:17 2026 +0700
+| 
+|     HW06 Session 004: embed FR-02 Postman GUI evidences in Main-Report & fr02-bugs (ID 6, 15, 23)
+| 
+|  AI-Audit-Report.md  | 16 ++++++++++++++++
+|  Main-Report.md      |  6 ++++++
+|  issues/fr02-bugs.md |  2 +-
+|  3 files changed, 23 insertions(+), 1 deletion(-)
+| 
+* commit 8dfb9376489e729cd1b74cb5d558171f7266c3dd
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 21:47:44 2026 +0700
+| 
+|     HW06 Session 004: add FR-09 bug reports (11 bugs) & Postman GUI evidences (ID 15, 23)
+| 
+|  AI-Audit-Report.md                    |  37 ++++
+|  Main-Report.md                        |  27 ++-
+|  PROGRESS.md                           |  15 +-
+|  evidences/fr09-collection-postman.png | Bin 0 -> 241513 bytes
+|  evidences/fr09-env-postman.png        | Bin 0 -> 205964 bytes
+|  evidences/fr09-result-postman.png     | Bin 0 -> 269123 bytes
+|  issues/fr09-bugs.md                   | 348 ++++++++++++++++++++++++++++++++
+|  7 files changed, 420 insertions(+), 7 deletions(-)
+| 
+* commit 02ee396c2b92aafc079201552ac5c9c0c80570d7
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 21:33:19 2026 +0700
+| 
+|     HW06 Session 004: execute FR-09 (80 TCs) via Postman Collection, Environment & Newman JSON aggregator (ID 10)
+| 
+|  AI-Audit-Report.md                                |     30 +
+|  Main-Report.md                                    |     57 +-
+|  PROGRESS.md                                       |     27 +-
+|  requirements-list.json                            |      4 +-
+|  .../EShop-Local-FR09.postman_environment.json     |     67 +
+|  .../FR09-Discount-Coupons.postman_collection.json |  18656 ++
+|  tests/fr09/fr09-db-manager.js                     |     72 +-
+|  tests/fr09/generate-fr09-postman.js               |    627 +
+|  tests/fr09/results/fr09-newman-raw.json           | 293382 +++++++++++++++++
+|  tests/fr09/results/fr09-testcases-results.json    |   1887 +
+|  tests/fr09/run-fr09-newman.js                     |    326 +
+|  11 files changed, 315116 insertions(+), 19 deletions(-)
+| 
+* commit 137ef504b600b642a3a873ed5b2c45fd1ab9195b
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 20:35:27 2026 +0700
+| 
+|     HW06 Session 004: complete FR-09 Human Audit (70/70 VALID) & add 10 Extended TCs (5 apply-coupon + 5 coupon-usage) (ID 8, 9)
+| 
+|  AI-Audit-Report.md                |  39 +++
+|  Main-Report.md                    |  25 +-
+|  PROGRESS.md                       |  22 +-
+|  requirements-list.json            |   8 +-
+|  tests/fr09/fr09-db-manager.js     |   6 +-
+|  tests/fr09/fr09-testcases-spec.md |  81 ++++++-
+|  tests/fr09/fr09-testdata.json     | 460 +++++++++++++++++++++++++++++++++++-
+|  7 files changed, 614 insertions(+), 27 deletions(-)
+| 
+* commit a7364e9dc96399d9f5b0c395c9f0e29eb6befe95
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Tue Dec 8 20:29:34 2026 +0700
+| 
+|     HW06 Session 004: design 70 FR-09 test cases (35 apply-coupon + 35 coupon-usage) & SQLite test data manager (ID 7)
+| 
+|  AI-Audit-Report.md                |   55 +
+|  Main-Report.md                    |   15 +-
+|  PROGRESS.md                       |   19 +-
+|  requirements-list.json            |    4 +-
+|  tests/fr09/fr09-db-manager.js     |  456 ++++++++
+|  tests/fr09/fr09-testcases-spec.md |  254 ++++
+|  tests/fr09/fr09-testdata.json     | 2206 +++++++++++++++++++++++++++++++++++
+|  7 files changed, 3005 insertions(+), 4 deletions(-)
+| 
+* commit 7e69909b3cceae4bed7d2caed8b2d6e568ed475c
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Mon Dec 7 16:54:50 2026 +0700
+| 
+|     HW06 Session 003: add FR-02 bug reports (6 bugs), update AI-Audit-Report & tracking (ID 15, 23)
+| 
+|  AI-Audit-Report.md     |  97 +++++++++++++++++++++++++
+|  Main-Report.md         |  18 ++++-
+|  PROGRESS.md            |  15 ++--
+|  issues/fr02-bugs.md    | 180 +++++++++++++++++++++++++++++++++++++++++++++++
+|  requirements-list.json |  12 ++--
+|  5 files changed, 310 insertions(+), 12 deletions(-)
+| 
+* commit 3aecb20ef2ceb8456197c0e0fde456b60f3a48e7
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Mon Dec 7 16:52:53 2026 +0700
+| 
+|     HW06 Session 003: execute FR-02 via Postman & Newman JSON aggregator (ID 6)
+| 
+|  Main-Report.md                                    |    94 +-
+|  PROGRESS.md                                       |    21 +-
+|  evidences/fr02-collection-postman.png             |   Bin 0 -> 239085 bytes
+|  evidences/fr02-env-postman.png                    |   Bin 0 -> 182259 bytes
+|  evidences/fr02-result-postman.png                 |   Bin 0 -> 236962 bytes
+|  evidences/postman-payload.png                     |   Bin 0 -> 234979 bytes
+|  evidences/postman-script.png                      |   Bin 0 -> 299482 bytes
+|  requirements-list.json                            |     4 +-
+|  .../postman/EShop-Local.postman_environment.json  |    93 +
+|  ...ogin and account lockout.postman_test_run.json |  1705 +
+|  ...in-and-Account-Lockout.postman_collection.json |  3551 ++
+|  tests/fr02/results/fr02-newman-raw.json           | 36041 ++++++++++++++++++
+|  tests/fr02/results/fr02-testcases-results.json    |  2415 ++
+|  tests/fr02/run-fr02-newman.js                     |   382 +
+|  14 files changed, 44302 insertions(+), 4 deletions(-)
+| 
+* commit 17dc9bc133bbd0a2df458e9f0fbf11878c414698
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Mon Dec 7 15:43:47 2026 +0700
+| 
+|     HW06 Session 002: complete FR-02 Steps 1-3 (35 AI TCs, Human Audit, 5 Extended TCs & SQLite test data script) (ID 3, 4, 5)
+| 
+|  AI-Audit-Report.md                |  109 ++++
+|  Main-Report.md                    |   39 +-
+|  PROGRESS.md                       |   21 +-
+|  requirements-list.json            |   16 +-
+|  tests/fr02/fr02-db-manager.js     |  334 +++++++++++
+|  tests/fr02/fr02-testcases-spec.md |  265 +++++++++
+|  tests/fr02/fr02-testdata.json     | 1119 +++++++++++++++++++++++++++++++++++
+|  7 files changed, 1891 insertions(+), 12 deletions(-)
+| 
+* commit 7bbace72d69713f32bd0134c95e22778778ee903
+| Author: quocthaLN <quocthailenguyen41@gmail.com>
+| Date:   Mon Dec 7 14:45:04 2026 +0700
+| 
+|     HW06 Session 001: initialize requirements-list.json and Main-Report.md skeleton (ID 1, 23, 26)
+| 
+|  AI-Audit-Report.md     |  61 ++++++++
+|  Main-Report.md         | 143 ++++++++++++++++++
+|  PROGRESS.md            |  21 ++-
+|  requirements-list.json | 380 +++++++++++++++++++++++++++++++++++++++++++++--
+|  4 files changed, 585 insertions(+), 20 deletions(-)
+| 
+* commit 2878f2d2b7665ddeb8bacf86fb3abbd1c47bd35f
+  Author: quocthaLN <quocthailenguyen41@gmail.com>
+  Date:   Mon Dec 7 13:56:07 2026 +0700
+  
+      Init commit
+  
+   .gitignore             |  0
+   AGENTS.md              | 66 ++++++++++++++++++++++++++++++++++++++++++++++++
+   AI-Audit-Report.md     |  0
+   AI-Critique-Report.md  | 10 ++++++++
+   PROGRESS.md            | 11 ++++++++
+   README.md              |  0
+   git-log.txt            |  0
+   requirements-list.json | 40 +++++++++++++++++++++++++++++
+   8 files changed, 127 insertions(+)
